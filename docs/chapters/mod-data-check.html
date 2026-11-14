@@ -797,10 +797,10 @@ Note
 #&gt; └── analysis.R     💻 code ex1
 #&gt;     Unit = c("years", "", "", "", "milliseconds", ""), Rows = c(20L, 
 #&gt;     20L, 20L, 20L, 20L, 20L), "% Missing" = c(0, 0, 0, 0, 0, 
-#&gt;     0), "N Unique" = c(16L, 2L, 20L, 2L, 19L, 20L), Mean = c(45.25, 
-#&gt;     NA, NA, NA, 623, 50.48), SD = c(16.283, NA, NA, NA, 177.731, 
-#&gt;     10.577), Min = c(19, NA, NA, NA, 352, 22.3), Max = c(65, 
-#&gt;     NA, NA, NA, 868, 69.3)), row.names = c("age", "condition",</code></pre>
+#&gt;     0), "N Unique" = c(17L, 2L, 20L, 2L, 20L, 20L), Mean = c(40.15, 
+#&gt;     NA, NA, NA, 546.8, 49.54), SD = c(13.781, NA, NA, NA, 164.596, 
+#&gt;     9.19), Min = c(18, NA, NA, NA, 320, 30.5), Max = c(63, NA, 
+#&gt;     NA, NA, 814, 66.4)), row.names = c("age", "condition", "participant_id",</code></pre>
 </div>
 </div>
 <p>On a real repository this is often the quickest way to spot problems: data scattered across many ad-hoc folders, deeply nested paths, or files sitting loose at the top level. This same tree is the starting point for the <code>psychds_check</code> module, which compares a repository’s actual tree against the tree the Psych-DS standard says it <em>should</em> have.</p>
@@ -1141,7 +1141,7 @@ Note
 </ul>
 <p>Set either to <code>Inf</code> for no cap. A file whose size neither the repository’s listing nor the host gives is downloaded with a limit: <code>max_file_size</code>, or what is left of the repository’s <code>max_download_size</code> budget when that is less. The transfer stops once the limit is passed, and the file is then reported as too large, like a file whose listed size is over the limit. Every skip is reported in the summary text, with the argument to raise, and recorded in the manifest (see below), so you can raise the relevant cap and re-run.</p>
 <p>Some hosts sit behind an Amazon web firewall that, after many requests in a short time, answers with a check meant for a web browser instead of the file, so the file’s size cannot be read and it cannot be downloaded. Metacheck then gives a warning, once per host in each R session, naming the host and saying to try again later. Such files used to be left out without any message.</p>
-<p>These caps govern <em>downloading</em>, and they apply to every platform alike. <em>Listing</em> a repository is never capped: since listing transfers no file contents, GitHub repositories are now listed in full whatever their size, as described in the <a href="../chapters/mod-repo-check.html">repo_check</a> chapter.</p>
+<p>These caps govern <em>downloading</em>, and they apply to every platform alike. <em>Listing</em> a repository transfers no file contents, so GitHub repositories are listed in full whatever their size. The one limit on listing is for the OSF, which needs a request for every folder: <code>osf_max_requests</code> (default 50) is the largest number of requests for listing one OSF project, as described in the <a href="../chapters/mod-repo-check.html#large-osf-projects-osf_max_requests">repo_check</a> chapter. <code>data_check</code> passes it on to <code>repo_check</code>. When a project it downloads from was listed only in part, <code>data_check</code> warns, as it does for a skipped file, that the files in folders not yet opened are not downloaded, and says to run again with <code>cache = TRUE</code> (which lists the next part) or to raise <code>osf_max_requests</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">module_run</span><span class="op">(</span><span class="va">paper</span>, <span class="st">"data_check"</span>, download <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>           max_file_size <span class="op">=</span> <span class="fl">200</span>, max_download_size <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

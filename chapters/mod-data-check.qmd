@@ -348,7 +348,7 @@ Set either to `Inf` for no cap. A file whose size neither the repository's listi
 
 Some hosts sit behind an Amazon web firewall that, after many requests in a short time, answers with a check meant for a web browser instead of the file, so the file's size cannot be read and it cannot be downloaded. Metacheck then gives a warning, once per host in each R session, naming the host and saying to try again later. Such files used to be left out without any message.
 
-These caps govern *downloading*, and they apply to every platform alike. *Listing* a repository is never capped: since listing transfers no file contents, GitHub repositories are now listed in full whatever their size, as described in the [repo_check](mod-repo-check.qmd) chapter.
+These caps govern *downloading*, and they apply to every platform alike. *Listing* a repository transfers no file contents, so GitHub repositories are listed in full whatever their size. The one limit on listing is for the OSF, which needs a request for every folder: `osf_max_requests` (default 50) is the largest number of requests for listing one OSF project, as described in the [repo_check](mod-repo-check.qmd#large-osf-projects-osf_max_requests) chapter. `data_check` passes it on to `repo_check`. When a project it downloads from was listed only in part, `data_check` warns, as it does for a skipped file, that the files in folders not yet opened are not downloaded, and says to run again with `cache = TRUE` (which lists the next part) or to raise `osf_max_requests`.
 
 ```{r}
 #| eval: false

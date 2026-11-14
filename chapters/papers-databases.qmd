@@ -27,6 +27,14 @@ The [scienceverse/papers](https://github.com/scienceverse/papers) GitHub reposit
 papers_available()
 ```
 
+The corpora can also be in a private GitHub repository, such as one a research group keeps for papers it may not share. Give the repository as `repo`, and set a GitHub token with access to it (see `github_pat()`); without one, GitHub answers that the repository is not found, and Metacheck says to set a token:
+
+```{r}
+#| eval: false
+papers_available(repo = "scienceverse/papers_private")
+glasgow <- papers_load("glasgow_spn", repo = "scienceverse/papers_private")
+```
+
 ## Loading a corpus
 
 `papers_load()` downloads the corpus and returns it as a `paperlist` object. By default (`cache = FALSE`), the file is downloaded to a temporary location and discarded once loaded -- the right choice if you only need the corpus for a single session.

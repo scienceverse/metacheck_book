@@ -50,7 +50,9 @@ Beyond listing files, `repo_check` runs a set of checks on what it finds:
 - whether an OSF **registration** points at a closed or inaccessible source project; and
 - whether the repository holds **files that do not belong in it**, such as the `__MACOSX` folder a Mac adds to a zip (see [below](#files-that-do-not-belong-in-a-repository)).
 
-The most recently added platforms are **Mendeley Data**, **DataONE** (Arctic Data Center, KNB, and other member repositories) and **LDbase**; the [table below](#repositories-it-searches) lists every platform.
+It also says **whose deposit each link is**: the authors' own, made for this paper or for earlier work, someone else's data or code that the paper reuses, or not a deposit at all, such as a preprint (see [Whose deposit is each link?](#whose-deposit-is-each-link)).
+
+The most recently added platforms are the repositories that run **EPrints**, **Invenio** and **CKAN**, and many more installations of DSpace and Dataverse: 557 repository installations in all, up from 250. The [table below](#repositories-it-searches) lists every platform.
 
 ::: callout-note
 This module makes **live network calls** to the linked repositories. You need an internet connection to run the code below.
@@ -105,19 +107,33 @@ mo$summary_table
 | GitHub | `github_links()` | `github_tree_files()` — one repo-metadata + one full-tree API call, listing the repository in full | github.com (single service) |
 | GitLab | `gitlab_links()` | `gitlab_tree_files()` | gitlab.com (single service) |
 | ResearchBox | `rbox_links()` | `rbox_file_download()` (downloads and unzips the box) | researchbox.org (single service) |
-| DSpace (legacy) | `dspace_links()` | `psycharchives_file_download()` (DSpace's older REST API; lists without downloading) | PsychArchives and 5 other installations still running this API version |
-| DSpace 7 | `dspace7_links()` | `dspace7_file_download()` (DSpace 7's newer REST API; lists without downloading) | 66 installations, including Cornell's eCommons, Georgia Tech's Digital Repository, and ETH Zürich's Research Collection |
-| Zenodo | `zenodo_links()` | `zenodo_info()` | zenodo.org (single service) |
-| Dataverse | `dataverse_links()` | `dataverse_info()` / `dataverse_file_download()` | 121 independent installations, including Harvard Dataverse, DataverseNL, and the DANS Data Stations |
-| Figshare | `figshare_links()` | `figshare_info()` / `figshare_file_download()` | figshare.com (any branded subdomain) plus 24 addresses on institutions' own domains that use the same service, e.g. the University of Leicester and DTU Data |
+| DSpace (legacy) | `dspace_links()` | `psycharchives_file_download()` (DSpace's older REST API; lists without downloading) | PsychArchives and 14 other installations still running this API version |
+| DSpace 7 | `dspace7_links()` | `dspace7_file_download()` (DSpace 7's newer REST API; lists without downloading) | 166 installations, including Cornell's eCommons, Georgia Tech's Digital Repository, and ETH Zürich's Research Collection |
+| Zenodo and other Invenio repositories | `zenodo_links()`, `invenio_links()` | `zenodo_info()` | zenodo.org and 39 other installations of Invenio, among them Caltech's, CERN's, TU Wien's and Hamburg's |
+| Dataverse | `dataverse_links()` | `dataverse_info()` / `dataverse_file_download()` | 169 independent installations, including Harvard Dataverse, DataverseNL, and the DANS Data Stations |
+| EPrints | `reshare_links()`, `eprints_links()` | `reshare_info()` | ReShare and 68 other EPrints repositories, among them LSHTM Data Compass and the research data repositories of Glasgow, Bath and Reading |
+| CKAN | `ckan_links()` | `ckan_info()` | 43 data portals, among them EnviDat, the Natural History Museum's Data Portal and Canada's open data portal |
+| Figshare | `figshare_links()` | `figshare_info()` / `figshare_file_download()` | figshare.com (any branded subdomain) plus 41 addresses on institutions' own domains that use the same service, e.g. the University of Leicester and DTU Data |
 | 4TU.ResearchData | `researchdata4tu_links()` | `researchdata4tu_info()` / `researchdata4tu_file_download()` | data.4tu.nl (single service; runs Djehuty, a documented copy of Figshare's own API) |
 | Dryad | `dryad_links()` | `dryad_info()` | datadryad.org (single service) |
-| ReShare | `reshare_links()` | `reshare_info()` | UK Data Service's self-deposit repository (single service) |
 | Mendeley Data | `mendeley_links()` | `mendeley_info()` | data.mendeley.com (single service) |
 | DataONE | `dataone_links()` | `dataone_info()` | a federation of independently-run repositories; 5 member nodes recognised, including the Arctic Data Center and KNB |
 | LDbase | `ldbase_links()` | `ldbase_info()` (reads the public web pages; see below) | ldbase.org (single service), including LDbase DOIs (prefix 10.33009) |
 
-DSpace, Dataverse, and Figshare each recognise more than one address because the same software (or, for Figshare, the same underlying service under a branded address) is run by many organisations. That list is maintained, not exhaustive — an installation not yet on it simply goes unrecognised rather than misidentified, so it is always safe to ask for one to be added.
+DSpace, Dataverse, EPrints, Invenio, CKAN and Figshare each recognise more than one address because the same software (or, for Figshare, the same underlying service under a branded address) is run by many organisations. The installations were found by asking DataCite for all 4,587 repositories that register DOIs with it, sampling up to 10 DOIs of each that runs one of these programs, and checking each address the way Metacheck reads it. The list is maintained, not exhaustive — an installation not yet on it simply goes unrecognised rather than misidentified, so it is always safe to ask for one to be added. To find DSpace 7 deposits, `dspace7_links()` looks up online only the DOIs under a prefix that a DSpace 7 repository uses, so a reference list full of DOIs costs few requests (in the reference lists of 13,706 papers, 78 lookups).
+
+### Publications in a repository are not deposits
+
+Many of these repositories also hold papers, books and theses. A link to such a publication is not a deposit of data or code, so `repo_check` leaves it out with its files. DataCite's record of a DOI gives its resource type, so a DOI that DataCite calls a publication (for example a journal article, a dissertation or a text) is not looked up further. After reading, a DSpace, EPrints or Invenio record (Zenodo's included) whose own type says it is a publication, and that holds no data or code file, is left out too. When the only other file of such a record is a zip, the zip's list of files is read first: a report on Zenodo whose zip holds only its citation files is a publication, while a preprint on Zenodo with its data is kept. A paper whose only links are publications has no repositories. The publication is still listed in the `ownership` table (see [below](#whose-deposit-is-each-link)), with its title and type, as "a publication, not a deposit".
+
+### Links damaged when the PDF was read
+
+Reading a PDF often damages long links: a line break adds a space or a hyphen, or the end of a link is written twice. Metacheck repairs what it can:
+
+- When a paper is read, a space is removed from a link only after a fixed part of it (such as "https://", "doi.org/", or a DOI's prefix "10.1016/"), and a reference's DOI split by spaces is joined from the DOI the reader found whole.
+- `repo_check` tries the other form of a link that a space or a hyphen may have split, and uses the form that exists, asking the repository's website (no key is used).
+- It finds full GitHub and GitLab links written in the text that the PDF did not make clickable.
+- It replaces a link inside an e-mail security wrapper (Outlook, Proofpoint, Check Point) by the link it wraps, cuts a link where another one runs into it, leaves out a website's home page, and gives a link whose ending was written twice ("macroeco_phylophylo") its single form when the paper's own list of links has that form.
 
 A full stop, comma, semicolon or colon at the end of a repository address is dropped, since it usually ends the sentence the address stands in: "https://doi.org/10.5063/f1mc8x92." is the same repository as "https://doi.org/10.5063/f1mc8x92", and its files are listed once.
 
@@ -129,6 +145,21 @@ An OSF **registration** is a locked snapshot. Many "Open-Ended Registration" ent
 
 - if the source project is **public**, its files are listed under the source project's own URL (not the registration's);
 - if the source project is **closed or inaccessible**, the report flags this explicitly, distinguishing two cases: the registration itself still holds a mirrored copy of the files (nothing is lost, but the permanent home is unreachable), or no copy exists anywhere (the files are genuinely unreachable).
+
+### Large OSF projects: `osf_max_requests`
+
+The OSF needs one request for each folder it lists, and answers slowly for some large projects: the ReproducibiliTea project (osf.io/3qrj6, 171 components) took about an hour to list. `repo_check` therefore stops listing one OSF project after 50 requests by default (`osf_max_requests`; `Inf` for no limit). A project that reaches the limit is listed in part: the summary and the report name it under "Partly Listed Repositories", the result's `$partial_repos` table gives how many of its files were listed, and its row in `$ownership` has `listing_cut` TRUE. `data_check` and `code_check` take the same argument, and warn, as they do for files skipped for their size, that the files in folders not yet opened are not downloaded.
+
+With `cache = TRUE`, the next run goes on where the listing stopped, with up to 50 more requests, until the listing is complete; the complete listing is then kept and reused (see [Caching](caching.qmd)). Running the same check again with `cache = TRUE` is therefore enough to list a large project in full, without raising the limit:
+
+```{r}
+#| eval: false
+module_run(paper, "repo_check", cache = TRUE)                    # the first 50 requests
+module_run(paper, "repo_check", cache = TRUE)                    # the next 50
+module_run(paper, "repo_check", osf_max_requests = Inf)          # or no limit at all
+```
+
+`osf_info()`, which lists an OSF project, has the same limit as `max_requests`, but without a limit by default, so `osf_file_download()` still lists and downloads a whole project.
 
 ### GitHub repositories are listed in full
 
@@ -165,6 +196,8 @@ A repository that is linked but cannot be retrieved is kept, as a repository tha
 ### Private OSF projects linked through a view-only link
 
 A view-only link (an OSF address ending in `?view_only=` and a key) lets anyone with the link see the files of a private OSF project. Such links are made for peer review, and a paper that keeps them after publication often links the same project twice: once plainly, and once with the view-only key. `repo_check` reads the files through the view-only link and checks the project once. The plain link to the same project is left out, so it is not reported as a repository that could not be checked ("private"), and not counted as a second repository. The summary and report name the project instead: "The OSF project ... is private. Metacheck examined the files through the view_only link. As the preprint is public, and the OSF Files are accessible to anyone, consider making the OSF project public." The traffic light is then not green. The summary table counts these projects in `repo_view_only`, and the result's `$view_only` table lists, for each paper, the view-only link (`repo_url`) and the project it leads to (`project`).
+
+Private ResearchBox boxes are treated the same way. A box linked without its passcode that ResearchBox does not show is counted as a repository that could not be checked, and the authors are told that readers cannot open it: to make the box public, or to link its full peer-review link. A box read through its peer-review link is named as private, unless ResearchBox says it is public, and counted in `repo_view_only`; the traffic light is then yellow. The report's heading for both is "Private repositories checked through a view-only or peer-review link".
 
 Some links are recognised but lead to no single repository:
 
@@ -275,6 +308,58 @@ The list follows GitHub's templates for files to keep out of a repository and th
 
 When any such files are found, the summary text says how many were left out and of which kinds, and the report adds a section, "Files that do not belong in the repository", listing each file and explaining how to keep them out (for example, creating zips on a Mac with `zip -r -X`, or adding a `.gitignore` file based on GitHub's templates). Files of the first kind make the traffic light red; files of the second kind make it at least yellow. They are returned in `$useless_files`, one row per file, with the `kind` and a `severity` of `"problem"` (first kind) or `"suggestion"` (second kind), so other modules can use them.
 
+## Whose deposit is each link?
+
+A link to a repository is not always the paper's own shared data or code. Papers also link to data they reused, to software written by others, to their authors' earlier work, and to preprints. `repo_check` therefore says, for every link, whose deposit it is. It uses six labels, in three groups:
+
+| Label | Group | Meaning | In the report |
+|---|---|---|---|
+| `own_this` | own | made by the authors for this paper: its data, code, materials, preregistration or supplementary files | the authors', for this paper |
+| `own_earlier_data` | own | the authors' own data from earlier work, reused here | the authors' earlier data |
+| `own_earlier_code` | own | the authors' own code or software from earlier work | the authors' earlier code |
+| `others_data` | others | data made by other people, reused here | others' data |
+| `others_code` | others | code or software made by other people | others' code |
+| `not_data` | not a deposit | a publication, such as a preprint, an article or a manuscript, or a link that leads to no deposit | a publication, not a deposit |
+
+### How it is decided
+
+No language model is used. The decision is made by fixed rules, from:
+
+- **the sentence that cites the link**, or for a reference, the reference and the sentences that cite it: whether it says the data or code are available ("our data are available at", a data availability section) or are taken from someone ("obtained from", "provided by");
+- **the paper's authors**: their family and full names, ORCID iDs and affiliations. When the paper's author table is empty, the names are taken from the byline after the title or from "Correspondence ... should be addressed to";
+- **what the deposit says about itself**: its creators or OSF contributors, the GitHub account and the name its owner gives (a person, or a lab such as "Bourne & Mura Computational Biosciences Lab"), whether its record or README names this paper, whether it belongs to another paper, when it was made, and whether it is a widely used tool (stars and forks) or has the layout of a software package;
+- **what kind of record it is**: a preprint server's record, or a publication in a repository, is not a deposit.
+
+The rules are applied in a fixed order, and the first that applies decides. For example, a deposit whose record names this paper's DOI is `own_this`; a widely used tool is someone else's code unless a paper author made it; and a deposit more than three years older than the paper (OSF projects excepted) is the authors' earlier work if one of them made it, and someone else's otherwise. A link in the main text that nothing shows to be anyone else's is the authors' own, for this paper. The reason for each decision is given in `ownership_reason`.
+
+### Deposits cited in the reference list
+
+With `references = TRUE` (the default), `repo_check` also looks up the deposits cited only in the reference list, with one lookup each, and decides whose they are. Their files are never added to `$table`, so `data_check` and `code_check` do not download them. Of an OSF project in the reference list only its record is read, not its components and files, and no README is read for such deposits. A preprint server's DOI is not looked up at all. Set `references = FALSE` to leave the reference list out.
+
+### What you get back
+
+`$ownership` has one row per link: `paper_id`, `source` ("text" or "reference"), `repo_url`, `repo_type`, `ownership`, `ownership_group` and `ownership_reason`, followed by the evidence used (the deposit's title, creators, type, dates, numbers of files, the reference's text and authors, and `listing_cut` for an OSF project that was listed only in part). The summary table counts, per paper, the links in the text that are the authors' own (`repo_own`) and someone else's (`repo_others`), and the deposits in the reference list that are someone else's (`ref_others`). The report shows a table, "Whose Deposits", with each link, where it was cited, whose deposit it is, and why. Whose deposit a link is does not change the traffic light.
+
+```{r}
+mo$ownership[, c("source", "repo_url", "ownership", "ownership_reason")] |>
+  knitr::kable()
+```
+
+### How well it works
+
+The rules were written from labelled links, in 8 rounds. Each round drew at random 100 links in the main text and 100 in reference lists from the papers of 17 corpora, among links not drawn before; 1,453 of them could be used. Each link was labelled by Claude agents (a large language model), from a file with the evidence collected for it: the citing sentence or reference, the paper's authors, the deposit's DataCite record, its file names and the start of its README. Labels on which the rules and the labelling disagreed were checked against the deposits themselves, and cases on the edge, such as whether a protocol counts as data, were decided by the maintainer. The labels are therefore not the judgement of independent human coders.
+
+Each new round was first used to test the rules unchanged, and then to improve them. The fairest figure is therefore the last round, on links the rules had not seen:
+
+| Round 8, before the rules had seen it | Links in the main text | Links in reference lists |
+|---|---|---|
+| Right group (own, others', not a deposit) | 97.9% (93 of 95) | 90.2% (74 of 82) |
+| Someone else's work told apart from everything else | 97.9% | 93.9% |
+
+On rounds 7 and 8 together (363 links), which were used in writing the rules, `repo_check` itself gives the right group for 97.3% of the links in the main text and 93.1% of those in reference lists; after further fixes made from its remaining mistakes on these links, for 169 of 172 links in reference lists. These higher figures are on links the rules were written from, so expect fewer right on new papers.
+
+Telling this paper's own deposit apart from the authors' earlier work is less certain than telling the authors' work from someone else's. Use `ownership_group` when you only need to know whether the data or code are the authors' or someone else's.
+
 ## A clean example and one with problems
 
 The demo paper links to several repositories, and running `repo_check` on it produces a **red** light: the repositories hold files that should be removed. Because the module visits the repositories online, its result changes when a repository changes (for example when a project is made private). The summary text reports exactly what it found when this chapter was built:
@@ -324,6 +409,16 @@ module_run(paper, "repo_check", local_path = "path/to/files", local_only = TRUE)
 
 If you have no manuscript at all — just a folder to check — `report_repository("path/to/folder")` wraps this same `local_path`/`local_only = TRUE` pattern (and the three modules below it) into a one-line report; see [Getting Started](get-started.qmd#starting-from-a-manuscript-or-from-a-folder) and [Creating a Report](creating-a-report.qmd).
 
+Three further arguments control how much `repo_check` asks of the repositories:
+
+```{r}
+#| eval: false
+module_run(paper, "repo_check",
+           references = FALSE,       # do not look up deposits cited only in the reference list
+           osf_max_requests = 100,   # list up to 100 folders of one OSF project (default 50)
+           cache = TRUE)             # keep listings between sessions, and go on with a cut OSF listing
+```
+
 `model` and `params` are passed through to `data_group_llm()` for study grouping, and only take effect when `llm_use(TRUE)` and the deterministic grouping rules cannot place a file:
 
 ```{r}
@@ -343,15 +438,17 @@ module_run(paper, "repo_check", model = "gpt-4o-mini", params = list(temperature
 | Element | What it contains |
 |---|---|
 | `$table` | one row per file across all repositories: `repo_url`, `repo_name`, `file_name`, `file_path`, `file_url`, `file_location`, `file_size`, `file_type`, `data_type`, `doc_role`, `group`, `paper_id` |
-| `$summary_table` | per-paper aggregates: `repo_n`, `repo_unchecked` (repositories linked but not retrieved, so "no repository linked" and "a repository could not be checked" can be told apart), `files_n`, `files_data`, `files_code`, `files_readme`, `files_zip`, `files_unknown`, `naming_issues`, `roster_mismatch`, `repo_view_only` (private OSF projects checked through a view-only link) |
+| `$summary_table` | per-paper aggregates: `repo_n`, `repo_unchecked` (repositories linked but not retrieved, so "no repository linked" and "a repository could not be checked" can be told apart), `files_n`, `files_data`, `files_code`, `files_readme`, `files_zip`, `files_unknown`, `naming_issues`, `repo_own` and `repo_others` (links in the text that are the authors' own, or someone else's), `ref_others` (deposits in the reference list that are someone else's), `repo_view_only` (private OSF projects and ResearchBox boxes checked through a view-only or peer-review link), `roster_mismatch` |
+| `$ownership` | whose deposit each link is: one row per link in the text and per deposit in the reference list, with `ownership`, `ownership_group`, `ownership_reason` and the evidence used (see [above](#whose-deposit-is-each-link)) |
+| `$partial_repos` | OSF projects listed only in part because their listing reached `osf_max_requests`: `paper_id`, `repo_url`, `files_listed` |
 | `$naming_issues` | full output of `check_file_naming()` — one row per issue, with severity |
 | `$roster_check` | the manuscript-vs-file study roster comparison (`roster`, `missing`, `extra`), or `NULL` if not applicable |
 | `$gated_repos` | repositories found but not listed (e.g. a GitHub repository too large for GitHub to list in one request, a private OSF component, an OSF link during an OSF outage, or an LDbase link that could not be read), with the reason |
 | `$view_only` | private OSF projects checked through a view-only link in the paper: `paper_id`, `repo_url` (the view-only link), `project` |
 | `$useless_files` | files that do not belong in a repository: `paper_id`, `repo_url`, `file_path`, `kind`, `severity` |
-| `$repo_metadata` | one row per repository (not per file): `paper_id`, `repo_url`, `doi`, `license` |
+| `$repo_metadata` | one row per repository (not per file): `paper_id`, `repo_url`, `doi`, `license`, and what the repository's own record says, from the requests already made: title, creators and their ORCID iDs, dates, description, keywords, the record's type, and the works it names; for GitHub also the owner, the name the owner gives, stars and forks; and the ownership columns |
 | `$group_no_evidence` | `TRUE` if study grouping had no evidence to work from |
-| `$report` | formatted report sections: repositories, files, README, archives, E-Prime, restricted access, private projects checked through a view-only link, closed registrations, unclassified files, roster mismatch, naming, files that do not belong in the repository, and a full classification breakdown |
+| `$report` | formatted report sections: repositories, partly listed repositories, files, README, archives, E-Prime, restricted access, private repositories checked through a view-only or peer-review link, closed registrations, whose deposits, unclassified files, roster mismatch, naming, files that do not belong in the repository, and a full classification breakdown |
 | `$summary_text` | plain-text bulleted summary of each check |
 
 ## Related

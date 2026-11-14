@@ -129,7 +129,9 @@ If you are using packages other than `metacheck`, add each with an `@import` sta
 #' @import tidyr
 ```
 
-Technically, you can then use functions from these packages in your function code without the package name prefix, but it is still best practice to use the package name prefix for all functions, like `dplyr::case_when()`, and we require this for contributed modules. 
+Technically, you can then use functions from these packages in your function code without the package name prefix, but it is still best practice to use the package name prefix for all functions, like `dplyr::case_when()`, and we require this for contributed modules.
+
+One `@import` line may also name several packages (`#' @import dplyr tidyr`). A package that is only on GitHub is named with its repository, `#' @import owner/pkg` (or `#' @importFrom owner/pkg fun`), and `pkg` is loaded. When a package is missing, `module_run()` says how to install it: with `install.packages()` for a package on CRAN, and with `remotes::install_github("owner/pkg")` for one on GitHub. It also says whether a package is not installed, or is installed but cannot be loaded on this computer, with the reason.
 
 ### Parameters
 

@@ -31,6 +31,8 @@ A p-value that is not the result of a test is not flagged as imprecise:
 
 GROBID often puts table notes and figure legends into the running text, so the section a sentence is in cannot tell them apart from results. Each p-value is therefore judged by the words of its own clause (the text up to a ";" or a full stop), and is never left out when a test statistic belongs to it ("F(1, 7) = 8.03, # p < .05"). The column `not_a_test` of the table says why a p-value was left out (`"marker"`, `"threshold"` or `"legend"`), and is `NA` for the p-values that were judged. Notes in other forms, such as a marker after the p-value ("p < .05 (\*)"), are still flagged.
 
+Partial eta squared written with its subscript after it ("η² p = .06", "η²p = .06", "η 2 p = .10") is not a p-value either. It used to be read as one, so a large effect such as "η²p = .95" was reported as a non-significant p-value; in 17 corpora (13,706 papers), 2,852 such values are no longer counted as p-values. This also holds for `stat_p_nonsig` and for `extract_p_values()`.
+
 The words that mark a threshold cannot always tell a sentence that sets a threshold from one that reports a result against it. The module therefore sometimes flags false positives when sentences discuss how p-value thresholds were set, and it can miss an imprecise p-value that is reported against a threshold, such as "decreased at the p < .05 significance threshold". The report says so when it lists imprecise p-values.
 
 Reporting exact p-values is an APA Journal Article Reporting Standard (JARS). It also lets readers include results in p-curve or z-curve meta-analyses and check internal consistency with tools like Statcheck.

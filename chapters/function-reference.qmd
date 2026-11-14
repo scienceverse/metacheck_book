@@ -10,7 +10,7 @@ regenerated from the package's documentation, so it matches the package's
 exports as of the last time it was regenerated, from metacheck's
 development version.
 
-As of this build, that is **287 functions** across **20 groups**.
+As of this build, that is **291 functions** across **20 groups**.
 
 ## Getting a paper to work with
 
@@ -1298,7 +1298,14 @@ two-tier approach `github_links()` already uses for GitHub.
 *Retrieve info from the OSF by ID*
 
 ```r
-osf_info(osf_url, id_col = 1, recursive = FALSE, pb = NULL, cache = FALSE)
+osf_info(
+osf_url,
+id_col = 1,
+recursive = FALSE,
+pb = NULL,
+cache = FALSE,
+max_requests = Inf
+)
 ```
 
 Repository listings are cached for the session (keyed by URL and
@@ -1463,6 +1470,8 @@ projects you want, then download them with `osf_file_download()`.
 osf_cache_clear()
 ```
 
+Also forgets the file-server address of each file the listings named.
+
 **Returns:** the number of cached listings removed, invisibly
 
 ### `osf_user_projects`
@@ -1585,6 +1594,12 @@ or `NULL` when the tree could not be fetched
 
 - `license`character licence key, or NA
 
+- `info`list with the repository's `full_name`,
+`description`, `created` and `pushed` dates,
+`owner` and `owner_type`, `homepage`, `topics`,
+`stars`, `forks` and `fork`, from the same metadata
+request; absent when that request failed
+
 ### `zenodo_links`
 
 *Find Zenodo Links in Papers*
@@ -1678,6 +1693,26 @@ directly, so a whole OSF account can be archived on Zenodo in two steps:
 **Returns:** a data frame with one row per folder: the folder path, the Zenodo
 deposition id, its DOI, the URL to review it, how many files were uploaded
 and skipped, and whether it was published
+
+### `invenio_links`
+
+*Find Invenio Repository Links in Papers*
+
+```r
+invenio_links(paper)
+```
+
+Get all links to records on Zenodo (see `zenodo_links()`) and on the other
+Invenio installations in metacheck's list (Caltech's data repository,
+CERN's, TU Wien's, Hamburg's, EUDAT's B2SHARE, ...): real hyperlinks from
+the paper's own `url` table, bare mentions in the text, and DOIs under one
+of these installations' DOI prefixes, which are looked up once at DataCite
+to find the record's address; a DOI DataCite calls a publication is left
+out, and a DOI under any other prefix is not looked up.
+
+**Returns:** a table with the record's url in the first (text) column, and
+`zenodo_url`, `zenodo_id` (the record id on Zenodo, `host/id` on
+another installation) and `zenodo_link`
 
 ### `rbox_links`
 
@@ -2078,6 +2113,66 @@ Returns (invisibly) a data frame with file info.
 row reports the zip with `extracted` giving the number of members written;
 `size_on_disk` and `checksum_ok` are then `NA`, because what is on disk is
 the members rather than the archive ReShare published a size and MD5 for.
+
+### `eprints_links`
+
+*Find EPrints Repository Links in Papers*
+
+```r
+eprints_links(paper)
+```
+
+Get all links to records on an EPrints repository: ReShare (see
+`reshare_links()`) and the others in metacheck's list, data repositories
+(LSHTM Data Compass, Glasgow's, Bath's and Reading's research data
+repositories, Mannheim's MADATA, ...) and university repositories that
+also hold datasets. Real hyperlinks from the paper's own `url` table, bare
+mentions in the text, and DOIs under one of these repositories' DOI
+prefixes, which are looked up once at DataCite to find the record's
+address; a DOI DataCite calls a publication (a paper, book or thesis) is
+left out, and a DOI under any other prefix is not looked up. A link to a
+publication is found here, and the `repo_check` module ignores it once its record
+says what it is.
+
+**Returns:** a table with the deposit's url in the first (text) column, and
+`reshare_url` and `reshare_id` (the eprint id on ReShare, `host/id` on
+another host)
+
+### `ckan_links`
+
+*Find CKAN data portal links in a paper*
+
+```r
+ckan_links(paper)
+```
+
+Finds links to datasets on the CKAN data portals in metacheck's list
+(EnviDat, the Natural History Museum's Data Portal, government open data
+portals, ...), as hyperlinks or in the text, and DOIs under one of these
+portals' DOI prefixes, which are looked up once at DataCite to find the
+dataset's address (a DOI under any other prefix is not looked up).
+
+**Returns:** a data frame with a row for each link (`href`, plus `text_id` /
+`paper_id`), with `ckan_url` (the link) and `ckan_id` (the portal's
+host and the dataset's name or id, `host/name`)
+
+### `ckan_info`
+
+*Get information about CKAN datasets*
+
+```r
+ckan_info(ckan_url, id_col = 1, pb = NULL, cache = FALSE)
+```
+
+Reads each dataset's record from its portal's API
+(`/api/3/action/package_show`): title, DOI, licence, and its files. A
+resource that is only a link to another website (a map page, another
+agency's page) is not one of the dataset's files and is not listed.
+
+**Returns:** a data frame with one row per link: `ckan_url`, `ckan_id`,
+`title`, `doi`, `license`, `authors`, a list-column `files` (a data frame
+per link with `file_name`, `file_path`, `file_url`, `file_size`,
+`format`) and `error` (NA, or why the link could not be listed)
 
 ### `researchdata4tu_links`
 
@@ -3864,7 +3959,7 @@ treated as there (see `repro_install_deps()`).
 *Copy a paper's files into a throwaway directory, as a plan places them*
 
 ```r
-repro_materialize_layout(plan, structure_df, root)
+repro_materialize_layout(plan, structure_df, root, deadline = NULL)
 ```
 
 The execute phase runs the paper's code in the repository as the authors
@@ -3877,7 +3972,9 @@ is copied to `<root>/<target_path>`. Nothing outside `root` is written, and
 `root` is the caller's to delete.
 
 **Returns:** `root`, invisibly, with attribute `"materialised"`: a data frame of
-`target_path` / `source` / `ok` (whether the copy succeeded) rows.
+`target_path` / `source` / `ok` (whether the copy succeeded) rows, and
+attribute `"not_copied_time"`: the number of files not copied because
+`deadline` had passed.
 
 ### `repro_missing_inputs`
 
@@ -5007,6 +5104,7 @@ logger(label = "", contents = list(), logpath = NULL)
 ```
 
 Adds a logging message to the log. Keeps the log as a maximum of 1000 rows.
+Based on an idea by Levi Baruch.
 
 **Returns:** called for side effects of writing to log, returns logpath
 
@@ -5036,6 +5134,7 @@ lastlog(i = 1, logpath = NULL)
 Reads entries back from the on-disk log written by `logger()` (newest
 first, so `i = 1` is the most recent entry). Returns a single entry as a
 list, or several entries row-bound into a data frame.
+Based on an idea by Levi Baruch.
 
 **Returns:** a list of the last log item, or a data frame of multiple items
 

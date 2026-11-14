@@ -235,7 +235,7 @@ mo$table[, c("file_name", "code_abs_path", "loaded_files_missing", "parse_error"
 
 ## Downloading and options
 
-`code_check` downloads the code files it will check (`download = TRUE`, the default) so their contents are read locally rather than streamed from the repository URL each time. They are reused on later runs only if you also pass `cache = TRUE`; otherwise they are discarded when the session ends. It shares `data_check`'s size caps (`max_file_size`, which skips each file larger than it, and `max_download_size`, a budget per repository that is filled with the smallest files first) and the persistent-cache switch (`cache`, default `FALSE`). It also shares `repo_check`'s local-file options:
+`code_check` downloads the code files it will check (`download = TRUE`, the default) so their contents are read locally rather than streamed from the repository URL each time. They are reused on later runs only if you also pass `cache = TRUE`; otherwise they are discarded when the session ends. It shares `data_check`'s size caps (`max_file_size`, which skips each file larger than it, and `max_download_size`, a budget per repository that is filled with the smallest files first) and the persistent-cache switch (`cache`, default `FALSE`). It also takes `osf_max_requests` (default 50), the largest number of requests for listing one OSF project, which it passes on to `repo_check`; when a project it downloads code from was listed only in part, it warns that the files in folders not yet opened are not downloaded (see the [repo_check](mod-repo-check.qmd#large-osf-projects-osf_max_requests) chapter). It also shares `repo_check`'s local-file options:
 
 ```{r}
 #| eval: false

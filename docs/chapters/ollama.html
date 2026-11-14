@@ -590,22 +590,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/scienceverse/metacheck">metacheck</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_use.html">llm_use</a></span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"ollama/qwen2.5:3b"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_max_calls.html">llm_max_calls</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_use.html">llm_use</a></span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"ollama/qwen2.5:3b"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_max_calls.html">llm_max_calls</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Load the psychsci corpus and take a single paper from it</span></span>
-<span><span class="va">psychsci</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"psychsci"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">psychsci</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"psychsci"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="va">psychsci</span><span class="op">[[</span><span class="fl">84</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># Find all paragraphs in the paper that mention participants</span></span>
-<span><span class="va">participant_paragraphs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/text_search.html">search_text</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"particip"</span>, return <span class="op">=</span> <span class="st">"paragraph"</span><span class="op">)</span></span>
+<span><span class="va">participant_paragraphs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/text_search.html">search_text</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"particip"</span>, return <span class="op">=</span> <span class="st">"paragraph"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Combine them into one block of text to send to the AI</span></span>
 <span><span class="va">combined_text</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">participant_paragraphs</span><span class="op">$</span><span class="va">text</span>, collapse <span class="op">=</span> <span class="st">"\n\n"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Ask the AI to describe the participants</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm.html">llm</a></span><span class="op">(</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm.html">llm</a></span><span class="op">(</span></span>
 <span>  text <span class="op">=</span> <span class="va">combined_text</span>,</span>
 <span>  system_prompt <span class="op">=</span> <span class="st">"Based on these excerpts from a scientific paper, briefly describe the study participants: how many there were, who they were (e.g. students, patients, age group), and any other relevant characteristics reported."</span></span>
 <span><span class="op">)</span></span>
@@ -621,16 +621,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/scienceverse/metacheck">metacheck</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_use.html">llm_use</a></span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"ollama/qwen2.5:3b"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_max_calls.html">llm_max_calls</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_use.html">llm_use</a></span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"ollama/qwen2.5:3b"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_max_calls.html">llm_max_calls</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Load the psychsci corpus and take paper number 84 from it</span></span>
-<span><span class="va">psychsci</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"psychsci"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">psychsci</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"psychsci"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="va">psychsci</span><span class="op">[[</span><span class="fl">84</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># Run the power module</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"power"</span><span class="op">)</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"power"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># See the result</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">traffic_light</span>   <span class="co"># "green", "red", or "na"</span></span>
@@ -643,13 +643,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/scienceverse/metacheck">metacheck</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_use.html">llm_use</a></span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"ollama/qwen2.5:3b"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_max_calls.html">llm_max_calls</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_use.html">llm_use</a></span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"ollama/qwen2.5:3b"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_max_calls.html">llm_max_calls</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">psychsci</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"psychsci"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">psychsci</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"psychsci"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="va">psychsci</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"power"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"power"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Processing the full dataset takes considerably longer (and could take hours, depending on your hardware, the number of power related sentences detected, and model size).</p>
 </section></section><section id="running-regcheck-locally" class="level2" data-number="37.4"><h2 data-number="37.4" class="anchored" data-anchor-id="running-regcheck-locally">
@@ -662,21 +662,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>2. Start the local RegCheck server.</strong> There are two ways. The <strong>Docker</strong> path is recommended and needs no Python:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Docker (recommended) — first run builds the image (~5 minutes), then it is instant</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/regcheck_start_local.html">regcheck_start_local</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"docker"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/regcheck_start_local.html">regcheck_start_local</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"docker"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The <strong>Python</strong> path needs Python 3.12+ and a one-time environment setup:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/regcheck_setup_local.html">regcheck_setup_local</a></span><span class="op">(</span><span class="op">)</span>                    <span class="co"># once: build the Python environment</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/regcheck_start_local.html">regcheck_start_local</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"python"</span><span class="op">)</span>   <span class="co"># start the server</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/regcheck_setup_local.html">regcheck_setup_local</a></span><span class="op">(</span><span class="op">)</span>                    <span class="co"># once: build the Python environment</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/regcheck_start_local.html">regcheck_start_local</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"python"</span><span class="op">)</span>   <span class="co"># start the server</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Either way the server runs at <code>http://localhost:8000</code>, Ollama must be running with the models pulled, and the API token is set automatically to <code>"metacheck-local"</code> — no token configuration needed. By default <code><a href="https://scienceverse.github.io/metacheck/reference/regcheck_start_local.html">regcheck_start_local()</a></code> auto-selects the largest language model you have pulled; pass <code>model = "..."</code> to choose a specific one.</p>
+<p>Either way the server runs at <code>http://localhost:8000</code>, Ollama must be running with the models pulled, and the API token is set automatically to <code>"metacheck-local"</code> — no token configuration needed. By default <code><a href="https://www.scienceverse.org/metacheck/reference/regcheck_start_local.html">regcheck_start_local()</a></code> auto-selects the largest language model you have pulled; pass <code>model = "..."</code> to choose a specific one.</p>
 <p><strong>3. Run <code>reg_check</code> — it uses the local server automatically.</strong> With the local server running, the default <code>client = "ollama"</code> routes the comparison through it:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/demopaper.html">demopaper</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"reg_check"</span><span class="op">)</span>   <span class="co"># client = "ollama" by default → local server</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/demopaper.html">demopaper</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"reg_check"</span><span class="op">)</span>   <span class="co"># client = "ollama" by default → local server</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>4. Stop the server when finished:</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/regcheck_stop_local.html">regcheck_stop_local</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/regcheck_stop_local.html">regcheck_stop_local</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>See the <a href="../chapters/mod-reg-check.html">RegCheck module chapter</a> for what the comparison returns and how to read the results.</p>
 </section><section id="troubleshooting" class="level2" data-number="37.5"><h2 data-number="37.5" class="anchored" data-anchor-id="troubleshooting">
@@ -692,11 +692,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>This is normal on the first query while the model loads. Wait at least 60 seconds before concluding something has gone wrong</li>
 <li>Larger models take longer; try <code>qwen2.5:3b</code> if you just want to check if your setup is working, as it is faster than the larger models.</li>
-<li>Every call to <code><a href="https://scienceverse.github.io/metacheck/reference/llm.html">llm()</a></code> is bounded by <code><a href="https://scienceverse.github.io/metacheck/reference/llm_timeout.html">llm_timeout()</a></code> (180 seconds by default), so a genuinely stuck or overloaded local model fails with a clear, visible error rather than hanging indefinitely. If you are deliberately running a slow model and want more room before that happens, raise it: <code>llm_timeout(300)</code>. If you would rather fail faster while testing your setup, lower it instead.</li>
+<li>Every call to <code><a href="https://www.scienceverse.org/metacheck/reference/llm.html">llm()</a></code> is bounded by <code><a href="https://www.scienceverse.org/metacheck/reference/llm_timeout.html">llm_timeout()</a></code> (180 seconds by default), so a genuinely stuck or overloaded local model fails with a clear, visible error rather than hanging indefinitely. If you are deliberately running a slow model and want more room before that happens, raise it: <code>llm_timeout(300)</code>. If you would rather fail faster while testing your setup, lower it instead.</li>
 </ul></section><section id="model-not-found-error" class="level3" data-number="37.5.3"><h3 data-number="37.5.3" class="anchored" data-anchor-id="model-not-found-error">
 <span class="header-section-number">37.5.3</span> “Model not found” error</h3>
 <ul>
-<li>Make sure the model name in <code><a href="https://scienceverse.github.io/metacheck/reference/llm_model.html">llm_model()</a></code> exactly matches the name shown in <code>ollama list</code>
+<li>Make sure the model name in <code><a href="https://www.scienceverse.org/metacheck/reference/llm_model.html">llm_model()</a></code> exactly matches the name shown in <code>ollama list</code>
 </li>
 <li>The name must start with <code>ollama/</code>, for example <code>"ollama/qwen2.5:3b"</code>
 </li>
@@ -709,27 +709,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul></section><section id="switching-back-to-a-cloud-model" class="level3" data-number="37.5.5"><h3 data-number="37.5.5" class="anchored" data-anchor-id="switching-back-to-a-cloud-model">
 <span class="header-section-number">37.5.5</span> Switching back to a cloud model</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"groq"</span><span class="op">)</span>   <span class="co"># or another model name</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"groq"</span><span class="op">)</span>   <span class="co"># or another model name</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section></section><section id="quick-reference" class="level2" data-number="37.6"><h2 data-number="37.6" class="anchored" data-anchor-id="quick-reference">
 <span class="header-section-number">37.6</span> Quick reference</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Minimal setup to run the power module locally</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/scienceverse/metacheck">metacheck</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_use.html">llm_use</a></span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"ollama/qwen2.5:3b"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/llm_max_calls.html">llm_max_calls</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
-<span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/demopaper.html">demopaper</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"power"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_use.html">llm_use</a></span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_model.html">llm_model</a></span><span class="op">(</span><span class="st">"ollama/qwen2.5:3b"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/llm_max_calls.html">llm_max_calls</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
+<span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/demopaper.html">demopaper</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"power"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>A few other settings are worth knowing about when running locally (see <a href="../chapters/llms.html">Using Large Language Models</a> for the full explanation of each):</p>
 <ul>
 <li>
-<strong><code><a href="https://scienceverse.github.io/metacheck/reference/llm_timeout.html">llm_timeout()</a></code></strong> bounds how long any single call may run before it is treated as stuck (default 180 seconds) — the mechanism behind the freezing/slowness advice above.</li>
+<strong><code><a href="https://www.scienceverse.org/metacheck/reference/llm_timeout.html">llm_timeout()</a></code></strong> bounds how long any single call may run before it is treated as stuck (default 180 seconds) — the mechanism behind the freezing/slowness advice above.</li>
 <li>
-<strong><code><a href="https://scienceverse.github.io/metacheck/reference/llm_reasoning.html">llm_reasoning()</a></code></strong> has Ollama-specific behaviour: for an Ollama-hosted reasoning model (DeepSeek-R1, Qwen3, and similar), it maps to that model’s native <code>think</code> on/off flag rather than a graded level, so both <code>"low"</code> and <code>"none"</code> turn thinking off, and there is no equivalent of <code>"medium"</code> or <code>"high"</code>.</li>
+<strong><code><a href="https://www.scienceverse.org/metacheck/reference/llm_reasoning.html">llm_reasoning()</a></code></strong> has Ollama-specific behaviour: for an Ollama-hosted reasoning model (DeepSeek-R1, Qwen3, and similar), it maps to that model’s native <code>think</code> on/off flag rather than a graded level, so both <code>"low"</code> and <code>"none"</code> turn thinking off, and there is no equivalent of <code>"medium"</code> or <code>"high"</code>.</li>
 <li>
-<strong><code><a href="https://scienceverse.github.io/metacheck/reference/llm_max_tokens.html">llm_max_tokens()</a></code></strong> sets a session-wide default response-length cap, useful if a module’s answer is coming back truncated.</li>
+<strong><code><a href="https://www.scienceverse.org/metacheck/reference/llm_max_tokens.html">llm_max_tokens()</a></code></strong> sets a session-wide default response-length cap, useful if a module’s answer is coming back truncated.</li>
 </ul>
 
 

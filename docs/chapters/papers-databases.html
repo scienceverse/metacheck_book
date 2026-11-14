@@ -483,54 +483,59 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The <a href="https://github.com/scienceverse/papers">scienceverse/papers</a> GitHub repository hosts pre-built <code>paperlist</code> corpora – collections of open-access articles already converted to Metacheck’s internal format with GROBID, ready to load to run modules on a set of papers. The goal of these paper databases is to provide a set of open access scientific papers that modules can be validated against. These databases are useful when developing new modules in Metacheck, but also to test different automated screening tools like MEtacheck against each other. This vignette shows how to discover, download, and use these corpora, and demonstrates three fast text-based modules on real papers from each one.</p>
 <section id="discovering-available-corpora" class="level2" data-number="8.1"><h2 data-number="8.1" class="anchored" data-anchor-id="discovering-available-corpora">
 <span class="header-section-number">8.1</span> Discovering available corpora</h2>
-<p><code><a href="https://scienceverse.github.io/metacheck/reference/papers_available.html">papers_available()</a></code> queries the GitHub Releases API and lists every corpus currently published, along with its size and whether you already have a cached local copy.</p>
+<p><code><a href="https://www.scienceverse.org/metacheck/reference/papers_available.html">papers_available()</a></code> queries the GitHub Releases API and lists every corpus currently published, along with its size and whether you already have a cached local copy.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_available.html">papers_available</a></span><span class="op">(</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_available.html">papers_available</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           name                    tag size_mb cached</span></span>
 <span><span class="co">#&gt; 1     psychsci               psychsci     8.2   TRUE</span></span>
-<span><span class="co">#&gt; 2         ece3        ece3-2026-06-21    55.3  FALSE</span></span>
-<span><span class="co">#&gt; 3        elife       elife-2026-06-21    51.9  FALSE</span></span>
-<span><span class="co">#&gt; 4     openmind    openmind-2026-06-21    12.6  FALSE</span></span>
-<span><span class="co">#&gt; 5    frontiers   frontiers-2026-06-21    35.7  FALSE</span></span>
-<span><span class="co">#&gt; 6          jdm         jdm-2026-06-21    24.9  FALSE</span></span>
-<span><span class="co">#&gt; 7        iperc       iperc-2026-06-21    12.4  FALSE</span></span>
-<span><span class="co">#&gt; 8         scan        scan-2026-06-21    29.1  FALSE</span></span>
-<span><span class="co">#&gt; 9          joc         joc-2026-06-20    15.6  FALSE</span></span>
-<span><span class="co">#&gt; 10     natcomm     natcomm-2026-06-20    39.2  FALSE</span></span>
-<span><span class="co">#&gt; 11 psychsci_oa psychsci_oa-2026-06-20     8.2  FALSE</span></span>
-<span><span class="co">#&gt; 12        jssm        jssm-2026-06-20    25.5  FALSE</span></span>
-<span><span class="co">#&gt; 13     plosone     plosone-2026-06-20    30.3  FALSE</span></span>
-<span><span class="co">#&gt; 14     plosbio     plosbio-2026-06-19    40.5  FALSE</span></span>
+<span><span class="co">#&gt; 2         ece3        ece3-2026-06-21    55.3   TRUE</span></span>
+<span><span class="co">#&gt; 3        elife       elife-2026-06-21    51.9   TRUE</span></span>
+<span><span class="co">#&gt; 4     openmind    openmind-2026-06-21    12.6   TRUE</span></span>
+<span><span class="co">#&gt; 5    frontiers   frontiers-2026-06-21    35.7   TRUE</span></span>
+<span><span class="co">#&gt; 6          jdm         jdm-2026-06-21    24.9   TRUE</span></span>
+<span><span class="co">#&gt; 7        iperc       iperc-2026-06-21    12.4   TRUE</span></span>
+<span><span class="co">#&gt; 8         scan        scan-2026-06-21    29.1   TRUE</span></span>
+<span><span class="co">#&gt; 9          joc         joc-2026-06-20    15.6   TRUE</span></span>
+<span><span class="co">#&gt; 10     natcomm     natcomm-2026-06-20    39.2   TRUE</span></span>
+<span><span class="co">#&gt; 11 psychsci_oa psychsci_oa-2026-06-20     8.2   TRUE</span></span>
+<span><span class="co">#&gt; 12        jssm        jssm-2026-06-20    25.5   TRUE</span></span>
+<span><span class="co">#&gt; 13     plosone     plosone-2026-06-20    30.3   TRUE</span></span>
+<span><span class="co">#&gt; 14     plosbio     plosbio-2026-06-19    40.5   TRUE</span></span>
 <span><span class="co">#&gt; 15     bmcoral     bmcoral-2026-06-19    21.4  FALSE</span></span>
 <span><span class="co">#&gt; 16        ijos        ijos-2026-06-19    22.0  FALSE</span></span>
-<span><span class="co">#&gt; 17      bmcmed      bmcmed-2026-06-19    30.5  FALSE</span></span>
-<span><span class="co">#&gt; 18     plosmed     plosmed-2026-06-19    30.2  FALSE</span></span>
-<span><span class="co">#&gt; 19    collabra    collabra-2026-06-19    31.7  FALSE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="co">#&gt; 17      bmcmed      bmcmed-2026-06-19    30.5   TRUE</span></span>
+<span><span class="co">#&gt; 18     plosmed     plosmed-2026-06-19    30.2   TRUE</span></span>
+<span><span class="co">#&gt; 19    collabra    collabra-2026-06-19    31.7   TRUE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The corpora can also be in a private GitHub repository, such as one a research group keeps for papers it may not share. Give the repository as <code>repo</code>, and set a GitHub token with access to it (see <code><a href="https://www.scienceverse.org/metacheck/reference/github_pat.html">github_pat()</a></code>); without one, GitHub answers that the repository is not found, and Metacheck says to set a token:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_available.html">papers_available</a></span><span class="op">(</span>repo <span class="op">=</span> <span class="st">"scienceverse/papers_private"</span><span class="op">)</span></span>
+<span><span class="va">glasgow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"glasgow_spn"</span>, repo <span class="op">=</span> <span class="st">"scienceverse/papers_private"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section><section id="loading-a-corpus" class="level2" data-number="8.2"><h2 data-number="8.2" class="anchored" data-anchor-id="loading-a-corpus">
 <span class="header-section-number">8.2</span> Loading a corpus</h2>
-<p><code><a href="https://scienceverse.github.io/metacheck/reference/papers_load.html">papers_load()</a></code> downloads the corpus and returns it as a <code>paperlist</code> object. By default (<code>cache = FALSE</code>), the file is downloaded to a temporary location and discarded once loaded – the right choice if you only need the corpus for a single session.</p>
+<p><code><a href="https://www.scienceverse.org/metacheck/reference/papers_load.html">papers_load()</a></code> downloads the corpus and returns it as a <code>paperlist</code> object. By default (<code>cache = FALSE</code>), the file is downloaded to a temporary location and discarded once loaded – the right choice if you only need the corpus for a single session.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">jdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"jdm"</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">jdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"jdm"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">jdm</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>If you expect to use a corpus repeatedly across sessions – for example, while developing and testing a new module – set <code>cache = TRUE</code> so the file is saved to your user data folder, <code>tools::R_user_dir("metacheck", "data")</code>, and reused on subsequent calls instead of being re-downloaded every time. Before Metacheck 0.4.3 this folder was elsewhere (where the rappdirs package put it), and copies saved there are not found: load such a corpus again with <code>cache = TRUE</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">jdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"jdm"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">jdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"jdm"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Calling <code>papers_load("jdm", cache = TRUE)</code> again later in the same or a different session will load instantly from the cached copy rather than contacting GitHub. Pass <code>overwrite = TRUE</code> if you want to force a fresh download (e.g.&nbsp;after a corpus has been updated):</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">jdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"jdm"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">jdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"jdm"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Use <code><a href="https://scienceverse.github.io/metacheck/reference/papers_remove.html">papers_remove()</a></code> to delete a cached copy and free up disk space:</p>
+<p>Use <code><a href="https://www.scienceverse.org/metacheck/reference/papers_remove.html">papers_remove()</a></code> to delete a cached copy and free up disk space:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_remove.html">papers_remove</a></span><span class="op">(</span><span class="st">"jdm"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_remove.html">papers_remove</a></span><span class="op">(</span><span class="st">"jdm"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section><section id="corpus-metadata" class="level2" data-number="8.3"><h2 data-number="8.3" class="anchored" data-anchor-id="corpus-metadata">
 <span class="header-section-number">8.3</span> Corpus metadata</h2>
-<p>The corpus <code>.rds</code> file itself is just a list of papers – it carries no metadata about how it was built, what it covers, or its license. That provenance lives in a <code>metadata.json</code> file alongside each corpus on the <a href="https://github.com/scienceverse/papers">papers repository</a>, following the <a href="http://dublincore.org/documents/dcmi-terms/">Dublin Core</a> metadata standard. <code><a href="https://scienceverse.github.io/metacheck/reference/papers_metadata.html">papers_metadata()</a></code> fetches and parses it for you:</p>
+<p>The corpus <code>.rds</code> file itself is just a list of papers – it carries no metadata about how it was built, what it covers, or its license. That provenance lives in a <code>metadata.json</code> file alongside each corpus on the <a href="https://github.com/scienceverse/papers">papers repository</a>, following the <a href="http://dublincore.org/documents/dcmi-terms/">Dublin Core</a> metadata standard. <code><a href="https://www.scienceverse.org/metacheck/reference/papers_metadata.html">papers_metadata()</a></code> fetches and parses it for you:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_metadata.html">papers_metadata</a></span><span class="op">(</span><span class="st">"jdm"</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_metadata.html">papers_metadata</a></span><span class="op">(</span><span class="st">"jdm"</span><span class="op">)</span></span>
 <span><span class="va">meta</span><span class="op">$</span><span class="va">dc_title</span></span>
 <span><span class="co">#&gt; [1] "Judgment and Decision Making - Complete Open-Access Corpus (2006-2022)"</span></span>
 <span><span class="va">meta</span><span class="op">$</span><span class="va">dc_coverage</span></span>
@@ -540,12 +545,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Conversion provenance (which GROBID version, which tool, when) is nested under <code>dc_provenance</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">meta</span><span class="op">$</span><span class="va">dc_provenance</span><span class="op">$</span><span class="va">conversion_tool</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">meta</span><span class="op">$</span><span class="va">dc_provenance</span><span class="op">$</span><span class="va">conversion_tool</span></span>
 <span><span class="co">#&gt; [1] "GROBID 0.8"</span></span>
 <span><span class="va">meta</span><span class="op">$</span><span class="va">dc_provenance</span><span class="op">$</span><span class="va">doi_matching</span></span>
 <span><span class="co">#&gt; [1] "CrossRef title search + manual verification (2026-06-17)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code><a href="https://scienceverse.github.io/metacheck/reference/papers_metadata.html">papers_metadata()</a></code> only covers the structured fields above. For the full narrative – known gaps, data-quality caveats, exact sampling procedure – see each corpus’s <code>README.md</code> on the papers repository, or fetch it directly with <code>github_readme("scienceverse/papers")</code>.</p>
+<p><code><a href="https://www.scienceverse.org/metacheck/reference/papers_metadata.html">papers_metadata()</a></code> only covers the structured fields above. For the full narrative – known gaps, data-quality caveats, exact sampling procedure – see each corpus’s <code>README.md</code> on the papers repository, or fetch it directly with <code>github_readme("scienceverse/papers")</code>.</p>
 </section><section id="three-fast-local-modules" class="level2" data-number="8.4"><h2 data-number="8.4" class="anchored" data-anchor-id="three-fast-local-modules">
 <span class="header-section-number">8.4</span> Three fast, local modules</h2>
 <p>The modules below only search the paper’s text with regular expressions – no external API calls, no LLM queries – so they run quickly even across hundreds of papers.</p>
@@ -579,13 +584,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="header-section-number">8.4.1</span> <code>stat_check</code> on JDM</h3>
 <p><code>stat_check</code> runs <a href="https://statcheck.io/">StatCheck</a> on every t-test and F-test it finds and reports whether the stated p-value is mathematically consistent with the test statistic and degrees of freedom. The code below performs this check only on the first 20 papers in the paper database.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">jdm</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span>, <span class="st">"stat_check"</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">jdm</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span>, <span class="st">"stat_check"</span><span class="op">)</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">summary_text</span></span>
 <span><span class="co">#&gt; [1] "6 possible errors in t-tests or F-tests"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>We can see that errors can be small, but of course, statistics should be reported adequately.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># the inconsistent test statistic and the sentence it appeared in</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># the inconsistent test statistic and the sentence it appeared in</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">table</span><span class="op">[</span><span class="va">result</span><span class="op">$</span><span class="va">table</span><span class="op">$</span><span class="va">error</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"raw"</span>, <span class="st">"computed_p"</span>, <span class="st">"text"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                             raw   computed_p</span></span>
 <span><span class="co">#&gt; 34      t(56) = -3.43, p &lt; .001 1.139850e-03</span></span>
@@ -604,10 +609,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>We can repeat this analysis on a journal in medicine:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">plosmed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"plosmed"</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">plosmed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/papers_load.html">papers_load</a></span><span class="op">(</span><span class="st">"plosmed"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">plosmed</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">plosmed</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span>, <span class="st">"stat_check"</span><span class="op">)</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">plosmed</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span>, <span class="st">"stat_check"</span><span class="op">)</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">summary_text</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>We see why it is useful to compare how modules work across literatures. Statcheck only detects statistics written in APA format, but this reporting style is limited to psychological journals.</p>
@@ -615,8 +620,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="header-section-number">8.4.2</span> <code>stat_p_nonsig</code> across corpora</h3>
 <p><code>stat_p_nonsig</code> finds every non-significant p-value (p &gt;= .05) so a reader can check whether the surrounding text correctly avoids interpreting it as evidence of no effect. The module makes no judgment on its own – it only surfaces the sentences.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">result_nonsig</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">plosmed</span>, <span class="st">"stat_p_nonsig"</span><span class="op">)</span></span>
-<span><span class="va">result_effect_size</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://scienceverse.github.io/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">plosmed</span>, <span class="st">"stat_effect_size"</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">result_nonsig</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">plosmed</span>, <span class="st">"stat_p_nonsig"</span><span class="op">)</span></span>
+<span><span class="va">result_effect_size</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">plosmed</span>, <span class="st">"stat_effect_size"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">result_nonsig</span><span class="op">$</span><span class="va">summary_text</span></span>
 <span><span class="co">#&gt; [1] "We found 2609 non-significant p values that should be checked for appropriate interpretation."</span></span>

@@ -202,6 +202,10 @@ repo_info_cache_clear()                         # delete every cached listing
 
 A cached listing is not refreshed automatically — a published dataset's metadata rarely changes once public, but if you know a paper's repository has genuinely been updated, clear it explicitly rather than relying on the cache to notice.
 
+For an OSF project, the whole listing is kept — the project's components and every folder's files — so a later run lists nothing again. (Before Metacheck 0.4.4, only the project's own record was kept between sessions, and every run listed the components and folders again.) A listing in which a folder could not be read, because the OSF did not answer or answered only in part, is not kept, so a later run asks again. An OSF answer that a project is private is not kept either, so a project made public later is read. Each GitHub account's own name, which `repo_check` asks GitHub for to tell whose repository it is, is kept in the same cache.
+
+The listing cache also lets a large OSF project be listed over several runs. `repo_check` stops listing one OSF project after `osf_max_requests` requests (default 50; see the [repo_check](mod-repo-check.qmd#large-osf-projects-osf_max_requests) chapter). With `cache = TRUE`, the part listed so far is kept, and the next run goes on where the listing stopped, with up to 50 more requests, until the listing is complete; only then is it kept as the project's listing.
+
 ## The zip-peek cache {#the-zip-peek-cache}
 
 Looking inside a `.zip` without downloading it (the `peek_zips` behaviour described above) still costs an HTTP range request per zip. Like repository listings, a peeked zip's contents rarely change once a repository is public, so repeated peeks of the same zip across restarts are also cached on disk, mirroring the repository-listing cache.

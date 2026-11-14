@@ -555,7 +555,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>
 <code>"full"</code> (default)</td>
-<td>the interactive report: a light and dark theme, tables you can sort and page through, and tabbed sections</td>
+<td>the interactive report: a light and dark theme, tables you can sort and page through (with a menu to show 10, 25, 50 or all rows per page), and tabbed sections</td>
 </tr>
 <tr class="even">
 <td><code>"brief"</code></td>
@@ -579,7 +579,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">report</span><span class="op">(</span><span class="va">paper</span>, report_type <span class="op">=</span> <span class="st">"checklist"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The <strong>checklist</strong> report sorts every check of every module into six groups: to fix, to improve, decide by hand, for information, fine, and not applicable, with the number in each group except “for information” at the top. Each check that needs work is a block that says what was found and what to do on separate lines, with its tables folded underneath. The checks that are fine or not applicable take one line each, and the explanation of how each module works is folded at the bottom. When <a href="../chapters/mod-reproducibility-check.html">reproducibility_check</a> ran the code, it gets a section of its own after the results: it says how the scripts were run and how many ran to the end, lists in run order what happened to each script (ran to the end, stopped with an error, with the error itself, ran out of time, could not run because a package is missing, or was not run, with the reason), names other problems in the files such as <code><a href="https://rdrr.io/r/base/getwd.html">setwd()</a></code> calls, and says how many of the statistical tests reported in the paper were found in the output of the code. The report uses the colours and font of <a href="https://metacheckserve.metacheck.src.surf-hosted.nl/">Metacheck’s website on SURF Research Cloud</a>. How a module tells the checklist report what its checks are is explained in <a href="../chapters/creating-modules.html">Creating Modules</a>.</p>
+<p>The <strong>checklist</strong> report sorts every check of every module into six groups: to fix, to check, decide by hand, for information, fine, and not applicable, with the number in each group except “for information” at the top. A yellow result is called “to check” rather than “to improve”, because it asks the authors to look at something that may be fine. Each check that needs work is a block that says what was found and what to do on separate lines, with its tables folded underneath. The checks that are fine or not applicable take one line each, and the explanation of how each module works is folded at the bottom. When <a href="../chapters/mod-reproducibility-check.html">reproducibility_check</a> ran the code, it gets a section of its own after the results: it says how the scripts were run and how many ran to the end, lists in run order what happened to each script (ran to the end, stopped with an error, with the error itself, ran out of time, could not run because a package is missing, or was not run, with the reason), names other problems in the files such as <code><a href="https://rdrr.io/r/base/getwd.html">setwd()</a></code> calls, and says how many of the statistical tests reported in the paper were found in the output of the code. The repository’s file tree, with each file’s classification and study, follows in a section of its own, “Files in the repository”, shown open. The report uses the colours and font of <a href="https://metacheckserve.metacheck.src.surf-hosted.nl/">Metacheck’s website on SURF Research Cloud</a>. How a module tells the checklist report what its checks are is explained in <a href="../chapters/creating-modules.html">Creating Modules</a>.</p>
 <p>A module can ask to stay in the brief report whatever its light. <a href="../chapters/mod-reproducibility-check.html">reproducibility_check</a> does this when it ran at least one script, so that a successful run is not left out and the report does not read as if the code was never checked.</p>
 </section></section><section id="checking-a-folder-instead-of-a-paper-report_repository" class="level2" data-number="35.3"><h2 data-number="35.3" class="anchored" data-anchor-id="checking-a-folder-instead-of-a-paper-report_repository">
 <span class="header-section-number">35.3</span> Checking a folder instead of a paper: <code>report_repository()</code>
@@ -675,14 +675,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <col style="width: 2%">
 <col style="width: 2%">
 <col style="width: 2%">
-<col style="width: 35%">
-<col style="width: 3%">
+<col style="width: 34%">
+<col style="width: 2%">
 <col style="width: 1%">
 <col style="width: 2%">
 <col style="width: 1%">
 <col style="width: 1%">
 <col style="width: 40%">
 <col style="width: 1%">
+<col style="width: 2%">
 <col style="width: 1%">
 </colgroup>
 <thead><tr class="header">
@@ -699,6 +700,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <th style="text-align: right;">p_value</th>
 <th style="text-align: left;">expanded</th>
 <th style="text-align: left;">imprecise</th>
+<th style="text-align: left;">not_a_test</th>
 <th style="text-align: left;">zero</th>
 </tr></thead>
 <tbody>
@@ -716,6 +718,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: right;">0.005</td>
 <td style="text-align: left;">On average researchers in the experimental (app) condition made fewer mistakes (M = 9.12) than researchers in the control (checklist) condition (M = 10.9), t(97.7) = 2.9, p = 0.005, d =0.59.</td>
 <td style="text-align: left;">FALSE</td>
+<td style="text-align: left;">NA</td>
 <td style="text-align: left;">FALSE</td>
 </tr>
 <tr class="even">
@@ -732,6 +735,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: right;">0.152</td>
 <td style="text-align: left;">On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p =0.152.</td>
 <td style="text-align: left;">FALSE</td>
+<td style="text-align: left;">NA</td>
 <td style="text-align: left;">FALSE</td>
 </tr>
 <tr class="odd">
@@ -748,6 +752,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: right;">0.050</td>
 <td style="text-align: left;">There was no effect of experience on the reduction in errors when using the tool (p &gt; .05), as the correlation was non-significant (Figure 2).</td>
 <td style="text-align: left;">TRUE</td>
+<td style="text-align: left;">NA</td>
 <td style="text-align: left;">FALSE</td>
 </tr>
 </tbody>
@@ -762,6 +767,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <details><summary>
 View detailed feedback
 </summary><p>Reporting <em>p</em> values imprecisely (e.g., <em>p</em> &lt; .05) reduces transparency, reproducibility, and re-use (e.g., in <em>p</em> value meta-analyses). Best practice is to report exact p-values with three decimal places (e.g., <em>p</em> = .032) unless <em>p</em> values are smaller than 0.001, in which case you can use <em>p</em> &lt; .001.</p>
+<p>This module sometimes flags false positives when sentences discuss how p-value thresholds were set. It can also miss an imprecise p-value that is reported against a threshold (e.g., “decreased at the <em>p</em> &lt; .05 significance threshold”).</p>
 <pre class="{r}"><code>#| echo: false
 
 
@@ -802,7 +808,8 @@ metacheck::report_table(table, c(0.1, 0.9), 2, FALSE)</code></pre>
 <div class="callout-body-container callout-body">
 <p>List any p-values reported with insufficient precision (e.g., p &lt; .05 or p = n.s.) or reported as exactly zero (e.g., p = .000).</p>
 <p>This module uses regular expressions to identify p-values. It will flag any values reported as p &gt; ? or p &lt; numbers greater than .001. It will also flag p-values reported as exactly zero (e.g., p = .000, p = 0.00), which are mathematically impossible — p-values are never exactly zero and should instead be reported as p &lt; .001.</p>
-<p>We try to exclude figure and table notes like “* p &lt; .05”, but may not succeed at excluding all false positives.</p>
+<p>A p-value that is not the result of a test is not flagged: a table note (“* p &lt; .05, ** p &lt; .01”), a figure legend (“Asterisks indicate significant differences (p &lt; .05)”, “Values in bold are significant at p &lt; .05”) or a stated threshold (“p &lt; .05 was considered significant”, “thresholded at p &lt; .001”). GROBID often puts such notes into the running text, so each p-value is judged by the words in its own clause (the text up to a “;” or a full stop), and never left out when a test statistic belongs to it (“F(1, 7) = 8.03, # p &lt; .05”). The column <code>not_a_test</code> of the table says why a p-value was left out (“marker”, “threshold” or “legend”). Notes in other forms, such as a marker after the p-value (“p &lt; .05 (*)“), are still flagged.</p>
+<p>This module sometimes flags false positives when sentences discuss how p-value thresholds were set. It can also miss an imprecise p-value that is reported against a threshold (“decreased at the p &lt; .05 significance threshold”).</p>
 <p>This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables (as opposed to a table’s footnote text, which the module does see and tries to exclude — see above).</p>
 <p>This module was developed by Lisa DeBruine and Daniel Lakens</p>
 <p>Read more in the <a href="https://www.scienceverse.org/metacheck_book/chapters/mod-stat-p-exact.html">metacheck manual</a>.</p>
