@@ -475,7 +475,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 </header><section id="what-it-checks" class="level2" data-number="20.1"><h2 data-number="20.1" class="anchored" data-anchor-id="what-it-checks">
 <span class="header-section-number">20.1</span> What it checks</h2>
-<p>The <code>stat_p_nonsig</code> module finds every <strong>non-significant p-value</strong> so a reader can check whether the surrounding text interprets it correctly. A p-value counts as significant, and is excluded, when it is at most .05 <em>and</em> reported with a comparator of <code>&lt;</code>, <code>=</code>, or <code>≤</code> (<code>&lt;=</code>/<code>=&lt;</code> are also recognised) — so <code>p = .05</code> itself is treated as significant, not non-significant, and <code>p ≤ .01</code> is treated the same as <code>p &lt; .01</code>. Everything else (any larger value, or a <code>&gt;</code>/<code>≥</code> comparator) is flagged as non-significant. A common error is to treat a non-significant result as evidence that there is <em>no effect</em> (“there was no difference between groups, p = .27”), when a non-significant result is simply inconclusive.</p>
+<p>The <code>stat_p_nonsig</code> module finds every <strong>non-significant p-value</strong> so a reader can check whether the surrounding text interprets it correctly. A p-value counts as significant, and is excluded, when it is at most .05 <em>and</em> reported with a comparator of <code>&lt;</code>, <code>=</code>, <code>≤</code>, <code>≈</code> or <code>~</code> (<code>&lt;=</code>/<code>=&lt;</code> are also recognised) — so <code>p = .05</code> itself is treated as significant, not non-significant, <code>p ≤ .01</code> is treated the same as <code>p &lt; .01</code>, and a permutation test’s <code>p ≈ 0</code> is significant. Everything else (any larger value, or a <code>&gt;</code>/<code>≥</code> comparator) is flagged as non-significant. A common error is to treat a non-significant result as evidence that there is <em>no effect</em> (“there was no difference between groups, p = .27”), when a non-significant result is simply inconclusive.</p>
+<p>The p-values are found as described in the <a href="../chapters/mod-stat-p-exact.html">Exact p-Values</a> chapter. Since metacheck 0.4.4.3 this includes <code>p = 1</code> in a sentence that reports a test (“Fisher’s exact test, P = 1”), p-values in scientific notation, which were sometimes read with a wrong value (<code>p = 2.4E-08</code> was read as 2.4 and listed as non-significant), and p-values with a correction or test name (<code>p adj = .36</code>). A raw and a corrected p-value of the same test are then both listed; the column <code>p_name</code> tells them apart.</p>
+<p>A p-value in a table note (“† p &lt; .10, * p &lt; .05”) or a figure legend (“dashed lines indicate non-significant paths (p &gt; .05)”) is not a result whose interpretation can be checked, and is left out, as in <code>stat_p_exact</code>. A p-value next to words that state a threshold is kept: such sentences often report a result against the level (“this difference did not quite meet the conventional threshold for statistical significance (p = .054)”). In 40 p-values the threshold rules took for a threshold, 14 were such results; in 40 markers and 40 legends, 3 and 2 were results, all printed in a table or figure.</p>
 <p>The module makes no judgement itself — it only surfaces the sentences so you can read how each result is described.</p>
 <p>This module is <strong>fully offline</strong>.</p>
 </section><section id="running-the-module" class="level2" data-number="20.2"><h2 data-number="20.2" class="anchored" data-anchor-id="running-the-module">
@@ -596,12 +598,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
+<p>A note under a table is left out, while a result next to it is kept, and so is a <code>p = 1</code> that reports a test:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mixed</span> <span class="op">&lt;-</span> <span class="fu">test_paper</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"† p &lt; .10, * p &lt; .05."</span>,</span>
+<span>                      <span class="st">"Main effects were not significant (ps &gt; .05)."</span>,</span>
+<span>                      <span class="st">"The groups did not differ (Fisher's exact test, P = 1)."</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">mo</span> <span class="op">&lt;-</span> <span class="fu">module_run</span><span class="op">(</span><span class="va">mixed</span>, <span class="st">"stat_p_nonsig"</span><span class="op">)</span></span>
+<span><span class="va">mo</span><span class="op">$</span><span class="va">table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"text"</span>, <span class="st">"p_value"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">text</th>
+<th style="text-align: right;">p_value</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ps &gt; .05</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">P = 1</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 <p>A paper reporting only significant results returns nothing to check:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">clean</span> <span class="op">&lt;-</span> <span class="fu">test_paper</span><span class="op">(</span><span class="st">"The effect was significant, t(28) = 2.40, p = .02."</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">clean</span> <span class="op">&lt;-</span> <span class="fu">test_paper</span><span class="op">(</span><span class="st">"The effect was significant, t(28) = 2.40, p = .02."</span><span class="op">)</span></span>
 <span><span class="fu">module_run</span><span class="op">(</span><span class="va">clean</span>, <span class="st">"stat_p_nonsig"</span><span class="op">)</span><span class="op">$</span><span class="va">traffic_light</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>#&gt; [1] "green"</code></pre>
+<pre><code>#&gt; [1] "na"</code></pre>
 </div>
 </div>
 </section><section id="options" class="level2" data-number="20.5"><h2 data-number="20.5" class="anchored" data-anchor-id="options">
@@ -609,9 +638,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>stat_p_nonsig</code> takes only the <code>paper</code> argument.</p>
 </section><section id="validation" class="level2" data-number="20.6"><h2 data-number="20.6" class="anchored" data-anchor-id="validation">
 <span class="header-section-number">20.6</span> Validation</h2>
-<blockquote class="blockquote">
-<p>In a sample of 194 papers with 1602 instances of non-significant p-values, this module correctly detected 1486 of them and incorrectly identified 153. 91% of detections were true instances (positive predictive value).</p>
-</blockquote>
+<p>The module was validated on three sets of papers in which every non-significant p-value was coded by hand: 249 Psychological Science, 250 Economics and 250 MDPI papers (<a href="https://github.com/scienceverse/validation">scienceverse/validation</a>, folder <code>stat_p_nonsig</code>). Of the 1,783 non-significant p-values in this ground truth, version 0.4.4.3 found 1,719 (it missed 3.6%), and 94.8% of its 1,814 detections were in the ground truth. On the same sets, version 0.4.4.2 found 1,713, and 92.8% of its detections were in the ground truth.</p>
+<p>These figures measure agreement with the hand-coding, not accuracy: the ground truth has known errors in both directions (<a href="https://github.com/scienceverse/validation/issues/48">scienceverse/validation#48</a>). Nine of the detections counted as wrong are real non-significant p-values that the ground truth lacks (“p Bonf = .061”), and 38 of the misses are not results: partial eta squared written as “η 2 p = .05”, “p = .05”, which the ground truth codes as non-significant and the module as significant, and figure legends. Corrected for these rows only, the module finds 98.5% of the non-significant p-values, and 95.3% of its detections are correct.</p>
 
 
 </section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">

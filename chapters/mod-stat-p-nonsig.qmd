@@ -14,7 +14,11 @@ psychsci <- papers_load("psychsci", cache = TRUE)
 
 ## What it checks
 
-The `stat_p_nonsig` module finds every **non-significant p-value** so a reader can check whether the surrounding text interprets it correctly. A p-value counts as significant, and is excluded, when it is at most .05 *and* reported with a comparator of `<`, `=`, or `≤` (`<=`/`=<` are also recognised) — so `p = .05` itself is treated as significant, not non-significant, and `p ≤ .01` is treated the same as `p < .01`. Everything else (any larger value, or a `>`/`≥` comparator) is flagged as non-significant. A common error is to treat a non-significant result as evidence that there is *no effect* ("there was no difference between groups, p = .27"), when a non-significant result is simply inconclusive.
+The `stat_p_nonsig` module finds every **non-significant p-value** so a reader can check whether the surrounding text interprets it correctly. A p-value counts as significant, and is excluded, when it is at most .05 *and* reported with a comparator of `<`, `=`, `≤`, `≈` or `~` (`<=`/`=<` are also recognised) — so `p = .05` itself is treated as significant, not non-significant, `p ≤ .01` is treated the same as `p < .01`, and a permutation test's `p ≈ 0` is significant. Everything else (any larger value, or a `>`/`≥` comparator) is flagged as non-significant. A common error is to treat a non-significant result as evidence that there is *no effect* ("there was no difference between groups, p = .27"), when a non-significant result is simply inconclusive.
+
+The p-values are found as described in the [Exact p-Values](mod-stat-p-exact.qmd) chapter. Since metacheck 0.4.4.3 this includes `p = 1` in a sentence that reports a test ("Fisher's exact test, P = 1"), p-values in scientific notation, which were sometimes read with a wrong value (`p = 2.4E-08` was read as 2.4 and listed as non-significant), and p-values with a correction or test name (`p adj = .36`). A raw and a corrected p-value of the same test are then both listed; the column `p_name` tells them apart.
+
+A p-value in a table note ("† p < .10, \* p < .05") or a figure legend ("dashed lines indicate non-significant paths (p > .05)") is not a result whose interpretation can be checked, and is left out, as in `stat_p_exact`. A p-value next to words that state a threshold is kept: such sentences often report a result against the level ("this difference did not quite meet the conventional threshold for statistical significance (p = .054)"). In 40 p-values the threshold rules took for a threshold, 14 were such results; in 40 markers and 40 legends, 3 and 2 were results, all printed in a table or figure.
 
 The module makes no judgement itself — it only surfaces the sentences so you can read how each result is described.
 
@@ -62,6 +66,17 @@ mo$table[, c("text", "p_value")] |>
   knitr::kable()
 ```
 
+A note under a table is left out, while a result next to it is kept, and so is a `p = 1` that reports a test:
+
+```{r}
+mixed <- test_paper(c("† p < .10, * p < .05.",
+                      "Main effects were not significant (ps > .05).",
+                      "The groups did not differ (Fisher's exact test, P = 1)."))
+mo <- module_run(mixed, "stat_p_nonsig")
+mo$table[, c("text", "p_value")] |>
+  knitr::kable()
+```
+
 A paper reporting only significant results returns nothing to check:
 
 ```{r}
@@ -75,4 +90,6 @@ module_run(clean, "stat_p_nonsig")$traffic_light
 
 ## Validation
 
-> In a sample of 194 papers with 1602 instances of non-significant p-values, this module correctly detected 1486 of them and incorrectly identified 153. 91% of detections were true instances (positive predictive value).
+The module was validated on three sets of papers in which every non-significant p-value was coded by hand: 249 Psychological Science, 250 Economics and 250 MDPI papers ([scienceverse/validation](https://github.com/scienceverse/validation), folder `stat_p_nonsig`). Of the 1,783 non-significant p-values in this ground truth, version 0.4.4.3 found 1,719 (it missed 3.6%), and 94.8% of its 1,814 detections were in the ground truth. On the same sets, version 0.4.4.2 found 1,713, and 92.8% of its detections were in the ground truth.
+
+These figures measure agreement with the hand-coding, not accuracy: the ground truth has known errors in both directions ([scienceverse/validation#48](https://github.com/scienceverse/validation/issues/48)). Nine of the detections counted as wrong are real non-significant p-values that the ground truth lacks ("p Bonf = .061"), and 38 of the misses are not results: partial eta squared written as "η 2 p = .05", "p = .05", which the ground truth codes as non-significant and the module as significant, and figure legends. Corrected for these rows only, the module finds 98.5% of the non-significant p-values, and 95.3% of its detections are correct.

@@ -482,15 +482,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>
 <strong>P-values reported as exactly zero</strong> — for example <code>p = .000</code> or <code>p = 0.00</code>. A p-value is never exactly zero; <code>p = .000</code> is a rounding artifact (the true value is simply smaller than the reported precision) and should be written <code>p &lt; .001</code>.</li>
 </ul>
-<p>Each detected value carries an <code>imprecise</code> flag and a <code>zero</code> flag, and either kind turns the traffic light <strong>red</strong>. When a <code>p = .000</code> is found, the report includes its own guidance explaining why exactly-zero p-values should be reported as <code>p &lt; .001</code>.</p>
+<p>Each detected value carries an <code>imprecise</code> flag and a <code>zero</code> flag, and either kind turns the traffic light <strong>red</strong>. When a <code>p = .000</code> or <code>p = 0</code> is found, the report includes its own guidance explaining why exactly-zero p-values should be reported as <code>p &lt; .001</code>. It also says that <code>p = 0</code> can be a model parameter rather than a p-value (such as the order of an ARIMA model), because the rule above cannot always tell them apart: in 15,430 papers, 11 such parameters were reported against 17 real <code>p = 0</code> values. A value written with an exponent is never counted as zero: <code>p &lt; 10 -324</code> is smaller than R can store and becomes 0, but it is not a reported zero.</p>
 <p>Detection is case-insensitive, so an upper-case <code>P = .04</code> is found just as reliably as <code>p = .04</code>.</p>
+<p>The p-values are found by <code>extract_p_values()</code>, which reads the ways papers write very small p-values: scientific notation with or without a decimal point (<code>p &lt; 1e-10</code>, <code>p = 2.4E-08</code>, <code>p = 5 × 10 -8</code>), 10 to a power whose superscript was lost when the PDF was converted to text (<code>p &lt; 10 -15</code>, read as 10⁻¹⁵), and the letters “Â” and “À” that GROBID writes for the multiplication and minus signs in some journals. Since metacheck 0.4.4.3 it also reads a p-value written as a whole number, <code>p = 0</code> or <code>p = 1</code>, but only after “=”, “≈” or “~”, and only in a sentence that reports a test (a test statistic such as <code>t(20) = 0.3</code>, another p-value, or a word such as “Fisher’s exact test” or “did not differ”): otherwise <code>p = 1</code> is often a probability or a model parameter. A p may carry the name of a correction or of a test (<code>pFWE = .006</code>, <code>p adj = .034</code>, <code>p Wilcoxon = .021</code>); the column <code>p_name</code> holds that name, so that a raw and a corrected p-value of the same test can be told apart.</p>
 <p>A p-value that is not the result of a test is not flagged as imprecise:</p>
 <ul>
 <li>a <strong>table note</strong>, such as “* p &lt; .05, ** p &lt; .01”, “ns: p &gt; .05” or “† p &lt; .10”;</li>
 <li>a <strong>figure legend</strong>, such as “Asterisks indicate significant differences (p &lt; .05)” or “Values in bold are significant at p &lt; .05”;</li>
 <li>a <strong>stated threshold</strong>, such as “p &lt; .05 was considered significant”, “thresholded at P &lt; .001” or “a Bonferroni-corrected alpha of p &lt; .02”.</li>
 </ul>
-<p>GROBID often puts table notes and figure legends into the running text, so the section a sentence is in cannot tell them apart from results. Each p-value is therefore judged by the words of its own clause (the text up to a “;” or a full stop), and is never left out when a test statistic belongs to it (“F(1, 7) = 8.03, # p &lt; .05”). The column <code>not_a_test</code> of the table says why a p-value was left out (<code>"marker"</code>, <code>"threshold"</code> or <code>"legend"</code>), and is <code>NA</code> for the p-values that were judged. Notes in other forms, such as a marker after the p-value (“p &lt; .05 (*)”), are still flagged.</p>
+<p>GROBID often puts table notes and figure legends into the running text, so the section a sentence is in cannot tell them apart from results. Each p-value is therefore judged by the words of its own clause (the text up to a “;” or a full stop), and is never left out when a test statistic belongs to it (“F(1, 7) = 8.03, # p &lt; .05”). A marker may stand before the p-value, also in brackets (“(*) p &lt; .05”), or in brackets after it (“p &lt; .01 (**)”); GROBID sometimes reads an asterisk as “Ã” or “⁎” (“Ã p &lt; 0.05, ÃÃ p &lt; 0.01”), and these count as markers too.</p>
+<p>A p-value with the name of a correction or a test (<code>pFWE &lt; .05</code>, <code>padj &lt; 0.05</code>) is flagged as imprecise only when a test statistic comes before it in its clause (“t(37) = 7.17, p FWE &lt; .05”). Without one, such a p-value is mostly the rule that decided what was significant (“genes with padj &lt; 0.05 were selected”, “thresholds were calculated at the cluster level, P FWE &lt; 0.05”), written in words the threshold rules do not all recognise. Before this rule, 36 of 15,430 papers turned red because of such p-values, 15 of them only because of such rules; with it, 4 do. A real result without a statistic (“all P interaction &gt; 0.05”) is then not flagged either.</p>
+<p>The column <code>not_a_test</code> of the table says why a p-value was left out (<code>"marker"</code>, <code>"threshold"</code>, <code>"legend"</code> or <code>"named"</code>), and is <code>NA</code> for the p-values that were judged.</p>
 <p>Partial eta squared written with its subscript after it (“η² p = .06”, “η²p = .06”, “η 2 p = .10”) is not a p-value either. It used to be read as one, so a large effect such as “η²p = .95” was reported as a non-significant p-value; in 17 corpora (13,706 papers), 2,852 such values are no longer counted as p-values. This also holds for <code>stat_p_nonsig</code> and for <code>extract_p_values()</code>.</p>
 <p>The words that mark a threshold cannot always tell a sentence that sets a threshold from one that reports a result against it. The module therefore sometimes flags false positives when sentences discuss how p-value thresholds were set, and it can miss an imprecise p-value that is reported against a threshold, such as “decreased at the p &lt; .05 significance threshold”. The report says so when it lists imprecise p-values.</p>
 <p>Reporting exact p-values is an APA Journal Article Reporting Standard (JARS). It also lets readers include results in p-curve or z-curve meta-analyses and check internal consistency with tools like Statcheck.</p>
@@ -524,7 +527,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt; [1] "We found 1 imprecise *p* value out of 3 detected *p* values."</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span><span class="op">$</span><span class="va">table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"text"</span>, <span class="st">"p_comp"</span>, <span class="st">"p_value"</span>, <span class="st">"imprecise"</span>, <span class="st">"zero"</span>, <span class="st">"not_a_test"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span><span class="op">$</span><span class="va">table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"text"</span>, <span class="st">"p_comp"</span>, <span class="st">"p_value"</span>, <span class="st">"p_name"</span>, <span class="st">"imprecise"</span>, <span class="st">"zero"</span>, <span class="st">"not_a_test"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -532,6 +535,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <th style="text-align: left;">text</th>
 <th style="text-align: left;">p_comp</th>
 <th style="text-align: right;">p_value</th>
+<th style="text-align: left;">p_name</th>
 <th style="text-align: left;">imprecise</th>
 <th style="text-align: left;">zero</th>
 <th style="text-align: left;">not_a_test</th>
@@ -541,6 +545,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">p = 0.005</td>
 <td style="text-align: left;">=</td>
 <td style="text-align: right;">0.005</td>
+<td style="text-align: left;">NA</td>
 <td style="text-align: left;">FALSE</td>
 <td style="text-align: left;">FALSE</td>
 <td style="text-align: left;">NA</td>
@@ -549,6 +554,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">p =0.152</td>
 <td style="text-align: left;">=</td>
 <td style="text-align: right;">0.152</td>
+<td style="text-align: left;">NA</td>
 <td style="text-align: left;">FALSE</td>
 <td style="text-align: left;">FALSE</td>
 <td style="text-align: left;">NA</td>
@@ -557,6 +563,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">p &gt; .05</td>
 <td style="text-align: left;">&gt;</td>
 <td style="text-align: right;">0.050</td>
+<td style="text-align: left;">NA</td>
 <td style="text-align: left;">TRUE</td>
 <td style="text-align: left;">FALSE</td>
 <td style="text-align: left;">NA</td>
@@ -723,9 +730,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>stat_p_exact</code> takes only the <code>paper</code> argument.</p>
 </section><section id="validation" class="level2" data-number="19.6"><h2 data-number="19.6" class="anchored" data-anchor-id="validation">
 <span class="header-section-number">19.6</span> Validation</h2>
-<blockquote class="blockquote">
-<p>In a sample of 225 papers containing 405 instances of non-exact p-values, the module correctly detected 269 cases (true positives) and incorrectly identified 78 (false positives). It missed 136 instances (false negatives) and correctly identified 4557 cases of precisely reported p-values (true negatives). 78% of positive detections were correct (positive predictive value).</p>
-</blockquote>
+<p>The module was validated on 226 Psychological Science papers in which every p-value was coded by hand: 5,019 p-values, 438 of them imprecise (the ground truth, branch <code>stat_p_exact</code> of <a href="https://github.com/scienceverse/validation">scienceverse/validation</a>). Version 0.4.4.3 reported 419 p-values as imprecise, 388 of them correctly (93%), and missed 50 (it found 89%). Of the misses, 13 are starred table notes that the module leaves out on purpose and 11 are p-values it did not find; of the wrong reports, 20 are p-values that are not in the ground truth (such as “ps &lt; .05”) and 6 use ≤ or ≥. Earlier versions did worse on the same papers: 0.0.0.9103 reported 347, of which 269 correctly (78%), and missed 136.</p>
+<p>These figures measure agreement with the hand-coding, not accuracy: the ground truth has known errors in both directions, such as p-values it never collected and table notes coded as results (<a href="https://github.com/scienceverse/validation/issues/48">scienceverse/validation#48</a>).</p>
 
 
 </section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">

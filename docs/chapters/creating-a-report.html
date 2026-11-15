@@ -681,7 +681,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <col style="width: 2%">
 <col style="width: 1%">
 <col style="width: 1%">
-<col style="width: 40%">
+<col style="width: 1%">
+<col style="width: 39%">
 <col style="width: 1%">
 <col style="width: 2%">
 <col style="width: 1%">
@@ -698,6 +699,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <th style="text-align: left;">section_type</th>
 <th style="text-align: left;">p_comp</th>
 <th style="text-align: right;">p_value</th>
+<th style="text-align: left;">p_name</th>
 <th style="text-align: left;">expanded</th>
 <th style="text-align: left;">imprecise</th>
 <th style="text-align: left;">not_a_test</th>
@@ -716,6 +718,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">method</td>
 <td style="text-align: left;">=</td>
 <td style="text-align: right;">0.005</td>
+<td style="text-align: left;">NA</td>
 <td style="text-align: left;">On average researchers in the experimental (app) condition made fewer mistakes (M = 9.12) than researchers in the control (checklist) condition (M = 10.9), t(97.7) = 2.9, p = 0.005, d =0.59.</td>
 <td style="text-align: left;">FALSE</td>
 <td style="text-align: left;">NA</td>
@@ -733,6 +736,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">method</td>
 <td style="text-align: left;">=</td>
 <td style="text-align: right;">0.152</td>
+<td style="text-align: left;">NA</td>
 <td style="text-align: left;">On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p =0.152.</td>
 <td style="text-align: left;">FALSE</td>
 <td style="text-align: left;">NA</td>
@@ -750,6 +754,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">method</td>
 <td style="text-align: left;">&gt;</td>
 <td style="text-align: right;">0.050</td>
+<td style="text-align: left;">NA</td>
 <td style="text-align: left;">There was no effect of experience on the reduction in errors when using the tool (p &gt; .05), as the correlation was non-significant (Figure 2).</td>
 <td style="text-align: left;">TRUE</td>
 <td style="text-align: left;">NA</td>
@@ -808,7 +813,8 @@ metacheck::report_table(table, c(0.1, 0.9), 2, FALSE)</code></pre>
 <div class="callout-body-container callout-body">
 <p>List any p-values reported with insufficient precision (e.g., p &lt; .05 or p = n.s.) or reported as exactly zero (e.g., p = .000).</p>
 <p>This module uses regular expressions to identify p-values. It will flag any values reported as p &gt; ? or p &lt; numbers greater than .001. It will also flag p-values reported as exactly zero (e.g., p = .000, p = 0.00), which are mathematically impossible — p-values are never exactly zero and should instead be reported as p &lt; .001.</p>
-<p>A p-value that is not the result of a test is not flagged: a table note (“* p &lt; .05, ** p &lt; .01”), a figure legend (“Asterisks indicate significant differences (p &lt; .05)”, “Values in bold are significant at p &lt; .05”) or a stated threshold (“p &lt; .05 was considered significant”, “thresholded at p &lt; .001”). GROBID often puts such notes into the running text, so each p-value is judged by the words in its own clause (the text up to a “;” or a full stop), and never left out when a test statistic belongs to it (“F(1, 7) = 8.03, # p &lt; .05”). The column <code>not_a_test</code> of the table says why a p-value was left out (“marker”, “threshold” or “legend”). Notes in other forms, such as a marker after the p-value (“p &lt; .05 (*)“), are still flagged.</p>
+<p>A p-value that is not the result of a test is not flagged: a table note (“* p &lt; .05, ** p &lt; .01”), a figure legend (“Asterisks indicate significant differences (p &lt; .05)”, “Values in bold are significant at p &lt; .05”) or a stated threshold (“p &lt; .05 was considered significant”, “thresholded at p &lt; .001”). GROBID often puts such notes into the running text, so each p-value is judged by the words in its own clause (the text up to a “;” or a full stop), and never left out when a test statistic belongs to it (“F(1, 7) = 8.03, # p &lt; .05”). The column <code>not_a_test</code> of the table says why a p-value was left out (“marker”, “threshold”, “legend” or “named”).</p>
+<p>A p-value with the name of a correction or a test after the p (“pFWE &lt; .05”, “padj &lt; 0.05”, “p Wilcoxon = .02”) is flagged only when a test statistic comes before it in its clause (“t(37) = 7.17, p FWE &lt; .05”). Without one it is mostly the rule that decided what was significant (“genes with padj &lt; 0.05 were selected”); such a p-value is “named” in <code>not_a_test</code>. Notes in other forms, such as a marker after the p-value (“p &lt; .05 (*)“), are still flagged.</p>
 <p>This module sometimes flags false positives when sentences discuss how p-value thresholds were set. It can also miss an imprecise p-value that is reported against a threshold (“decreased at the p &lt; .05 significance threshold”).</p>
 <p>This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables (as opposed to a table’s footnote text, which the module does see and tries to exclude — see above).</p>
 <p>This module was developed by Lisa DeBruine and Daniel Lakens</p>
@@ -817,7 +823,7 @@ metacheck::report_table(table, c(0.1, 0.9), 2, FALSE)</code></pre>
 </div>
 </div>
 <div class="validation">
-<p>Validation: In a sample of 225 papers containing 405 instances of non-exact p-values, the module correctly detected 269 cases (true positives) and incorrectly identified 78 (false positives). It missed 136 instances of imprecisely reported p-values (false negatives) and correctly identified 4557 cases of precisely reported p-values (true negative). Additionally, 78% of positive detections were correct (positive predictive value).</p>
+<p>Validation: Validated on 226 Psychological Science papers with 5,019 hand-coded p-values, 438 of them imprecise (scienceverse/validation, branch stat_p_exact). Version 0.4.4.3 reported 419 p-values as imprecise, 388 of them correctly (93%), and missed 50 (89% found). Of the misses, 13 are starred table notes (“*p &lt; .05”) that the module leaves out on purpose and 11 are p-values it did not find; of the wrong reports, 20 are p-values the ground truth does not contain (such as “ps &lt; .05”) and 6 use ≤ or ≥. These figures measure agreement with the hand-coding, which has known errors in both directions (scienceverse/validation#48).</p>
 </div>
 </section></section><section id="running-multiple-modules" class="level2" data-number="35.5"><h2 data-number="35.5" class="anchored" data-anchor-id="running-multiple-modules">
 <span class="header-section-number">35.5</span> Running multiple modules</h2>

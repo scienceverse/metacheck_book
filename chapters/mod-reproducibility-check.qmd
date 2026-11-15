@@ -745,6 +745,8 @@ A reported statistical test is not a single number; it is a multi-component stat
 
 As the example at the start of this chapter showed, matching whole tests, rather than lone numbers, prevents a value from being found by coincidence.
 
+A reported number is read the way papers write it, by the same reader `extract_p_values()` uses: scientific notation with a multiplication sign ("p = 1.8 × 10 -6"), 10 to a power whose superscript was lost when the PDF was converted to text ("p < 10 -15", only for a p-value, since "10-15" elsewhere can be a range), the Unicode minus sign, and the letters GROBID writes for these signs in some journals. Before metacheck 0.4.4.3, "1.8 × 10 -6" was read as 1.8, so such a reported p-value could never match the output and was left out of the comparison. A p-value with the name of a correction ("p adj = .03") is not compared with the output, which usually holds the uncorrected p-value.
+
 Inside the module, this comparison is made once, after both the R and the Python code have run, so it uses the output of both languages together with any self-reproducible output. A printed scipy result names its values `statistic` and `pvalue`, which say nothing about the kind of test, so the kind is taken from the result's class name: `TtestResult` gives a t-statistic, `F_onewayResult` an F-statistic, `PearsonRResult` Pearson's r, and `Chi2ContingencyResult` a chi-squared statistic with its degrees of freedom (`dof`). `spearmanr()` and `kendalltau()` return the same class, so their coefficient is left without a type.
 
 ```{r}
