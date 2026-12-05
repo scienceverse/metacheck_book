@@ -1,0 +1,241 @@
+---
+title: "Compact Archives and File Metadata"
+vignette: >
+  %\VignetteIndexEntry{Compact Archives and File Metadata}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  eval = FALSE
+)
+```
+
+```{r setup}
+library(metacheck)
+```
+
+::: callout-warning
+## Experimental
+
+The functions in this chapter are on the `compression` branch of Metacheck and are not part of a released version yet. Their names and arguments may still change.
+:::
+
+The repository-file cache (see [Caching and Reuse](caching.qmd)) keeps every downloaded file as it was downloaded. That is what the modules need while they run, but it takes far more space than the data and code need. On a cache of 168 GB from about 2,600 repositories, most of the space went to files that are not data or code (pictures, sound, video, study materials), to downloaded archives kept next to their own unpacked files, and to text files stored without compression.
+
+This chapter describes two things that work together:
+
+- a **compact archive**: a much smaller copy of a repository's data and code, from which the files can be restored;
+- a **file metadata record**: a small description of every file and of every variable in the data tables, which can be kept even when a file itself is not.
+
+::: callout-tip
+## The short version
+
+- `repo_cache_archive()` turns every repository in a cache into a compact archive. In a trial on 50 repositories, 7.15 GB became 2.08 GB (29%), and every stored file was restored.
+- `repo_archive_unpack()` restores a repository from its compact archive and checks every file.
+- `repo_file_metadata()` writes `ro-crate-metadata.json`, a description of every file and variable in a repository folder. `repo_cache_archive(..., metadata = TRUE)` writes it beside each archive.
+- When `repo_check`, `data_check` or `codebook_check` run with `cache = TRUE`, the same description is written automatically to `.metacheck_metadata/`.
+:::
+
+## Installing
+
+```{r}
+remotes::install_github("scienceverse/metacheck", ref = "compression")
+
+# optional packages: without them the files they handle are stored as they are
+install.packages("sf")       # map grids (.tif) stored without their inner compression
+install.packages("archive")  # .7z and .rar files
+```
+
+Everything else uses base R only, so an archive can be made and restored on any computer with R.
+
+## What a compact archive keeps
+
+A compact archive holds the files a reproducibility check can use, and nothing else.
+
+| Kind of file | Stored? |
+|---|---|
+| Data, code, documentation, output, and files of unknown kind | yes |
+| Map grids (`.tif` with coordinates, `.gri`, `.img`, `.asc`) | yes, they are data |
+| Pictures, sound and video | no |
+| `.tif` files without coordinates (pictures) | no |
+| Study materials (stimuli, software) | no |
+| A downloaded archive (`.zip`, `.tar`, `.tar.gz`) | no: it is unpacked and its files are stored instead |
+| A `.7z` or `.rar` file | unpacked only when it holds files that are not stored, otherwise kept whole |
+
+The class of a file is decided by `data_classify_files()`, the same function the modules use. No data or code file is left out, and the list of contents (see below) names every file that was not stored together with the reason.
+
+A `.7z` or `.rar` file is already compressed about as strongly as the archive itself, so unpacking one to compress it again costs much time for little gain. It is unpacked only when the list of names inside it shows pictures, sound, video, materials or `.tif` files. If the `archive` package cannot read such a file to its end, the file is stored whole, so nothing is lost.
+
+## How the files are stored
+
+An archive of one repository is a folder with
+
+- `contents.tsv`: one row per file of the repository, with its path, size, SHA-256 hash and class, whether it is stored, and where;
+- `block_0001.xz`, `block_0002.xz`, ...: the stored files, written one after another and compressed together with xz, so that small and similar files share one compression stream;
+- `ro-crate-metadata.json` (optional): the file metadata record described below.
+
+Many data files are already compressed inside, which leaves little for xz to gain. Such a file is stored with its content decompressed, and compressed again when it is restored. The column `form` of `contents.tsv` records how each file was stored:
+
+| `form` | Used for | What is restored |
+|---|---|---|
+| `plain` | any file | the same bytes |
+| `gzip` | `.rds`, `.RData`, `.rda`, `.gz` that R can wrap again identically | the same bytes |
+| `gzip-content` | a gzip-wrapped file R cannot wrap identically | the same content in a new gzip wrapping |
+| `mat-content` | MATLAB `.mat` files | the same variables, compressed again |
+| `tif-content` | compressed map grids (needs `sf`) | the same cell values and description, with the original kind of compression |
+
+For the forms ending in `-content`, the restored file is not byte for byte the original, but its content is: a hash of the content is recorded when the file is stored and checked again when it is restored. Use `rewrap = "exact"` to store every file so that it is restored byte for byte, at the cost of a larger archive.
+
+## Compressing a cache
+
+`repo_cache_archive()` makes one archive folder per repository of a cache:
+
+```{r}
+dir.create("D:/metacheck_archive_tmp", recursive = TRUE)   # tmp_dir must exist
+
+res <- repo_cache_archive(
+  archive_dir = "D:/metacheck_archive",       # where the archives go
+  cache_dir   = "E:/.metacheck_repo_cache",   # the cache; default: repo_cache_dir()
+  metadata    = TRUE,                          # also write the metadata record
+  tmp_dir     = "D:/metacheck_archive_tmp"    # where archives are unpacked while working
+)
+res   # one row per repository: files, files stored, bytes, bytes in the archive
+```
+
+The cache itself is only read; nothing in it is changed or removed. A repository whose archive is already finished is skipped, so a run that was stopped can be started again with the same call. Use `repos` to name the repositories to do, by the names of their folders in the cache.
+
+One repository is compressed with `repo_archive_pack()`, which takes the same options:
+
+```{r}
+x <- repo_archive_pack("E:/.metacheck_repo_cache/osf.io_zrbq5",
+                       "D:/metacheck_archive/osf.io_zrbq5")
+x[, c("path", "size", "keep", "reason", "form")]
+```
+
+## Restoring a repository
+
+```{r}
+res <- repo_archive_unpack("D:/metacheck_archive/osf.io_zrbq5",
+                           "D:/restored/osf.io_zrbq5")
+table(res$restored, res$identical)
+```
+
+Every restored file is checked. `identical` is `TRUE` when the file has the SHA-256 hash of the original; `content_identical` is `TRUE` for a file stored in a `-content` form whose content has the recorded hash. Files unpacked from a downloaded archive are restored at `<archive name>.contents/<file>`, where the modules also unpack an archive in the cache.
+
+## The file metadata record
+
+`repo_file_metadata()` writes `ro-crate-metadata.json`, an [RO-Crate](https://www.researchobject.org/ro-crate/) (version 1.3) that describes a repository folder:
+
+```{r}
+repo_file_metadata(demofile("repo"), output_dir = "stroop_metadata")
+```
+
+For **every file** it records the path, name, format, size in bytes, SHA-256 hash, the address it was downloaded from when known, and its class (data, code, and so on). For **every data table** it also records the number of rows and, per variable, its name, level of measurement, value labels, missing-value codes, summary statistics, example values and the label a codebook in the repository gives it.
+
+The record is small (26 KB to 939 KB for the three repositories tried), so it can be kept when a file itself is too large to keep, and it then tells what the file was and where to get it.
+
+The folder is read as `report_repository()` reads one: `repo_check`, `data_check` and `codebook_check` run on it, nothing is downloaded, and whether a language model is used is decided by `llm_use()`. A variable is therefore described in the same way as in the metadata `FAIR_repo()` writes.
+
+Each field is a [schema.org](https://schema.org) property where one exists, as RO-Crate asks, and otherwise a term of [DDI-Lifecycle 3.3](https://docs.ddialliance.org/DDI-Lifecycle/3.3/model/):
+
+| Field | Standard | Meaning |
+|---|---|---|
+| `name`, `encodingFormat`, `contentSize`, `sha256`, `contentUrl` | schema.org | the file |
+| `variableMeasured`, `description`, `minValue`, `maxValue`, `unitText`, `valuePattern` | schema.org | the variables |
+| `caseQuantity` | DDI `CaseQuantity` | number of rows of a data table |
+| `classificationLevel` | DDI `ClassificationLevel` | nominal, ordinal, interval or ratio |
+| `missingValue` | DDI `MissingValue` | the values that mean "missing" |
+| `summaryStatistic` | DDI `SummaryStatistic` | n, mean, sd, median and so on |
+| `codeList` | DDI `CodeList` | each code with its label |
+| `concept`, `questionText` | DDI `Concept`, `QuestionText` | what was measured, and the question asked |
+| `metacheck:dataType`, `metacheck:stored`, `metacheck:sampleValues`, ... | Metacheck | what neither standard has a name for |
+
+One variable looks like this:
+
+```json
+{
+  "@id": "#variable-8",
+  "@type": "PropertyValue",
+  "name": "year",
+  "description": "Year in which the data were collected",
+  "metacheck:labelSource": "stroop_data_codebook.csv",
+  "classificationLevel": "nominal",
+  "summaryStatistic": { "n": 131, "n_missing": 0 },
+  "metacheck:sampleValues": "2013 | 2013 | 2013 | 2013 | 2013",
+  "metacheck:sourceFile": { "@id": "data/stroop_data.csv" }
+}
+```
+
+::: callout-important
+## Example values are real data
+
+The record holds a few values of each variable, also for variables that hold personal data. Treat the record of a dataset with personal data as you treat the dataset.
+:::
+
+With `repo_archive_pack(..., metadata = TRUE)` or `repo_cache_archive(..., metadata = TRUE)` the record is written into the archive folder, and each file is marked as stored in the archive or not (`metacheck:stored`), with the reason. It is off by default because it reads every data file, which takes time for a large repository.
+
+## Metadata during a normal run
+
+You do not have to call anything to get the record for repositories the modules read from the web. When `repo_check`, `data_check` or `codebook_check` run with `cache = TRUE`, each repository gets a folder in `.metacheck_metadata/`, next to the other caches, holding `ro-crate-metadata.json`:
+
+```{r}
+ops <- module_run(paper, "data_check", cache = TRUE)
+metadata_cache_dir()     # where the records are
+metacheck_cache_info()   # lists this cache with the others
+```
+
+Each module adds its part to the same record: `repo_check` the list of files and the licence, `data_check` the variables, `codebook_check` their labels. The record is written from what the modules have just found, so it costs no second reading of the data. A file that is in the cache of downloaded files gets its hash and is marked as stored; a file that was listed but not downloaded is described from the server's list and marked as not stored.
+
+```{r}
+options(metacheck.metadata = FALSE)   # never write the records
+options(metacheck.metadata = TRUE)    # write them also without cache = TRUE
+options(metacheck.metadata.dir = "D:/metacheck_metadata")   # another place
+```
+
+Two things to know: `codebook_check` adds its labels only in the same R session as the `repo_check` or `data_check` run for that repository, and a folder checked from your own computer (`local_path`) gets no record here; use `repo_file_metadata()` for that.
+
+## Running it on another computer
+
+To compress a cache and describe its files on another computer:
+
+1. Install the branch and the optional packages (see [Installing](#installing)).
+2. Choose `archive_dir` and `tmp_dir` on a **local drive** with free space. A folder that is synchronised to cloud storage uploads every file written to it and fills memory and the system drive while it does.
+3. Run `repo_cache_archive()` as shown above. It can be stopped and started again.
+
+`repo_cache_archive()` works on one repository at a time. To use several processor cores, give each R process its own share of the repositories:
+
+```{r}
+cache <- "E:/.metacheck_repo_cache"
+out   <- "D:/metacheck_archive"
+repos <- basename(list.dirs(cache, recursive = FALSE))
+dir.create(file.path(out, "_tmp"), recursive = TRUE)
+
+cl <- parallel::makeCluster(3)
+parallel::clusterEvalQ(cl, library(metacheck))
+parallel::clusterExport(cl, c("cache", "out"))
+res <- parallel::parLapplyLB(cl, repos, function(repo) {
+  tryCatch(
+    repo_cache_archive(file.path(out, "archive"), cache, repos = repo, metadata = TRUE,
+                       tmp_dir = file.path(out, "_tmp"), quiet = TRUE),
+    error = function(e) data.frame(repo = repo, error = conditionMessage(e)))
+})
+parallel::stopCluster(cl)
+```
+
+What to expect, from a trial on a computer with 20 processor threads and 32 GB of memory:
+
+- **Time.** Compressing 7 GB of cache took about 4 hours of processor time, and restoring it about 1 hour. Describing the data tables comes on top of that (7 to 220 seconds per repository in three trials).
+- **Memory.** Three processes side by side finished every repository; six ran out of memory on large repositories.
+- **Space while working.** A downloaded archive is unpacked into `tmp_dir` and removed when its repository is done. Expect the largest repositories to need tens of GB there.
+
+## Limits
+
+- `.xlsx` and `.docx` files are stored as they are, although they are compressed inside.
+- A `.rar` file the `archive` package cannot read to its end, and any `.7z` or `.rar` file when that package is not installed, is stored whole, including any pictures inside it.
+- A restored map grid is compressed with the same method as the original, but not to the same bytes; without the `sf` package it is restored without compression, as a valid `.tif` that takes more space.
+- Restoring a `gzip` file byte for byte depends on the version of the compression library in R; a difference is found by the check on restoring.
+- The metadata record gives the summary statistics of a variable as one block under the DDI term, with Metacheck's names for the statistics.

@@ -221,6 +221,10 @@ zip_peek_cache_clear()   # delete every cached zip peek
 
 `metacheck_cache_info()` does not currently report on this cache the way it does the other three — use `zip_peek_cache_clear()` to clear it, or inspect `.metacheck_zip_peek_cache/` directly if you want to see its size first.
 
+## The metadata cache (experimental)
+
+On the `compression` branch of Metacheck, `repo_check`, `data_check` and `codebook_check` also keep a small description of each repository they read with `cache = TRUE`: a folder per repository in `.metacheck_metadata/`, holding `ro-crate-metadata.json` with every file's size, format and hash and every data table's variables. It is written from what the modules have just found, so it costs no extra reading of the data. Find it with `metadata_cache_dir()`, switch it off with `options(metacheck.metadata = FALSE)`, and see the chapter [Compact Archives and File Metadata](compact-archive.qmd) for what the record holds and how to store a cache in far less space.
+
 ## How the caches work together in a full run
 
 When you run several modules on a paper — or build an archive across a corpus — the four caches complement each other:
