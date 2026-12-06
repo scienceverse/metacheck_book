@@ -436,13 +436,13 @@ link(url = "https://scienceverse.org/metacheck",
 
 #### Format References
 
-In order to keep references displayed consistently, use the `format_ref()` function. This function can take a bibentry object (like the values in the `ref` column of a paper's bib table), bibtex text, or plain text.
+In order to keep references displayed consistently, use the `format_ref()` function. This function can take a bibentry object, bibtex text, or plain text. For a reference of a paper, give it the reference's text from `ref_table()`.
 
 ```{r}
 #| results: 'asis'
 # get refs from a paper
 paper <- demopaper()
-format_ref(paper$bib$ref[2])
+format_ref(ref_table(paper)$text[2])
 ```
 
 ```{r}

@@ -17,7 +17,7 @@ knitr::opts_chunk$set(
 library(metacheck)
 ```
 
-The [scienceverse/papers](https://github.com/scienceverse/papers) GitHub repository hosts pre-built `paperlist` corpora -- collections of open-access articles already converted to Metacheck's internal format with GROBID, ready to load to run modules on a set of papers. The goal of these paper databases is to provide a set of open access scientific papers that modules can be validated against. These databases are useful when developing new modules in Metacheck, but also to test different automated screening tools like MEtacheck against each other. This vignette shows how to discover, download, and use these corpora, and demonstrates three fast text-based modules on real papers from each one.
+The [scienceverse/papers](https://github.com/scienceverse/papers) GitHub repository hosts pre-built `paperlist` corpora -- collections of open-access articles already read into Metacheck's paper format, from the PDFs (converted with GROBID) and, for most journals, also from the full-text XML (see [XML versions of a corpus](#xml-versions)), ready to load to run modules on a set of papers. The goal of these paper databases is to provide a set of open access scientific papers that modules can be validated against. These databases are useful when developing new modules in Metacheck, but also to test different automated screening tools like MEtacheck against each other. This vignette shows how to discover, download, and use these corpora, and demonstrates three fast text-based modules on real papers from each one.
 
 ## Discovering available corpora
 
@@ -91,6 +91,56 @@ meta$dc_provenance$doi_matching
 ```
 
 `papers_metadata()` only covers the structured fields above. For the full narrative -- known gaps, data-quality caveats, exact sampling procedure -- see each corpus's `README.md` on the papers repository, or fetch it directly with `github_readme("scienceverse/papers")`.
+
+## XML versions of a corpus {#xml-versions}
+
+For most journals, the papers repository also holds the same papers read from their full-text XML (JATS), the file in which the publisher marks every part of the article. A corpus can come in three versions, each a paper list of its own:
+
+| Name | Read from |
+|---|---|
+| `<corpus>` | the PDFs, converted with GROBID |
+| `<corpus>_xml` | the XML in PubMed Central, which the publisher deposited there (or the publisher's own XML, for papers PubMed Central lacks) |
+| `<corpus>_xml_publisher` | the XML as the publisher's own website serves it |
+
+There are exceptions, which the `README.md` of each corpus on the papers repository describes: in `psychsci_oa`, both XML versions hold the same files, SAGE's own XML. The list from `papers_available()` above shows which versions each corpus has. This table puts them side by side:
+
+```{r}
+corpora <- papers_available()
+base <- unique(sub("_xml(_publisher)?$", "", corpora$name))
+versions <- data.frame(corpus = base,
+                       pdf = base %in% corpora$name,
+                       xml = paste0(base, "_xml") %in% corpora$name,
+                       xml_publisher = paste0(base, "_xml_publisher") %in% corpora$name)
+knitr::kable(versions)
+```
+
+The XML versions are loaded with `papers_load()` like any other corpus, and need metacheck 0.5.1 or later. A paper has the same `paper_id` in every version, so the versions of one paper can be compared directly. The XML versions have no `metadata.json` of their own: `papers_metadata()` takes the name of the corpus (`papers_metadata("frontiers")`, not `papers_metadata("frontiers_xml")`), and that metadata describes the XML versions under `dc_provenance`.
+
+The XML versions are not copies of each other. In the XML, the statements, funders, dates and reference DOIs are marked as such, so they are read into fields of their own; from a PDF, such a statement is only part of the text. Which version marks more differs per publisher. Here we count, for the 1,000 *Frontiers* papers, how much each version fills:
+
+```{r}
+frontiers <- list(pdf = papers_load("frontiers", cache = TRUE),
+                  pmc = papers_load("frontiers_xml", cache = TRUE),
+                  publisher = papers_load("frontiers_xml_publisher", cache = TRUE))
+
+# TRUE when the paper's info has a value for this field
+filled <- function(paper, field) {
+  value <- paper$info[[field]]
+  length(value) > 0 && !is.na(value[1]) && nzchar(value[1])
+}
+
+sapply(frontiers, function(papers) c(
+  papers = length(papers),
+  funders = sum(vapply(papers, \(p) NROW(p$funding), integer(1))),
+  funding_statement = sum(vapply(papers, filled, logical(1), "funding_statement")),
+  coi_statement = sum(vapply(papers, filled, logical(1), "coi_statement")),
+  data_availability = sum(vapply(papers, filled, logical(1), "data_availability")),
+  references = sum(vapply(papers, \(p) NROW(p$bib), integer(1))),
+  references_with_doi = sum(vapply(papers, \(p) sum(!is.na(p$bib$doi) & nzchar(p$bib$doi)), integer(1)))
+))
+```
+
+The statements are found in both XML versions, but the funders are marked mainly in the PubMed Central version, which also gives more reference DOIs. For other publishers it can be the other way round: the papers repository found that Wiley's own XML names more funders than PubMed Central's version. No version has everything, so say which version you used when you report results from a corpus. The section "One paper, several XML versions" of [downloading_articles.md](https://github.com/scienceverse/papers/blob/main/downloading_articles.md) in the papers repository gives the details. To fill what one version lacks from another, read the XML files with `read()` and combine them with `add_xml()` (see [Combining two versions of an article](reading-a-paper.qmd#combining-two-versions-of-an-article-add_xml)); the XML files themselves are the release assets `<corpus>_xml.zip` and `<corpus>_xml_publisher.zip`.
 
 
 ## Three fast, local modules

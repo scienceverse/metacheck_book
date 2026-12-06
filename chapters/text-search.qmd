@@ -56,6 +56,8 @@ Two arguments control what counts as searchable text, beyond the sentence itself
 - **`search_header`** — by default the pattern is only matched against each sentence's own text, not the header of the section it is in. Set `search_header = TRUE` to also match against headers, which is useful when the information you want is signalled by the heading itself (e.g. a section literally titled "Data Availability") rather than spelled out again in a sentence.
 - **`include_refs`** — the reference list is excluded from every search by default, since it is rarely the target of a text search and can otherwise produce a lot of noise (citation strings containing numbers, years, and incidental keyword matches). Set `include_refs = TRUE` if you specifically want to search the references section too.
 
+Figure captions, table captions and footnotes are rows of the paper's text that belong to no section (their `section_id` is `NA`), and they are always searched. For a paper read from a publisher's XML, the documents of the peer review (reviewer reports, decision letters, author responses) are kept in the paper's `review_text` table, apart from the article's text, and `text_search()` never searches them; see [Reading in a Paper](reading-a-paper.qmd#what-a-publishers-xml-adds).
+
 ## Return
 
 Set `return` to one of "sentence", "paragraph", "section", "header", "match", or "paper_id" to control what gets returned.
@@ -83,6 +85,20 @@ text <- text_search(paper, pattern, return = "match", perl = TRUE)
 ```{r, echo = FALSE}
 knitr::kable(text)
 ```
+
+### When a pattern needs too many steps
+
+Some regular expressions need a very large number of steps to decide that a long sentence does not match, for example a pattern with a repeated group inside another repeated group, such as `(a+)+b`. R's pattern search then stops on that sentence with the error "match limit exceeded". `text_search()` counts such a sentence as not matching, searches every other sentence as usual, and gives one warning that says how many sentences were not searched and why:
+
+```{r}
+hard <- test_paper(c("A sentence about statistical power.",
+                     strrep("a", 40),
+                     "Another sentence."))
+found <- text_search(hard, "(a+)+b|power", perl = TRUE)
+found[, c("text_id", "text")]
+```
+
+If you see this warning, rewrite the pattern so that it needs fewer steps; here, `a+b|power` finds the same sentences. Before Metacheck 0.4.4.6, one such sentence emptied the result of the whole search, also for a list of papers, without a warning.
 
 ## Expand Text
 

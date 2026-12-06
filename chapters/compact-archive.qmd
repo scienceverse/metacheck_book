@@ -21,7 +21,7 @@ library(metacheck)
 ::: callout-warning
 ## Experimental
 
-The functions in this chapter are on the `compression` branch of Metacheck and are not part of a released version yet. Their names and arguments may still change.
+The functions in this chapter are new in Metacheck 0.5.2. They are in the development version (`dev`), not yet in a released version, and their names and arguments may still change.
 :::
 
 The repository-file cache (see [Caching and Reuse](caching.qmd)) keeps every downloaded file as it was downloaded. That is what the modules need while they run, but it takes far more space than the data and code need. On a cache of 168 GB from about 2,600 repositories, most of the space went to files that are not data or code (pictures, sound, video, study materials), to downloaded archives kept next to their own unpacked files, and to text files stored without compression.
@@ -43,7 +43,8 @@ This chapter describes two things that work together:
 ## Installing
 
 ```{r}
-remotes::install_github("scienceverse/metacheck", ref = "compression")
+# the development version (see Installing the development version in Setting up Metacheck)
+pak::pkg_install("scienceverse/metacheck@dev")
 
 # optional packages: without them the files they handle are stored as they are
 install.packages("sf")       # map grids (.tif) stored without their inner compression
@@ -202,7 +203,7 @@ Two things to know: `codebook_check` adds its labels only in the same R session 
 
 To compress a cache and describe its files on another computer:
 
-1. Install the branch and the optional packages (see [Installing](#installing)).
+1. Install the development version and the optional packages (see [Installing](#installing)).
 2. Choose `archive_dir` and `tmp_dir` on a **local drive** with free space. A folder that is synchronised to cloud storage uploads every file written to it and fills memory and the system drive while it does.
 3. Run `repo_cache_archive()` as shown above. It can be stopped and started again.
 

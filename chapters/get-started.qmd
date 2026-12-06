@@ -25,6 +25,17 @@ library(metacheck)
 | [Your own server on SURF Research Cloud](#your-own-server-on-surf-research-cloud) | Access to SURF Research Cloud, which researchers at Dutch research institutions can get through their institution or a free NWO grant. Nothing to install on your computer. | The same website on a server of your own, with more powerful hardware than the shared server: for many papers, for a research group, or with bibr and a graphics card. |
 | [Metacheck in R](#installing-in-r) | R and RStudio. | Everything Metacheck can do: all modules and their settings, your own modules, and analyses across many papers. |
 
+## Which file to give Metacheck
+
+Metacheck checks a paper only as exactly as it can read it, so give it the most exact file you have. From the most to the least exact:
+
+1. **A publisher's XML file.** For a published article, most publishers deliver an XML file next to the PDF, in which every part of the article is marked. Nothing has to be guessed, and it holds what a PDF does not, such as the funders and the licence. PLOS, for example, has a "Download XML" link on every article page, and [PubMed Central](https://pmc.ncbi.nlm.nih.gov/) and [Europe PMC](https://europepmc.org/) give the XML of the articles they hold.
+2. **A Quarto manuscript, saved as JATS.** If you write your paper in [Quarto](https://quarto.org), render it with `format: jats`. Quarto then writes the XML format publishers use, with the authors, the references with all their parts, and the statistics exactly as written.
+3. **A Word file** (`.docx`). Insert your references with a reference manager (Zotero, Mendeley, EndNote, or Word's own "Manage Sources"): without one, Metacheck reads only the year and DOI of each reference, and most checks of the references cannot do their work. Follow APA style for the rest of the manuscript.
+4. **A PDF**, when you have none of the above. The PDF is first converted by GROBID, which reconstructs the structure of the paper from the layout of its pages. This typically introduces some small errors, such as a footnote number inside a sentence or a link broken over two lines.
+
+[Reading in a Paper](reading-a-paper.qmd) shows each kind of file in detail.
+
 ## The easiest way to get started
 
 This manual mostly explains how to use Metacheck from R. If you do not want to install anything, use Metacheck's website on SURF Research Cloud instead. It runs on SURF's servers in the Netherlands: PDFs are converted to text on the server itself (in the paper report app you can also choose another converter), and the one check that uses a language model, the [power check](mod-power.qmd), uses a small open-source Qwen model on the same server, so your paper is not sent to an external provider; this can be slow (see [Large language models](#large-language-models)). The site is GDPR compliant.
@@ -33,10 +44,10 @@ The server offers these tools:
 
 | Tool | What you can do with it |
 |---|---|
-| [Metacheck website](https://metacheckserve.metacheck.src.surf-hosted.nl/) | Upload a paper as a PDF or a bibr JSON file and receive a report. Or choose a folder of data and code, a .zip file, or a link to an online repository (GitHub, OSF, Zenodo, Dataverse, Dryad, and others), and receive a report on the data and code; the R and Python code can also be run, in a closed sandbox without internet access. |
+| [Metacheck website](https://metacheckserve.metacheck.src.surf-hosted.nl/) | Upload a paper as a publisher's XML file, a Quarto manuscript saved as JATS, a Word file, or a PDF (see [Which file to give Metacheck](#which-file-to-give-metacheck)), and receive a report. Or choose a folder of data and code, a .zip file, or a link to an online repository (GitHub, OSF, Zenodo, Dataverse, Dryad, and others), and receive a report on the data and code; the R and Python code can also be run, in a closed sandbox without internet access. |
 | [TU/e Data Manager Check](https://metacheckserve.metacheck.src.surf-hosted.nl/datamanager/) | Compare a data package with TU/e's archiving guidelines, the way TU/e's data managers check it before a package is archived. |
 | [ResearchBox Check](https://metacheckserve.metacheck.src.surf-hosted.nl/researchbox/) | Check the data and code in a ResearchBox. |
-| [Paper report app](https://metacheckserve.metacheck.src.surf-hosted.nl/metacheck/) | Create a report from a PDF, choosing which modules to run and whether the power check uses the language model. |
+| [Paper report app](https://metacheckserve.metacheck.src.surf-hosted.nl/metacheck/) | Create a report from a paper, choosing which modules to run and whether the power check uses the language model. |
 | [Web interface](https://metacheckserve.metacheck.src.surf-hosted.nl/api/__docs__/) | Use the same tools from R, Python or the command line (see below). |
 
 ![The Metacheck website on SURF Research Cloud](../images/surf-website.png){fig-alt="Screenshot of the Metacheck website, with a box to run Metacheck on a paper and a box to run Metacheck on a repository"}

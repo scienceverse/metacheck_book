@@ -15,7 +15,333 @@ library(metacheck)
 psychsci <- papers_load("psychsci", cache = TRUE)
 ```
 
-The first step to using Metacheck is to read in a manuscript. Metacheck converts PDF files with bibr or GROBID. If you have a manuscript in a different format, save a copy as a PDF (bibr can also convert DOC and DOCX files, but only on a bibr server of your own that you name in `convert()` with `api_url`; Metacheck's server on SURF Research Cloud converts PDF files only). You have two options to convert a PDF. First, you can use a local version of GROBID. We will explain this below, but it requires more technical knowledge, and sufficient space on your harddrive. Alternatively, you can use an online server. This is much simpler, and it is the approach we use by default in this manual. Nevertheless, you might prefer not to send your manuscript to an external server, or you might not be allowed to. We have developed Metacheck to always work locally, without an internet connection, to also make it available in these more restrictive situations.
+The first step to using Metacheck is to read in a manuscript or an article. Metacheck reads four kinds of files. They differ in how exactly they mark the parts of a paper (the title, the authors, each section, each reference), and Metacheck can check a paper only as exactly as it can read it. From the most to the least exact:
+
+| You have | Function | How exactly it is read | Needs a server? |
+|---|---|---|---|
+| The XML a publisher delivers (JATS, Elsevier, Wiley and others) | `read()` | Exactly: the publisher marks every part of the article, so nothing is guessed. The XML also holds what a PDF does not, such as the funders, the licence and the documents of the peer review | No |
+| A Quarto manuscript, saved as JATS (`format: jats`) | `read()` | Exactly: the authors, the references with all their parts, and the statistics are read as written | No |
+| A Word file (`.docx`) | `read()` | Well, when the references were inserted with a reference manager and the headings are marked (see [Reading a Word file](#reading-a-word-file)) | No |
+| A PDF | `convert()`, then `read()` | With some small errors: the structure is reconstructed from the layout of the pages | Yes: the PDF is sent to GROBID, which returns its structure |
+
+So use the most exact file you have. For a published article, that is the publisher's XML. For your own manuscript, it is the JATS file if you write in Quarto, and otherwise the Word file. Convert a PDF only when you have none of these. Metacheck also reads the files it made earlier: a JSON file saved by `convert()` or `paper_write()`, and a GROBID XML file.
+
+All give the same result: a **paper object** with the same tables and columns, which every module and function in Metacheck works with (see [The paper object](#the-paper-object) below). A publisher's XML, a JATS file and a Word file are read entirely on your own computer. A PDF has no structure that R can read, so it has to be converted first.
+
+## Reading a publisher's XML
+
+Most publishers deliver their articles not only as a PDF but also as XML, in which every part of the article is marked: the title, each author and affiliation, each section, each reference, each link, each table. Reading this XML gives a more complete and more exact paper than converting the PDF, because nothing has to be guessed from the layout of a page. It also gives information that a PDF does not hold in any form a computer can find, such as the funders with their identifiers, the licence, the open-science badges a journal awarded, and the documents of the peer review. For a published article, the publisher's XML is therefore the most reliable file Metacheck can read, and Metacheck's checks are most accurate on it.
+
+You can get an article's XML from the publisher's website (PLOS, for example, has a "Download XML" link on every article page), from [PubMed Central](https://pmc.ncbi.nlm.nih.gov/) and [Europe PMC](https://europepmc.org/) for articles in PubMed Central, and from the full-text links publishers register with Crossref. We download the XML of a *PLOS ONE* article, a preregistered replication of a study on ego depletion by Carruth, Ramos and Miyake ([doi:10.1371/journal.pone.0287911](https://doi.org/10.1371/journal.pone.0287911)), from PLOS's website. The article is published under a CC-BY licence.
+
+```{r}
+xml_dir <- file.path(tempdir(), "xml_examples")
+dir.create(file.path(xml_dir, "publisher"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path(xml_dir, "pmc"), showWarnings = FALSE)
+
+plos_file <- file.path(xml_dir, "publisher", "carruth2023.xml")
+download.file(
+  "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0287911&type=manuscript",
+  plos_file, mode = "wb", quiet = TRUE)
+
+article <- read(plos_file)
+article$paper_id
+```
+
+The paper is named after its file. The `info` table holds what the XML declares about the article as a whole:
+
+```{r}
+article$info[, c("title", "journal", "volume", "issue", "published_date",
+                 "doi", "publisher", "article_type", "license_url",
+                 "received_date", "accepted_date", "input_format",
+                 "schema_version")] |>
+  t() |>
+  knitr::kable(col.names = "value")
+```
+
+`input_format` says what the paper was read from (`"jats"` here; `"pdf"` for a paper converted from a PDF, `"docx"` for a Word file). Modules use it: the open-science badges in [`open_practices`](mod-open-practices.qmd), for example, are only reported for a paper read from a publisher's XML, because only that XML can declare them.
+
+The statements an article declares are in their own columns of `info`. They are taken from the parts of the XML that the publisher marks as such a statement (a footnote of the type "conflict of interest", a section of the type "data availability", PLOS's funding and data fields), and from sections whose whole heading is a standard statement heading ("Funding", "Declaration of competing interest"):
+
+```{r}
+article$info[, c("funding_statement", "coi_statement",
+                 "data_availability", "ethics_statement",
+                 "ai_statement", "open_practices_statement")] |>
+  t() |>
+  knitr::kable(col.names = "value")
+```
+
+A footnote counts as a statement only when the publisher gives it the type or the label of a statement, not because of the words in it; a statement without a type or label stays in the text, where the modules that search the text still find it. [`funding_check`](mod-funding-check.qmd), [`coi_check`](mod-coi-check.qmd) and [`ethics_check`](mod-ethics-check.qmd) use the declared statements when their text search finds nothing, and say where their answer came from.
+
+The authors come with their ORCID, their email address, whether they are the corresponding author, and their roles in the CRediT taxonomy, when the XML gives these:
+
+```{r}
+authors <- article$author[, c("given", "family", "corresponding", "orcid", "role")]
+authors$role <- vapply(authors$role, paste, character(1), collapse = "; ")
+knitr::kable(authors)
+```
+
+Each author's affiliations are in the `affiliation` table, which links them to the authors by `author_ids` (the row numbers of the `author` table). An author with two affiliations keeps both. The columns `institution`, `department`, `city`, `country` and `ror` are filled when the XML marks these parts; PLOS gives each affiliation as one line of text:
+
+```{r}
+article$affiliation[, c("affiliation_id", "text", "author_ids")] |>
+  knitr::kable()
+```
+
+### What a publisher's XML adds
+
+A publisher's XML fills tables that stay empty for a paper read from a PDF. The table below counts the rows of each table for this article, and for the demo paper, which was converted from a PDF:
+
+```{r}
+tables <- names(article)[vapply(article, is.data.frame, logical(1))]
+data.frame(
+  table = tables,
+  from_pdf = vapply(tables, \(t) nrow(demopaper()[[t]]), integer(1)),
+  from_xml = vapply(tables, \(t) nrow(article[[t]]), integer(1)),
+  row.names = NULL
+) |>
+  knitr::kable()
+```
+
+The tables that only a publisher's XML fills are:
+
+| Table | What it holds |
+|---|---|
+| `affiliation` | The authors' affiliations, with their ROR identifier when the XML gives it |
+| `funding` | Each funder, with its DOI in the Crossref Funder Registry, its award numbers and the authors who received it |
+| `subject` | Subject terms with the scheme they come from: the journal's headings, subject classifications, JEL codes, research organisms, and *Psychological Science*'s open-science badges |
+| `related` | Related works: the article that a correction corrects or a retraction retracts, the preprint, the peer-review reports |
+| `contributor` | People other than the authors, such as the handling editor and named reviewers |
+| `supplement` | The supplementary files the publisher hosts with the article |
+| `review` | The documents of the peer review (decision letters, reviewer reports, author responses), when the publisher prints them with the article |
+| `review_text` | The paragraphs of those documents, kept apart from the article's own text, so that no module checks the reviewers' statistics as if they were the paper's |
+
+For this article, PLOS lists its subject terms, one supplementary file, the academic editor, and four documents of the peer review:
+
+```{r}
+head(article$subject) |>
+  knitr::kable()
+```
+
+```{r}
+article$supplement[, c("label", "caption", "doi", "file_name")] |>
+  knitr::kable()
+```
+
+```{r}
+editor <- article$contributor[, c("given", "family", "role")]
+editor$role <- vapply(editor$role, paste, character(1), collapse = "; ")
+knitr::kable(editor)
+```
+
+```{r}
+article$review[, c("review_type", "title", "round", "date", "doi")] |>
+  knitr::kable()
+```
+
+These tables are used by modules: [`repo_check`](mod-repo-check.qmd) lists the supplementary files and checks the ones it can download, [`funding_check`](mod-funding-check.qmd) lists the declared funders, [`open_practices`](mod-open-practices.qmd) reports the licence, the author contributions and the badges, and the [`peer_review`](mod-peer-review.qmd) module reports the documents of the peer review.
+
+The text itself is read in the same way as a PDF converted by GROBID: the XML is first translated into the XML that GROBID writes, so that sentences are split, cross-references linked, and statistics extracted in the same way. Citations point to their reference (also every reference inside a range such as "[12-16]"), links keep their address, a link inside a table cell becomes a row of the `url` table, tables keep the rows the publisher marks as header rows (`header_rows`), and formulas are written as they are printed ("P(b > 0) = .97").
+
+### Which XML formats are read
+
+`read()` recognises the format of an XML file from its content. The formats it reads are:
+
+| Format | Delivered by |
+|---|---|
+| **JATS** (the Journal Article Tag Suite), including its older NLM versions | PLOS, Frontiers, eLife, SAGE, Taylor & Francis, APA, MDPI, Springer Nature, Ubiquity, Bentham, Pensoft, PubMed Central and Europe PMC, CERMINE, and Quarto (`format: jats`) |
+| **Elsevier's XML** | Elsevier's Article Retrieval API |
+| **Wiley's XML** (WileyML) | The text-mining links Wiley registers with Crossref, also for the society journals Wiley publishes |
+| **BITS** | JATS's format for books and chapters; each chapter becomes a section |
+| **OJS exports** | Open Journal Systems 2.x and 3.x. The export holds the article's files: a PDF inside it is converted with GROBID (this needs a server), a web page inside it is read directly, and an export without files gives only the metadata |
+| **DocBook** | Some book and journal publishers |
+| **Word's single-file XML**, Word 2003 XML and flat **OpenDocument** (`.fodt`) | Word's and LibreOffice's "save as XML" |
+| **Web pages** (HTML), with the metadata in their `citation_*` and Dublin Core tags | Article pages of publishers, saved with an `.xml` ending |
+| **SciELO's markup** | SciELO journals before they moved to JATS |
+| **Text from PDF and OCR tools**: Acrobat's "Save as XML", poppler's `pdf2xml`, OCR output with pages and lines | Tools that take the text out of a PDF or a scanned page |
+| **Journals' own formats** | Read by the names of their elements, in English, Spanish, Portuguese and French |
+| **Metadata records**: PubMed's `<ArticleSet>` (the format publishers deposit with PubMed), Crossref deposits, DOAJ records, EndNote XML exports, the ISC's format | These give the title, authors, abstract, keywords and references, but no full text. A file with several articles is read for its first, with a warning |
+
+A PDF that was saved with an `.xml` ending is recognised and converted with GROBID. For the formats without JATS's structure (from Word's XML onwards in the table), Metacheck reads the headings with their level, paragraphs, lists, tables, figures, notes and references, and finds the abstract, keywords and reference list by their headings, in many languages.
+
+## Reading a Quarto manuscript
+
+If you write your manuscript in [Quarto](https://quarto.org), you can let Quarto write the JATS that publishers use, by rendering with `format: jats`. This is the most complete way to get a manuscript into Metacheck: the authors with their affiliations, ORCID, email and corresponding author, the abstract, the keywords, the references with all their fields and DOI, the links and the statistics are all read as they are, with nothing guessed. The Word output of the same document gives less, because Quarto writes the references in a Word file as plain text. [Your First Check](first-steps.qmd) renders the two Stroop manuscripts in this way, straight from their repositories on GitHub.
+
+We write a small Quarto manuscript with two references, and render it to JATS and to Word with the [quarto](https://quarto-dev.github.io/quarto-r/) R package (Quarto itself must be installed):
+
+```{r}
+ms_dir <- file.path(tempdir(), "quarto_manuscript")
+dir.create(ms_dir, showWarnings = FALSE)
+
+writeLines(c(
+  "@article{job2010,",
+  "  author = {Job, Veronika and Dweck, Carol S. and Walton, Gregory M.},",
+  "  title = {Ego Depletion--Is It All in Your Head? Implicit Theories About Willpower Affect Self-Regulation},",
+  "  journal = {Psychological Science}, year = {2010}, volume = {21}, number = {11},",
+  "  pages = {1686--1693}, doi = {10.1177/0956797610384745}",
+  "}",
+  "@article{carruth2023,",
+  "  author = {Carruth, Nicholas P. and Ramos, Jairo A. and Miyake, Akira},",
+  "  title = {Does Willpower Mindset Really Moderate the Ego-Depletion Effect?},",
+  "  journal = {PLOS ONE}, year = {2023}, volume = {18}, number = {6},",
+  "  pages = {e0287911}, doi = {10.1371/journal.pone.0287911}",
+  "}"), file.path(ms_dir, "refs.bib"))
+
+writeLines(c(
+  "---",
+  "title: \"Willpower Beliefs and Self-Control\"",
+  "author:",
+  "  - name: Ada Jansen",
+  "    orcid: 0000-0002-1825-0097",
+  "    email: a.jansen@example.org",
+  "    corresponding: true",
+  "    affiliations:",
+  "      - name: Eindhoven University of Technology",
+  "  - name: Ben Visser",
+  "    affiliations:",
+  "      - name: Eindhoven University of Technology",
+  "abstract: |",
+  "  We test whether beliefs about willpower moderate the ego-depletion effect.",
+  "",
+  "  In a preregistered study, the effect was larger after depletion.",
+  "keywords: [ego depletion, willpower, replication]",
+  "bibliography: refs.bib",
+  "---",
+  "",
+  "# Introduction",
+  "",
+  "Beliefs about willpower were reported to moderate the ego-depletion effect [@job2010],",
+  "but a preregistered replication did not find this [@carruth2023].",
+  "",
+  "# Method",
+  "",
+  "We collected data from 120 participants. The data are available at https://osf.io/37tgm/.",
+  "",
+  "# Results",
+  "",
+  "The Stroop interference effect was larger after depletion, t(118) = 2.31, p = .023, d = 0.42.",
+  "",
+  "# References"), file.path(ms_dir, "manuscript.qmd"))
+
+quarto::quarto_render(file.path(ms_dir, "manuscript.qmd"),
+                      output_format = "jats", quiet = TRUE)
+quarto::quarto_render(file.path(ms_dir, "manuscript.qmd"),
+                      output_format = "docx", quiet = TRUE)
+
+ms_jats <- read(file.path(ms_dir, "manuscript.xml"))
+ms_word <- read(file.path(ms_dir, "manuscript.docx"))
+```
+
+From the JATS, the authors and the references are read with all their details:
+
+```{r}
+ms_jats$author[, c("given", "family", "email", "corresponding", "orcid")] |>
+  knitr::kable()
+ms_jats$bib[, c("bib_type", "authors", "year", "title", "container", "doi")] |>
+  knitr::kable()
+```
+
+From the Word file, the author names are read from the file's properties, and the references only with their year and DOI:
+
+```{r}
+ms_word$author[, c("given", "family", "email", "corresponding", "orcid")] |>
+  knitr::kable()
+ms_word$bib[, c("bib_type", "authors", "year", "title", "container", "doi")] |>
+  knitr::kable()
+```
+
+## Reading a Word file
+
+`read()` reads a Word file (`.docx`) directly, on your own computer.
+
+::: callout-important
+## Use a reference manager
+
+Insert the references with a reference manager, such as Zotero, Mendeley, EndNote, or Word's own "Manage Sources", and follow APA style for the rest of the manuscript. With a reference manager, Metacheck reads every reference with its authors, title, year, journal and DOI. Without one, it reads each reference from its printed text, which gives only the year and the DOI, and most checks of the references cannot do their work (see [The reference list of a Word file](#the-reference-list-of-a-word-file)).
+:::
+
+The demo paper is also available as a Word file, which was made from a Quarto document:
+
+```{r}
+word_paper <- read(demofile("docx"))
+word_paper$info[, c("title", "input_format")] |>
+  knitr::kable()
+```
+
+The sections are found from the headings:
+
+```{r}
+word_paper$section[, c("section_id", "header", "level", "section_type")] |>
+  knitr::kable()
+```
+
+A paragraph is a heading when it has one of Word's heading styles, in any language, or an outline level. Many manuscripts do not use heading styles, so a short paragraph that is centred, or bold throughout, is a heading as well, when it has at most 20 words, does not end in a comma, semicolon or colon, ends in a full stop only when it has at most six words, and is not a table or figure caption or a reference. Such a line above the "Abstract" or "Introduction" belongs to the title page; the first of them is the title when no paragraph has Word's title style. The abstract ends at the next heading.
+
+To show this, we make a short Word file whose headings are only bold or centred text, with the [officer](https://davidgohel.github.io/officer/) package:
+
+```{r}
+library(officer)
+bold <- fp_text(bold = TRUE)
+add_heading <- function(doc, heading, align = "left") {
+  body_add_fpar(doc, fpar(ftext(heading, bold), fp_p = fp_par(text.align = align)))
+}
+
+word_file <- file.path(tempdir(), "bold_headings.docx")
+read_docx() |>
+  body_add_par("Willpower Beliefs and Self-Control") |>
+  add_heading("Abstract") |>
+  body_add_par("We tested whether beliefs about willpower change the ego-depletion effect. They did not.") |>
+  add_heading("Introduction", align = "center") |>
+  body_add_par("Beliefs about willpower were reported to moderate the ego-depletion effect (Job et al., 2010).") |>
+  add_heading("Method", align = "center") |>
+  body_add_par("We collected data from 120 participants. The data are available at https://osf.io/37tgm/.") |>
+  add_heading("Results", align = "center") |>
+  body_add_par("The interaction was not significant, F(1, 108) = 0.87, p = .353.") |>
+  add_heading("References", align = "center") |>
+  body_add_par("Job, V., Dweck, C. S., & Walton, G. M. (2010). Ego depletion: Is it all in your head? Psychological Science, 21(11), 1686-1693. https://doi.org/10.1177/0956797610384745") |>
+  print(target = word_file)
+
+bold_paper <- read(word_file)
+bold_paper$info[, c("title", "abstract")] |>
+  knitr::kable()
+bold_paper$section[, c("header", "section_type")] |>
+  knitr::kable()
+```
+
+### The reference list of a Word file
+
+Most researchers insert their references with a citation manager, which stores each reference in the Word file with its fields (authors, title, year, journal, DOI) next to the formatted text. `read()` takes the reference list from these fields, for Zotero, Mendeley (both the older plug-in and Mendeley Cite), EndNote, and Word's own "Manage Sources" feature, so the references have the same columns as those from a publisher's XML. When none of these wrote the file, the reference list is read from its printed text, which gives only each reference's year and DOI. The demo Word file was made by Quarto, which writes its references as plain text:
+
+```{r}
+word_paper$bib[, c("bib_id", "doi", "year", "title")] |>
+  knitr::kable()
+```
+
+Without the authors and titles, the checks of the references work only in part. The checks that need only a reference's DOI ([`ref_retraction`](mod-ref-retraction.qmd), [`ref_pubpeer`](mod-ref-pubpeer.qmd) and [`ref_replication`](mod-ref-replication.qmd)) work for the references that print their DOI; a reference without a printed DOI cannot be looked up. [`ref_accuracy`](mod-ref-accuracy.qmd) compares each reference with the record its DOI points to at Crossref, and with no authors or title to compare, it flags every reference it checks. Here we compare the Word file with the PDF of the same paper, after looking up the references at Crossref with `add_bib_match()`:
+
+```{r}
+word_checked <- add_bib_match(word_paper)
+module_run(word_checked, "ref_accuracy")$summary_text
+
+pdf_checked <- add_bib_match(demopaper())
+module_run(pdf_checked, "ref_accuracy")$summary_text
+```
+
+The reference list is found under its heading, which is recognised in English ("References", "Bibliography", "Literature cited", "References cited") and in about 20 other languages (among them German, Dutch, French, Spanish, Portuguese, Italian, Polish, Czech, Romanian, the Scandinavian languages, Finnish, Hungarian, Turkish, Indonesian ("Daftar Pustaka"), Russian, Chinese, Japanese, Korean, Arabic and Persian). It is also found when its heading is an item of a numbered list ("6. References"), when its heading has Word's title style, when it is divided under subheadings ("Journals", "Books"), and when it is a table with a number in the first column and the reference in the second. A table, figure or footnote after the reference list stays part of the paper.
+
+## Converting a PDF
+
+Convert a PDF only when you have none of the files above. A PDF holds the text as it is placed on the pages, with no marks for what is a heading, a footnote, a table or a reference. GROBID, the program that converts it, reconstructs these from the layout of the pages, and it typically makes some small errors. The demo paper, which was converted from its PDF with GROBID 0.9.0, shows two of them:
+
+```{r}
+pdf_paper <- demopaper()
+grep("foot_0|Lak-ens", pdf_paper$text$text, value = TRUE)
+```
+
+The marker of a footnote is joined to the word before it ("studyfoot_0"), and the address of the repository, which the PDF breaks over two lines, has kept the hyphen of the line break ("Lak-ens" instead of "Lakens"), so the address in the text is wrong. Errors like these are small, and Metacheck gets around some of them ([`repo_check`](mod-repo-check.qmd) still finds this repository at its right address), but each can affect a check that reads that part of the text.
+
+You have two options to convert a PDF. First, you can use a local version of GROBID. We will explain this below, but it requires more technical knowledge, and sufficient space on your hard drive. Alternatively, you can use an online server. This is much simpler, and it is the approach we use by default in this manual. Nevertheless, you might prefer not to send your manuscript to an external server, or you might not be allowed to. We have developed Metacheck to always work locally, without an internet connection, to also make it available in these more restrictive situations. If your manuscript is a Word file, you do not need a server at all: `read()` reads it directly (see [Reading a Word file](#reading-a-word-file)).
 
 The function `convert()` can read PDF files and save them in [JSON format](https://www.scienceverse.org/schema/paper.json). This requires an internet connection and takes a few seconds per paper. You must name the folder or file to save to in `save_path` (use `"."` for the working directory); Metacheck checks this before the PDF is sent anywhere. The conversion process needs to be done only once and the converted file can be saved for later use. If you don't supply an `api_url`, `api_key` or `backend`, Metacheck sends the PDF to its own server on SURF Research Cloud in the Netherlands, which converts it with bibr when bibr is available and otherwise with GROBID on the same server, needs no API key, deletes the uploaded PDF once it is converted, and deletes the result an hour later. That server converts whole PDFs without figures, of at most 50 MB. If it cannot be reached, Metacheck tries, in this order, the GROBID server of Eindhoven University of Technology, a GROBID server on your own computer (`http://localhost:8070`), and then the public GROBID servers on Hugging Face from a [list of active servers](https://www.scienceverse.org/metacheck/convert.json). While bibr is being repaired, `convert()` does not look for a bibr server on your computer or in that list by itself; `convert_bibr()` still works when you call it directly. You can set another address for the SURF server with the `SURF_API_URL` environment variable.
 
@@ -25,6 +351,8 @@ json_file <- convert(file_path = pdf_file,
                      save_path = "converted")
 ```
 
+`convert()` also accepts a publisher's XML file. It then reads the file on your own computer, exactly as `read()` does, and saves the result as a JSON file in `save_path`; nothing is sent to a server. A Word file given to `convert()` is sent to a bibr server of your own, named with `api_url` (Metacheck's server on SURF Research Cloud converts PDF files only); for a `.docx` file, `read()` is the simpler route. An older Word file (`.doc`) cannot be read by `read()`: save it as `.docx` first.
+
 You can also supplement the reference list with information retrieved from CrossRef. This can increase the accuracy of the information in the reference list. Retrieving this information also requires an internet connection, and can take some time. Add it after you have read the paper in (see below) with the `add_bib_match()` function: `paper <- add_bib_match(paper)`. The argument `crossref_lookup = TRUE` of `convert()` does the same, but only when the PDF is converted with GROBID (`method = "grobid"`) or when you convert a GROBID XML file; with the default SURF server it has no effect.
 
 ```{r, include = FALSE}
@@ -32,7 +360,7 @@ You can also supplement the reference list with information retrieved from Cross
 json_file <- demofile("json")
 ```
 
-## Local conversion through GROBID in Docker
+### Local conversion through GROBID in Docker
 
 You can set up your own local GROBID server following instructions from <https://grobid.readthedocs.io/>. The easiest way is to use Docker. The following code installs GROBID 0.9.1 (the official image, without deep-learning models; it needs about 4 GB of memory) if you run it in your system terminal.
 
@@ -51,29 +379,224 @@ json_file <- convert(file_path = pdf_file,
 
 If you run your own bibr server instead, name it in the same way: `convert(pdf_file, save_path = "converted", method = "bibr", api_url = "http://localhost:8000")`. `convert_bibr()`, the function `convert()` calls for bibr, also reads the address from the `BIBR_API_URL` environment variable, but `convert()` itself only skips the SURF server when `api_url`, `api_key` or `backend` is given. A bibr server that requires a token, as `bibr serve` does in production mode, gets it from `api_key` or the `BIBR_API_KEY` environment variable.
 
-## Load from JSON or XML
+## Reading files with read()
 
-The function `read()` reads in papers created by `convert()`. It accepts both the **bibr JSON** files and the **GROBID XML** (TEI) files that conversion produces, so you can use whichever you have.
+The function `read()` reads a file into a paper object. It has three arguments:
+
+- **`file_path`**: the path of one file, a vector of paths, or a folder. In a folder, `read()` reads every file whose name ends in `.json`, `.xml` or `.docx`; files with other endings are not read.
+- **`include_images`** (default `FALSE`): whether to keep the images of figures in the `figure` table. Only a JSON file from bibr can hold images, and they make the paper object much larger, so they are left out unless you ask for them.
+- **`recursive`** (default `FALSE`): whether to also read the files in the subfolders of a folder. Each paper is named after its file, so files in different subfolders need different names.
+
+A JSON file saved by `convert()` or `paper_write()` is read like this:
 
 ```{r}
 # read a converted JSON file
 paper <- read(json_file)
 ```
 
+`read()` decides how to read an XML file from what is inside it, not from its name. It looks at the first element of the file (and, where needed, its namespace, its DOCTYPE line and the elements near the start). The TEI XML that GROBID writes starts with `<TEI>`, and is read as GROBID output:
+
 ```{r}
 # read a GROBID XML file directly
 paper_xml <- read(demofile("xml"))
 ```
 
+A file that `read()` cannot read is skipped with a warning that says what the file is, and the other files are still read. This often happens when a download went wrong and the file holds a web server's error page instead of an article:
+
+```{r}
+error_file <- file.path(tempdir(), "not_an_article.xml")
+writeLines("<html><head><title>404 Not Found</title></head>
+<body><h1>Not Found</h1><p>The requested URL was not found on this server.</p></body></html>",
+           error_file)
+nothing <- read(error_file)
+length(nothing)
+```
+
+A file with an ending other than `.json`, `.xml` or `.docx` (for example `.html` or `.pdf`) is not read, without a warning: give a web page an `.xml` ending, and convert a PDF with `convert()`.
+
+### Papers stored in older forms
+
+Metacheck has stored papers in several forms over time. Since version 0.5.1, every paper has the form of bibr's export schema 12 (see [The paper object](#the-paper-object)), whatever file it was read from. A JSON file that Metacheck saved in its older form (a file without a `schema_version`, as `convert()` saved a paper converted with GROBID until version 0.5.1) is brought to the new form when it is read, so you do not have to convert your PDFs again. The JSON files of bibr versions 10.x are no longer read: `read()` skips them with the warning "was saved in an older form of bibr output that metacheck no longer reads", and you have to convert the PDF again with `convert()`.
+
+## Combining two versions of an article: add_xml()
+
+The same article is often available in more than one XML version, and each version can hold something the other lacks. The publisher's version of the *PLOS ONE* article above has the dates on which it was received and accepted, but not its PubMed identifiers, which only PubMed Central's version has. The function `add_xml()` fills what a paper lacks from another XML version of the same article. It has two arguments:
+
+- **`paper`**: the paper (or list of papers) to fill.
+- **`xml`**: the other version. This can be the path of one XML file, several paths, a folder of XML files, or a paper or list of papers you have already read. For a single paper, every file is used, in the order given. For a list of papers, each file is used for the paper with the same `paper_id`, which is the file's name without its ending.
+
+The paper you give first keeps its text, sections, figures, tables and every value it has; only empty values are filled. What can be filled is:
+
+- the article's information in `info`: licence, statements (funding, conflicts of interest, ethics, data availability, use of AI, open practices), dates, identifiers, abstract and keywords;
+- references: the references of the two versions are matched on DOI, otherwise on title and year, and a reference's missing DOI, PMID and other fields are filled; no reference is added or removed;
+- authors: matched on family name and first initial; a missing ORCID, email address and affiliation are filled;
+- funders: matched on the funder's DOI, otherwise on its name; a missing funder DOI and award numbers are filled, and funders the paper lacks are added;
+- supplementary files: a file's missing DOI, address and caption are filled; the other version's files are only added when the paper lists none, because two versions often give the same file another name.
+
+We download PubMed Central's version of the article from Europe PMC, and use it to fill the publisher's version:
+
+```{r}
+pmc_file <- file.path(xml_dir, "pmc", "carruth2023.xml")
+download.file(
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10310002/fullTextXML",
+  pmc_file, mode = "wb", quiet = TRUE)
+
+article$info[, c("pmid", "pmcid")]
+article <- add_xml(article, pmc_file)
+article$info[, c("pmid", "pmcid")]
+```
+
+Every value that was filled is listed in the paper's new `complement` table, with the table and row it was filled in (`table`, `id`; `id` is `NA` for the one row of `info`), the column, and the file it came from (`file`, the path as you gave it; we show only the file's name):
+
+```{r}
+article$complement |>
+  dplyr::mutate(file = basename(file)) |>
+  knitr::kable()
+```
+
+The `complement` table is Metacheck's own record; it is not written when the paper is saved in bibr's format. To fill what is still empty from a third version, call `add_xml()` again with that file. Instead of a path, you can give a paper you have already read; `file` then holds the name of the file that paper was read from.
+
+When the other file is a different article (another DOI, or another title when one of the two has no DOI), nothing is filled and `add_xml()` gives a warning. To show this, we download the XML of a second *PLOS ONE* article ([doi:10.1371/journal.pone.0285564](https://doi.org/10.1371/journal.pone.0285564)), from both PLOS and Europe PMC, and give its PubMed Central version to the first article:
+
+```{r}
+download.file(
+  "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0285564&type=manuscript",
+  file.path(xml_dir, "publisher", "fernandes2023.xml"), mode = "wb", quiet = TRUE)
+download.file(
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10168559/fullTextXML",
+  file.path(xml_dir, "pmc", "fernandes2023.xml"), mode = "wb", quiet = TRUE)
+
+wrong <- add_xml(read(plos_file), file.path(xml_dir, "pmc", "fernandes2023.xml"))
+```
+
+For a list of papers, keep each version in its own folder, with the same file name for the same article. `add_xml()` then gives each file to the paper with the same `paper_id`:
+
+```{r}
+papers <- read(file.path(xml_dir, "publisher"))
+papers <- add_xml(papers, file.path(xml_dir, "pmc"))
+
+paper_table(papers, "info", c("pmid", "pmcid")) |>
+  knitr::kable()
+
+paper_table(papers, "complement") |>
+  dplyr::count(paper_id, table, column) |>
+  knitr::kable()
+```
+
+For the second article, PubMed Central's version also fills the PubMed identifier (PMID) of most references, and the DOI of a few references that the publisher's version lists without one.
+
+## The image files of figures: figure_files()
+
+A figure in a publisher's XML does not hold its image. It gives the figure's label and caption, and names the image file, which the publisher hosts next to the article. The name is stored in the `image_file` column of the `figure` table. The function `figure_files()` lists these files, with the address they can be downloaded from where there is one. It has three arguments:
+
+- **`paper`**: a paper or a list of papers.
+- **`lookup`** (default `TRUE`): whether to ask Europe PMC for the article's copy in PubMed Central, which gives an address from which the images can be downloaded.
+- **`cache`** (default `FALSE`): whether to keep Europe PMC's answers in the lasting cache, so that asking again needs no internet (see [Caching](caching.qmd)).
+
+Without a lookup, only what the XML itself says is used. PLOS's XML names the image files but gives no address for them:
+
+```{r}
+figure_files(article, lookup = FALSE)[, c("figure_id", "file_name", "file_url", "source", "page_url")] |>
+  knitr::kable()
+```
+
+With a lookup, Europe PMC gives an address from which the article's images and supplementary files can be downloaded together, as one zip file:
+
+```{r}
+figure_files(article)[, c("figure_id", "file_name", "file_url", "source")] |>
+  knitr::kable()
+```
+
+The result has a row per figure that names an image file, with the columns `paper_id`, `figure_id`, `file_name`, `file_url` (`NA` when the file cannot be downloaded), `label`, `caption`, `source` (where the address comes from) and `page_url` (the page where a reader can find the file). For publishers whose websites refuse automatic downloads (Wiley, SAGE), `file_url` is `NA` unless the article is in PubMed Central. A paper read from a PDF has no image file names, so `figure_files()` returns no rows for it. No function in Metacheck downloads or uses these files yet.
+
+## Line numbers in manuscripts
+
+Submitted manuscripts often have line numbers in the margin. When the PDF is converted, these numbers end up inside the sentences ("t(118) = 7.35, p < 538 .001"), so that a statistic is read with the wrong value, or not at all. When a paper is read, Metacheck recognises line numbers by how they increase, by about one for every printed line, and removes them. A paper is only changed when there is a clear sign of line numbers: a chain of at least ten stand-alone numbers that rise at the pace of printed lines, from 50 upwards, or a run of five or more numbers that each add one ("894 895 896 897 898", the numbers of empty lines). Numbers that belong to the text, such as sample sizes, ages, table rows and years, are kept.
+
+`test_paper()` cleans its text in the same way as `read()`, so we can show this with a text in which every line starts with its line number:
+
+```{r}
+lines <- c(
+  "Participants were recruited through the university's online participant pool",
+  "and received course credit for taking part in the study. A total of 120",
+  "students took part, of whom 8 were excluded because they did not finish",
+  "the task. The remaining 112 participants (68 women) were on average 21",
+  "years old. All participants gave informed consent before the study began,",
+  "and the study was approved by the ethical review board of the university.",
+  "Participants first completed a questionnaire that measured their beliefs",
+  "about willpower, and then performed a baseline Stroop task with 60 trials.",
+  "They were then randomly assigned to a depletion or a control condition. In",
+  "the depletion condition, participants crossed out every letter e in a text,",
+  "except when the e was next to another vowel. In the control condition, they",
+  "crossed out every letter e without exceptions. Afterwards, all participants",
+  "performed a second Stroop task, which served as the outcome measure of",
+  "self-control. We first tested whether the Stroop effect was larger after",
+  "the depletion task than after the control task, which it was, t(110) = 2.31,",
+  "p = .023, d = 0.44. Response times were analysed with a mixed model that",
+  "included random intercepts for participants and for items, and the",
+  "interaction between condition and willpower mindset was not significant,",
+  "F(1, 108) = 0.87, p = .353. This means that we did not replicate the",
+  "moderation by beliefs about willpower that the original study reported.",
+  "Exploratory analyses of error rates gave the same pattern of results, and",
+  "are reported in the supplementary materials, which also include all data",
+  "and analysis code that are needed to reproduce the results reported in",
+  "this manuscript, as well as the preregistration of the study and its design.")
+numbered <- paste(paste(141:164, lines), collapse = " ")
+substr(numbered, 1, 300)
+
+cleaned <- test_paper(numbered)
+substr(cleaned$text$text, 1, 300)
+```
+
+The line numbers 141 to 164 are gone, while 120, 8, 112, 68 and 21 are still there. The same cleaning is applied to the papers in the [paper database corpora](papers-databases.qmd) when they are loaded.
+
 ## Batch Processing
 
-The functions `convert()` and `read()` also work on a folder of files, or a vector of paths, returning a list of JSON file paths or paper objects, respectively. Batch processing is especially useful for scientists who want to be able to examine a large number of manuscripts. For example, a metascientist might be interesting in examining the uptake of open science practices over time, and run Metacheck across all articles published in a scientific journal. As part of Metacheck, we have created a paper repository of more than 15.000 open access articles that you can read in through the function `papers_load()`. See [Using the Paper Database Corpora](papers-databases.qmd) for how to load the available corpora.
+The functions `convert()` and `read()` also work on a folder of files, or a vector of paths, returning a list of JSON file paths or paper objects, respectively. A folder can hold JSON, XML and Word files together. Batch processing is especially useful for scientists who want to be able to examine a large number of manuscripts. For example, a metascientist might be interested in examining the uptake of open science practices over time, and run Metacheck across all articles published in a scientific journal. As part of Metacheck, we have created a paper repository of more than 15.000 open access articles that you can read in through the function `papers_load()`. See [Using the Paper Database Corpora](papers-databases.qmd) for how to load the available corpora.
 
 When a folder contains both a `.json` and a `.xml` file for the same paper, `read()` uses the JSON and skips the duplicate XML. Papers in a list that share a `paper_id` are renamed `"<paper_id>~2"`, `"<paper_id>~3"`, and so on, with a warning, when the list is made (`paperlist()`) or used (`module_run()`, `report()`), because results are joined by `paper_id` and papers with the same id would be mixed up. `read()` refuses a JSON file that is not bibr output (for example one without a `paper_id`), skipping it with a warning.
+
+### Getting the XML of many papers
+
+To check many published articles, collect their XML files in one folder and read the folder. For articles in [PubMed Central](https://pmc.ncbi.nlm.nih.gov/), two free services do the work: NCBI's ID converter finds the PubMed Central number of each DOI, and Europe PMC gives the XML of each article by that number. We start from three DOIs:
+
+```{r}
+dois <- c("10.1371/journal.pone.0287911",
+          "10.1177/0956797614520714",
+          "10.1371/journal.pone.0277398")
+
+idconv <- paste0("https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/",
+                 "?format=json&tool=metacheck_manual&ids=",
+                 paste(dois, collapse = ","))
+ids <- jsonlite::fromJSON(idconv)$records
+ids[, c("doi", "pmcid")]
+```
+
+The second article, from *Psychological Science*, is not in PubMed Central, so it has no PubMed Central number. We download the XML of the other two into one folder, waiting a second between requests, and read the folder:
+
+```{r}
+xml_folder <- file.path(tempdir(), "batch_xml")
+dir.create(xml_folder, showWarnings = FALSE)
+
+for (pmcid in ids$pmcid[!is.na(ids$pmcid)]) {
+  download.file(paste0("https://www.ebi.ac.uk/europepmc/webservices/rest/",
+                       pmcid, "/fullTextXML"),
+                file.path(xml_folder, paste0(pmcid, ".xml")), quiet = TRUE)
+  Sys.sleep(1)
+}
+
+papers <- read(xml_folder)
+paper_table(papers, "info", c("title", "doi")) |>
+  knitr::kable()
+```
+
+For an article that is not in PubMed Central, look for the publisher's own XML: many publishers register a link to it with Crossref, and some give it at a fixed address (PLOS, for example, at the "Download XML" link used above). Keep to each service's limits. NCBI allows three requests a second without an API key, and publishers are often stricter: when the [papers repository](https://github.com/scienceverse/papers) was built, Springer Nature allowed about 500 requests a day, and SAGE blocked further requests after about 1,950 requests made 5 seconds apart. The repository's [downloading_articles.md](https://github.com/scienceverse/papers/blob/main/downloading_articles.md) describes, per publisher, how its XML can be downloaded. For many journals, the papers repository also offers the XML of whole corpora, ready to load (see [XML versions of a corpus](papers-databases.qmd#xml-versions)).
 
 ## The paper object
 
 `read()` returns a **paper object**: a structured representation of the manuscript, stored as a list of tables. Everything Metacheck does — searching text, running modules, checking references — operates on this object, so it is worth understanding what is inside it and how to get at each piece.
+
+Since version 0.5.1, every paper object has the form of [bibr's export schema 12](https://www.scienceverse.org/schema/paper.json), whatever it was read from: a PDF converted by GROBID or bibr, a publisher's XML, a Word file, or a paper made with `paper()` or `test_paper()`. Every paper has the same tables with the same columns; a table that the source has nothing for is empty. `info$schema_version` is `"12.0"` or `"12.6"`. Version 12.6 is a proposed extension of bibr's schema with room for the extra information a publisher's XML declares (described [above](#what-a-publishers-xml-adds)); `paper_write()` saves a paper in the form it has.
 
 A paper object has the class `scivrs_paper`, and you access its parts with the `$` operator. Here are all the components:
 
@@ -82,22 +605,28 @@ class(paper)
 names(paper)
 ```
 
-The components are summarised below; the rest of this section shows each one. Most are data frames, so you can work with them using base R or the tidyverse.
+The components are summarised below; the rest of this section shows the most important ones. Most are data frames, so you can work with them using base R or the tidyverse.
 
 | Component | What it holds |
 |---|---|
 | `paper_id` | A single string identifying the paper |
-| `info` | One row of paper-level metadata (title, DOI, type, ...) |
+| `info` | One row of paper-level metadata (title, DOI, journal, licence, statements, ...) |
 | `author` | One row per author |
+| `affiliation` | One row per affiliation, linked to the authors |
+| `funding` | One row per funder |
 | `text` | One row per sentence |
 | `section` | One row per heading/section |
 | `url` | Links found in the text |
 | `bib` | The reference list |
-| `xref` | Cross-references linking sentences to bib entries, tables, and figures |
+| `xref` | Cross-references linking sentences to bib entries, tables, figures, and footnotes |
 | `figure` | Figures |
 | `table` | Tables |
+| `footnote` | Footnotes, linked to their sentence in `text` |
 | `eq` | Extracted statistics and equations |
+| `subject`, `related`, `contributor`, `supplement`, `review`, `review_text` | Filled only from a publisher's XML (see [What a publisher's XML adds](#what-a-publishers-xml-adds)) |
+| `info_match`, `affiliation_match`, `funding_match` | Metadata about the paper, its affiliations and its funders matched from external services |
 | `bib_match` | Reference metadata matched from CrossRef and other services |
+| `extraction` | Which program read the file (`producer`, for example GROBID and its version, or `"word_docx"`), which version of Metacheck converted it, when, and any warnings |
 
 **paper_id**
 
@@ -123,18 +652,18 @@ paper$info$title
 paper$info$doi
 ```
 
-**author**
+**author and affiliation**
 
-One row per author, in paper order:
+One row per author, in paper order. The affiliations are in their own table, in which `author_ids` names the rows of the `author` table that each affiliation belongs to. GROBID found no affiliations in the demo paper; the [publisher's XML](#reading-a-publishers-xml) above shows a filled `affiliation` table.
 
 ```{r}
-paper$author[, c("given", "family", "affiliation", "corresponding")] |>
+paper$author[, c("author_id", "given", "family", "corresponding", "orcid")] |>
   knitr::kable()
 ```
 
 **text**
 
-One row per sentence (excluding the title, headings, and references). This is the table that `text_search()` searches.
+One row per sentence (excluding the title and headings). The sentences of the reference list are in this table too, in the section of the type `"references"`; `text_search()` leaves them out unless you ask for them. This is the table that `text_search()` searches.
 
 ```{r}
 nrow(paper$text)
@@ -144,7 +673,7 @@ head(paper$text[, c("text", "section_id", "paragraph_id")]) |>
 
 **section**
 
-One row per heading. `section_type` is Metacheck's best guess at the kind of section, which modules use to focus on (say) only the results:
+One row per heading. `section_type` is Metacheck's best guess at the kind of section, which modules use to focus on (say) only the results. For a publisher's XML, the section types the publisher declares are used:
 
 ```{r}
 paper$section[, c("section_id", "header", "section_type")] |>
@@ -153,7 +682,7 @@ paper$section[, c("section_id", "header", "section_type")] |>
 
 **url**
 
-Every external link found in the text, with the sentence (`text_id`) it appeared in:
+Every external link found in the text, with the sentence (`text_id`) it appeared in and where in that sentence it starts and ends (`start`, `end`):
 
 ```{r}
 paper$url |>
@@ -162,7 +691,7 @@ paper$url |>
 
 **bib**
 
-The reference list, parsed into columns:
+The reference list, parsed into columns. References are numbered from 1:
 
 ```{r}
 paper$bib[, c("bib_id", "authors", "year", "title")] |>
@@ -171,7 +700,7 @@ paper$bib[, c("bib_id", "authors", "year", "title")] |>
 
 **xref**
 
-Cross-references that link a sentence (`text_id`) to an item it cites — a bib entry, table, or figure (`xref_type`):
+Cross-references that link a sentence (`text_id`) to an item it cites (`target_id`) — a bib entry, table, figure, or footnote (`xref_type`):
 
 ```{r}
 paper$xref |>
@@ -180,12 +709,12 @@ paper$xref |>
 
 **figure and table**
 
-Figures and tables each get a row, linked to the `section` table by `section_id`:
+Figures and tables each get a row. Their captions are rows of the `text` table without a section, which the `text_id` column points to:
 
 ```{r}
-paper$figure[, c("figure_id", "section_id", "page_number")] |>
+paper$figure[, c("figure_id", "label", "text_id", "page_number")] |>
   knitr::kable()
-paper$table[, c("table_id", "section_id", "page_number")] |>
+paper$table[, c("table_id", "label", "text_id", "page_number")] |>
   knitr::kable()
 ```
 

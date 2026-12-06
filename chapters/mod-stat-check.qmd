@@ -66,12 +66,60 @@ head(err) |>
   knitr::kable()
 ```
 
+## One-sided tests, bounds and tests of variances
+
+Statcheck computes a two-sided p-value. A paper that tests a directional prediction with a one-sided test reports half that value, which Statcheck would flag as an error. In 149 papers of Meta-Psychology, 14 of the 29 tests Statcheck flagged were one-sided tests. The module therefore accepts a one-sided p-value in two situations:
+
+- **The test's own sentence says it is one-sided** ("one-tailed", "one-sided" or "directional"; since metacheck 0.4.4.27). The module runs Statcheck with its setting `OneTailedTxt = TRUE`, so the computed p-value in the table is then the one-sided p-value.
+- **The paper says anywhere that its tests are one-sided** (since metacheck 0.4.4.35), for example "All tests were one-sided" in the Method section, or "directional hypotheses". Statcheck reads one sentence at a time, so it cannot see such a statement. A flagged p-value then counts as consistent when it fits a one-sided test in either direction, within the rounding of the reported statistic and p-value: half the two-sided p-value, or 1 minus that half for an effect in the direction opposite to the prediction (`t(507.82) = -1.93, p = .973`). No two-sided p-value can be as large as that second value, so this rule hides no reporting error. Such rows have `one_sided_fit` set to `TRUE`, and their `computed_p` remains the two-sided value.
+
+```{r}
+one_sided <- test_paper(c(
+  "All tests were one-sided.",
+  "The training group scored higher, t(48) = 1.80, p = .039.",
+  "Unexpectedly, the effect went the other way, t(507.82) = -1.93, p = .973."
+))
+mo <- module_run(one_sided, "stat_check")
+mo$traffic_light
+mo$table[, c("raw", "reported_p", "computed_p", "error", "one_sided_fit")] |>
+  knitr::kable()
+```
+
+A paper that only says it *predicted* a direction, without saying that its tests were one-sided, still gets the first of these p-values flagged:
+
+```{r}
+directional <- test_paper(c(
+  "We predicted that the training group would score higher.",
+  "The training group scored higher, t(48) = 1.80, p = .039."
+))
+module_run(directional, "stat_check")$table[, c("raw", "computed_p", "error", "decision_error")] |>
+  knitr::kable()
+```
+
+Since metacheck 0.4.4.35, two more kinds of tests are no longer flagged:
+
+- A statistic written with "<" or ">", such as `t(40) < 1, p = .60`, is read as a bound: the p-value is consistent when it fits any value of the statistic within that bound.
+- An F-test in a sentence about equal variances ("the variances were not equal", "homogeneity of variance", "variance ratio") often reports a two-sided p-value, twice the one-tailed p-value Statcheck computes; that p-value counts as consistent.
+
+Both are marked in the column `bound_or_variance_fit`:
+
+```{r}
+bounds <- test_paper(c(
+  "The effect was small, t(40) < 1, p = .60.",
+  "The variances were not equal, F(20, 20) = 2.50, p = .046."
+))
+module_run(bounds, "stat_check")$table[, c("raw", "reported_p", "computed_p", "error", "bound_or_variance_fit")] |>
+  knitr::kable()
+```
+
+Equivalence tests (TOST) are left out of the table altogether, because their p-values test the difference against the equivalence bounds, not against zero, so the p-value Statcheck computes cannot be compared with them. A test is left out when its sentence names an equivalence test, equivalence bounds or margins, TOST, or "two one-sided tests".
+
 ## Options
 
 `stat_check` takes only the `paper` argument.
 
 ::: callout-note
-Statcheck treats `p = .000` as an error (you should report `p < .001`), and may misflag one-sided tests, since it assumes two-sided p-values. Always read the flagged sentence before concluding there is a real error.
+Statcheck treats `p = .000` as an error (you should report `p < .001`). One-sided tests are recognised only when the paper says they are one-sided (see above); a paper that tests a directional prediction without saying so still gets its one-sided p-values flagged. Always read the flagged sentence before concluding there is a real error.
 :::
 
 ## Validation

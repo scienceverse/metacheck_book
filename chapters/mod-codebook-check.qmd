@@ -119,6 +119,55 @@ Here `rt` and `cond` are **labelled** (matched to the codebook), while `id` is *
 
 Matching is not purely literal: names are normalised (case, separators, and simple stemming) so that `reaction_time` in the data matches `Reaction Time` in the codebook. This tolerance is important because codebooks and data files rarely use byte-identical names.
 
+## A codebook sheet inside a data spreadsheet
+
+Many researchers document their data on a second sheet of the same Excel file, named for example "Data_Dictionary" or "Codebook". `data_check` already set such a sheet aside as documentation rather than data, and since metacheck 0.4.4.4 `codebook_check` also reads it as a codebook. `data_check` returns these sheets in its `doc_sheets` element, with the file and the sheet's name, and `codebook_check` reads only those sheets of the file, so the rows of the data sheet are never taken for variable definitions.
+
+```{r}
+#| eval: !expr requireNamespace("openxlsx", quietly = TRUE)
+repo_sheet <- file.path(tempdir(), "codebook_sheet_demo")
+dir.create(repo_sheet, showWarnings = FALSE)
+
+study1 <- data.frame(participant = 1:10,
+                     cond = rep(c("A", "B"), 5),
+                     anx = c(3, 5, 2, 6, 4, 7, 1, 5, 4, 3),
+                     rt = c(512, 630, 488, 701, 555, 690, 470, 602, 580, 515))
+dictionary <- data.frame(
+  Variable = c("participant", "cond", "anx", "rt"),
+  Description = c("Participant number",
+                  "Condition (A = control, B = treatment)",
+                  "Anxiety rating (1-7)",
+                  "Reaction time in milliseconds"))
+openxlsx::write.xlsx(list(Data = study1, Data_Dictionary = dictionary),
+                     file.path(repo_sheet, "study1.xlsx"))
+
+mo_sheet <- module_run(test_paper(), "codebook_check",
+                       local_path = repo_sheet, local_only = TRUE)
+mo_sheet$traffic_light
+cat(mo_sheet$summary_text)
+mo_sheet$table[, c("column_name", "label_status", "label", "label_source")] |>
+  knitr::kable()
+```
+
+The column `label_source` names the file and the sheet a label came from. The exported function `parse_codebook()`, which `codebook_check` uses to read each codebook file, has an argument `sheets` for this: with the names of one or more sheets it reads only those sheets of a spreadsheet, and with `NULL` (the default) it reads every sheet.
+
+```{r}
+#| eval: !expr requireNamespace("openxlsx", quietly = TRUE)
+parse_codebook(file.path(repo_sheet, "study1.xlsx"), sheets = "Data_Dictionary")[
+  , c("codebook_variable", "label", "codebook_source")] |>
+  knitr::kable()
+```
+
+## Checking a folder without a paper
+
+`codebook_check` can check a folder on its own, without a paper, by giving `NULL` as the paper. The columns then have `NA` as their `paper_id`. Before metacheck 0.4.4.4, no codebook definition was matched to any column in this situation (an `NA` is never equal to another `NA` in R), so a folder with a complete codebook was reported as 0% documented. Two missing paper ids now count as the same paper. `report_repository()` checks a folder in this way.
+
+```{r}
+mo_folder <- module_run(NULL, "codebook_check", local_path = repo)
+mo_folder$table[, c("paper_id", "column_name", "label_status")] |>
+  knitr::kable()
+```
+
 ## Richer variable metadata
 
 A good codebook records more than a one-line label. Following the [DDI](https://ddialliance.org/) standard, `codebook_check` also captures three further per-variable properties whenever a source supplies them, and carries them onto the matched data columns:
@@ -177,13 +226,20 @@ mo$summary_table |>
 | Light | Meaning |
 |---|---|
 | **green** | every column is documented, no column has conflicting definitions, and no data value falls outside the values the codebook documents |
-| **yellow** | at least 80% of columns are documented (or the only problem is conflicting definitions), or the data hold values the codebook does not list |
-| **red** | no codebook was found, or fewer than 80% of columns are documented |
+| **yellow** | no codebook was found, some columns are not documented, some columns have conflicting definitions, or the data hold values the codebook does not list |
 | **na** | there were no data columns to check |
+
+Since metacheck 0.4.4.33 the module never gives a red light. It gave red when no codebook was found or fewer than 80% of the columns were documented, which was the case for 53 of 149 papers in Meta-Psychology, often where a person would not call the documentation inadequate. The module gives yellow ("look at this") instead, until a validation shows that people agree with most of what it would call red. The same was done for `ref_consistency`, `ethics_check`, `power` and `open_practices`.
+
+When `data_check` refused a repository because it holds more files than `max_files_per_repo` allows (see [Data Check](mod-data-check.qmd#size-caps)), `codebook_check` names that repository in its summary and its light is at least yellow, because its columns could not be checked.
+
+In the report, the documentation of the columns is shown per data file, for at most 20 files; a line says "Showing the first 20 of ... files" when there are more. The module's `table` still holds every column of every file. [Creating a Report](creating-a-report.qmd#how-much-of-a-table-a-report-shows) explains how to change this limit.
 
 ## Using an LLM
 
 Many repositories document their variables in prose — a README paragraph, a methods section, or a non-tabular codebook — rather than a tidy `variable,description` table. With `llm_use(TRUE)`, `codebook_check` can read those unstructured sources and propose labels for otherwise unlabelled columns, marking them with the **llm** status so you can tell inferred labels from author-supplied ones. For large repositories the LLM calls are batched to stay within request limits. On Metacheck's website and in the [Docker installation](get-started.qmd#docker-installation), only the power check uses a language model, so this only happens when you run `codebook_check` in R.
+
+Since metacheck 0.4.4.33, the model step no longer matches a column to a codebook variable that has no label, just as the match by name already did not. Such a column counted as documented although it got no label: in a run on 149 Meta-Psychology papers, this was the case for 2,403 of the 2,533 columns the model step matched.
 
 ```{r}
 #| eval: false

@@ -19,6 +19,12 @@ The `coi_check` module looks for a **conflict of interest (COI) statement** — 
 
 The module searches the text for the phrases COI statements usually contain and returns the sentence(s) it finds. It checks only that a statement is present; it does not evaluate the disclosed interests.
 
+The statement is taken from three places:
+
+1. **A section whose heading names a conflict of interest**, such as "Conflict of Interest", "Competing interests", "Declaration of conflicting interests", "Duality of interest" or "Disclosure". The statement is the heading with the first paragraph of the section. The words "conflict of interest" are often only in the heading, above a paragraph that says "None." or "All three authors worked at Code Ocean", which a search of sentences cannot recognise. A section headed only "Disclosure" counts only when its paragraph is about interests, funding, payments, employment or shares, because some journals put other statements under that heading. A heading "Financial disclosure" does not count.
+2. **The sentences of the paper**, searched with the patterns described [below](#what-patterns-it-searches-for), for a paper without such a section.
+3. **The statement the article declares** in its metadata, for a paper read from its publisher's XML (see [Reading a Paper](reading-a-paper.qmd)). It is kept in `paper$info$coi_statement`. When the text search finds nothing, the declared statement is the statement.
+
 This module is **fully offline**.
 
 ## Running the module
@@ -41,6 +47,8 @@ mo$table |>
   knitr::kable()
 ```
 
+The report of a single paper shows at most the first five sentences, and at most 1,000 characters, of each statement, with an ellipsis (…) where text was left out, because a statement read from a PDF can run on into the tables of an appendix. The `table` always keeps the whole statement.
+
 ## Running on many papers
 
 ```{r}
@@ -49,13 +57,64 @@ head(mo$summary_table) |>
   knitr::kable()
 ```
 
+The columns of `summary_table` are `coi_found` (`TRUE` when a statement was found), `coi_source` (where it comes from: `text`, `metadata` or `both`, see the next section) and `notice` (see [Notices](#notices)). The `psychsci` papers were read from PDFs, so every statement comes from the text.
+
+## The statement the article declares
+
+A publisher's XML often marks the conflict of interest statement as a statement of its own, apart from the text. When a paper was read from such XML, `coi_check` uses that statement as well. The column `coi_source` then says where the module's answer comes from:
+
+- `text`: found in the paper's text (its sections or sentences);
+- `metadata`: only in the statement the article declares;
+- `both`: in both.
+
+We read an article from *Frontiers in Psychology*, whose XML we download from Europe PMC by its PubMed Central number. The small function `europepmc_xml()` does the download; you can use it for any open-access article in PubMed Central:
+
+```{r}
+# download the XML of an article in PubMed Central from Europe PMC
+europepmc_xml <- function(pmcid) {
+  file <- file.path(tempdir(), paste0(pmcid, ".xml"))
+  url <- paste0("https://www.ebi.ac.uk/europepmc/webservices/rest/",
+                pmcid, "/fullTextXML")
+  download.file(url, file, quiet = TRUE)
+  file
+}
+
+frontiers <- read(europepmc_xml("PMC10457005"))
+frontiers$info$coi_statement
+
+mo <- module_run(frontiers, "coi_check")
+mo$summary_table |>
+  knitr::kable()
+mo$table$text
+```
+
+The statement is both in the XML's metadata and in a section of the text headed "Conflict of interest", so `coi_source` is `both`, and the `table` holds the heading with its paragraph. For a paper read from a PDF, `paper$info$coi_statement` is `NA`, and `coi_source` can only be `text`.
+
+## Notices
+
+A notice about another article, such as a correction, an erratum, a retraction or an expression of concern, reports no study, so it is not expected to have a conflict of interest statement. In 400 *Psychological Science* papers, 15 of the 24 papers without a conflict of interest statement were such notices. When a paper read from a publisher's XML declares that it is such a notice (in `paper$info$article_type`) and no statement is found, the module gives the light `na` instead of `red`.
+
+This correction notice from *PLOS ONE* shows it:
+
+```{r}
+correction <- read(europepmc_xml("PMC10754439"))
+correction$info$title
+correction$info$article_type
+
+mo <- module_run(correction, "coi_check")
+mo$traffic_light
+mo$summary_text
+```
+
+A paper read from a PDF does not declare its type, so a notice read from a PDF still gets `red` when it has no statement. The [funding check](mod-funding-check.qmd) and [open practices](mod-open-practices.qmd) modules treat notices in the same way.
+
 ## Interpreting the result
 
 A detected statement means the disclosure exists, not that it is complete or correct — read it to see what was declared. When no statement is found, the phrasing may simply differ from what the module searches for, so check the paper before concluding one is absent.
 
 ## Options
 
-`coi_check` takes only the `paper` argument.
+`coi_check` takes the `paper` and one option, `overinclusive` (default `FALSE`), which makes the search looser; see [A looser search](#looser-search) below.
 
 ## Notes
 
@@ -87,15 +146,13 @@ Two further refinements handle layout quirks of converted PDFs. When a hit ends 
 
 As with the [funding check](mod-funding-check.qmd), the practical implication is that detection is built around a specific vocabulary. A disclosure that avoids the words *conflict, competing, disclosure, declaration,* and *duality of interest* — or one badly garbled in extraction — can be missed, so a `red` light means "no recognisable COI statement found" rather than a guaranteed absence.
 
-## An over-inclusive alternative: `coi_check_oi`
+## A looser search: `overinclusive = TRUE` {#looser-search}
 
-The package ships a second, separate version of this check, callable with `module_run(paper, "coi_check_oi")`. Where `coi_check` requires a candidate sentence to show a genuine hallmark of a real statement (capitalisation, negation, authorship, punctuation, or a reporting verb), `coi_check_oi` drops all of that: it simply keeps every sentence that mentions *interest(s)* or *COI* **and** one of *conflict, compet(ing), disclosure,* or *declaration* — excluding only the specific phrase *"financial disclosure"* — and merges hits by section rather than stitching adjacent lines.
+The argument `overinclusive` (default `FALSE`) makes the sentence search looser. Where the normal search requires a candidate sentence to show a hallmark of a real statement (capitalisation, negation, authorship, punctuation, or a reporting verb), the looser search drops all of that: it keeps every section with a sentence that mentions *interest(s)* or *COI* **and** one of *conflict, compet(ing), disclosure,* or *declaration*, excluding only the phrase *"financial disclosure"*, and returns the text of each such section. The declared statement of a publisher's XML, the search for a section with a conflict-of-interest heading, and the rule for notices work as in the normal search.
 
 ```{r}
 #| results: asis
-module_run(paper, "coi_check_oi")
+module_run(paper, "coi_check", overinclusive = TRUE)
 ```
 
-Because the two versions are shipped as separate files, both happen to define a function with the same name internally (`coi_check()`); only the filename you pass to `module_run()` — `"coi_check"` or `"coi_check_oi"` — decides which one actually runs. `module_list()` shows them as two distinct entries, titled "COI Check" and "COI Check Overinclusive".
-
-Use the over-inclusive version for the same reason as its funding-check counterpart: when missing a real COI statement is more costly than reading through a few false positives, such as a first pass over a large corpus before manual review.
+Use the looser search, as in the [funding check](mod-funding-check.qmd), when missing a real conflict-of-interest statement is more costly than reading through a few false positives, such as a first pass over a large corpus before manual review. Until metacheck 0.5.2, this search was a separate module, `coi_check_oi`, which no longer exists.

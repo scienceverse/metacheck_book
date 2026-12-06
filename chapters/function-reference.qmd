@@ -10,7 +10,7 @@ regenerated from the package's documentation, so it matches the package's
 exports as of the last time it was regenerated, from metacheck's
 development version.
 
-As of this build, that is **291 functions** across **20 groups**.
+As of this build, that is **311 functions** across **20 groups**.
 
 ## Getting a paper to work with
 
@@ -55,11 +55,25 @@ Return the file path for various versions of the demo paper. Use `demopaper()` t
 
 ### `read`
 
-*Read in grobid XML or bibr JSON*
+*Read in bibr JSON, grobid XML or a publisher's XML*
 
 ```r
 read(file_path, include_images = FALSE, recursive = FALSE)
 ```
+
+Reads the JSON bibr writes, the TEI XML Grobid writes, and the full-text
+XML publishers deliver: JATS (the Journal Article Tag Suite, in all its
+versions and the older NLM DTDs, as PLOS, Frontiers, eLife, SAGE, Taylor &
+Francis, APA, MDPI, Springer Nature, PubMed Central and many others
+deliver it, and as CERMINE writes it), Elsevier's XML (from its Article
+Retrieval API) and Wiley's XML (WileyML, from the text-mining links Wiley
+registers with CrossRef, also for the society journals Wiley publishes).
+The format of an XML file is recognised from its first
+element; a file in another format is not read, with a warning that names
+its first element. A real Word file (.docx, a ZIP archive) is read
+directly, with its reference list taken from whichever citation manager
+(Zotero, Mendeley, EndNote, Word's own "Manage Sources") wrote it, when
+one did (see `.docx_to_bibr12()`).
 
 **Returns:** a paper or paperlist
 
@@ -154,6 +168,30 @@ fig_image_view(paper, figure_id = 1)
 ```
 
 **Returns:** plots the figure
+
+### `figure_files`
+
+*List the Image Files of a Paper's Figures*
+
+```r
+figure_files(paper, lookup = TRUE, cache = FALSE)
+```
+
+A figure in a publisher's XML never holds its own picture: `<fig>` gives a
+label and caption, and a `<graphic>` child names the image file, which the
+publisher hosts next to the article, not inside the XML (bibr export
+schema 12.6, `paper$figure$image_file`; see R/import-jats-extras.R). This
+is not a repository or deposit of the authors' own files -- it is the
+publisher's own copy of the figure, resolved the same way
+`supplement_files()` resolves a supplementary file: the address the XML
+gives, else PubMed Central's copy when the article is there, else no
+address at all for a publisher (Wiley, SAGE) whose site refuses automatic
+downloads.
+
+**Returns:** a data frame with a row per figure that names an image file:
+`paper_id`, `figure_id`, `file_name`, `file_url` (NA when the file
+cannot be downloaded), `label`, `caption`, `source` (where the address
+is from), `page_url` (the page a reader can get the file from)
 
 ## Managing collections of papers
 
@@ -308,6 +346,11 @@ schema_version = NULL
 )
 ```
 
+The paper is in bibr export schema 12.x form, with the same tables and
+columns as a paper read from a publisher's XML, and is saved as a bibr
+12.0 file. A publisher's full-text XML (JATS, Elsevier) is converted as
+`read()` reads it.
+
 **Returns:** a paper object
 
 ### `format_bib_authors`
@@ -322,6 +365,22 @@ Formats a structured author list (data frame with given/family columns)
 as a display string.
 
 **Returns:** a character string (or vector) of formatted author names
+
+### `add_xml`
+
+*Complement a Paper with Another XML Version*
+
+```r
+add_xml(paper, xml)
+```
+
+Fill the empty values of a paper from another XML file of the same
+article, for example the publisher's own XML next to PubMed Central's.
+The paper that was read first keeps its text, sections, figures, tables
+and every value it has; only what it lacks is filled:
+
+**Returns:** the paper or paperlist, with its empty values filled and a
+`complement` table
 
 ## Searching and extracting from the text
 
@@ -539,34 +598,21 @@ It is useful to ask an LLM to return data in JSON structured format, but can be 
 
 **Returns:** the table plus the expanded columns
 
-### `causal_relations`
+### `randomization_sentences`
 
-*Extract causal relations from sentence(s) via a Hugging Face Space*
+*Sentences about random assignment*
 
 ```r
-causal_relations(
-sentence,
-rel_mode = "auto",
-rel_threshold = 0.5,
-cause_decision = "cls+span",
-timeout = 10,
-verbose = FALSE
-)
+randomization_sentences(paper)
 ```
 
-Sends one or more input sentences to a public Gradio app hosted on Hugging Face
-(the *lakens-causal-sentences* Space), created based on code by Rasoul Norouzi, retrieves the result via Server-Sent Events (SSE),
-and returns a tidy data frame with one row per detected cause–effect relation.
+Finds the sentences of a paper that describe random assignment to
+conditions, with regular expressions. Sentences about random effects,
+random sampling or a randomized order of trials are left out, as are
+negated statements ("not randomized"). The regular expressions can miss
+statements about randomization, or take a sentence for one that is not.
 
-**Returns:** A base `data.frame` with columns:
-
-- `sentence` (character): the original input sentence,
-
-- `causal` (logical): whether the sentence is causal per the model,
-
-- `cause` (character): extracted cause span (or `NA`),
-
-- `effect` (character): extracted effect span (or `NA`).
+**Returns:** a data frame of sentences, with the columns of `text_search()`
 
 ## Running checks (modules)
 
@@ -706,7 +752,8 @@ report(
 paper,
 modules = c("prereg_check", "funding_check", "coi_check", "power", "repo_check",
 "code_check", "stat_check", "stat_p_exact", "stat_p_nonsig", "stat_effect_size",
-"marginal", "ref_replication", "ref_retraction", "ref_pubpeer", "ref_summary"),
+"marginal", "ref_replication", "ref_retraction", "ref_pubpeer", "ref_summary",
+"peer_review"),
 output_file = file.path(tempdir(), paste0(paper$paper_id, "_report.", output_format)),
 output_format = c("html", "qmd"),
 report_type = c("full", "brief", "simple", "simple_brief", "checklist"),
@@ -1069,6 +1116,26 @@ add_bib_match(paper, min_score = 50)
 
 **Returns:** the paper or paperlist with bib_match table added
 
+### `crossref_peer_reviews`
+
+*Peer Reviews of an Article in Crossref*
+
+```r
+crossref_peer_reviews(doi)
+```
+
+Asks Crossref for the peer review documents registered for an article:
+referee reports, decision letters and editors' reports, author responses.
+Crossref gives what each document is and where it can be read, not its
+text.
+
+**Returns:** a data frame with a row per document: `article_doi`, `doi` (the
+document's own DOI), `review_type` ("referee_report", "editor_report",
+"author_response", "other"), `stage` ("pre-publication" or
+"post-publication"), `round`, `date`, `reviewer` (the names given, NA
+for an anonymous review), `title` and `url`; no rows when Crossref has
+none, NULL when Crossref could not be asked
+
 ## Databases of comments, replications, retractions
 
 ### `pubpeer_comments`
@@ -1313,7 +1380,13 @@ Repository listings are cached for the session (keyed by URL and
 with `osf_cache_clear()` or disable it with
 `options(metacheck.osf.cache = FALSE)`.
 
-**Returns:** a data frame of information
+**Returns:** a data frame of information; the column `error` gives the reason
+a link could not be read, and is `NA` for a link that was read. With
+`recursive = TRUE`, a folder or
+component the OSF refused or sent back short (as it does under load) is
+asked for once more, after 30 seconds; when it still fails, the result
+has a column `listing_short` (`TRUE`), with a warning: files in that
+folder are missing from it. Such a listing is not kept in either cache.
 
 ### `osf_file_download`
 
@@ -1357,9 +1430,11 @@ osf_type(guid)
 ```
 
 **Returns:** the type, or `"inaccessible"` when the GUID is a validly-formed
-OSF ID but the resource itself could not be reached (private, embargoed,
-withdrawn, or deleted) -- distinct from `NA`, which means the input was
-not a valid OSF ID at all
+OSF ID but the OSF refused it or does not have it (private, embargoed,
+withdrawn, or deleted), or `"unreachable"` when the request itself failed
+(no connection, a server error, or too many requests), so nothing is
+known about the link -- both distinct from `NA`, which means the input
+was not a valid OSF ID at all
 
 ### `osf_check_id`
 
@@ -1587,8 +1662,10 @@ not be listed at all (invalid/inaccessible, or a truncated tree)
 
 - `reason`character reason, or `NA`
 
-- `files`data.frame shaped like `github_files()` output,
-or `NULL` when the tree could not be fetched
+- `files`data.frame shaped like `github_files()` output
+(`repo`, `clean_repo`, `name`, `path`,
+`download_url`, `size`, `ext`, `type`), or
+`NULL` when the tree could not be fetched
 
 - `default_branch`character
 
@@ -1635,8 +1712,8 @@ zenodo_info(zenodo_url, id_col = 1, pb = NULL, cache = FALSE)
 zenodo_file_download(
 zenodo_id,
 download_to,
-max_file_size = 10,
-max_download_size = 100,
+max_file_size = 100,
+max_download_size = 500,
 unzip_types = NULL,
 pb = NULL
 )
@@ -1745,7 +1822,12 @@ its details and its file list. A peer-review link's passcode is sent along.
 Without a key, or when the API refuses (ResearchBox limits how often the
 same box can be requested per hour), the box's web page is read instead.
 
-**Returns:** a data frame of information
+**Returns:** a data frame of information; the column `error` gives the
+reason a record could not be read, and is `NA` for a record that was read. The title is in the column `title`, as in the other `*_info()`
+functions; `RB_title` holds the same values, is kept for now and will be
+removed
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `rbox_files`
 
@@ -1793,7 +1875,9 @@ rb_url,
 pb = NULL,
 file_ids = "all",
 subfolders = c("type", "section"),
-cache = FALSE
+cache = FALSE,
+max_file_size = Inf,
+max_download_size = Inf
 )
 ```
 
@@ -1806,7 +1890,9 @@ without asking ResearchBox again.
 columns of file_types), and a `"failed"` attribute: a data frame with
 `rb_url`, `name` (`NA` when the whole box failed) and `error` for each box
 or file that could not be retrieved. An error starting "API rate limit
-exhausted: " is expected to succeed when run again later.
+exhausted: " is expected to succeed when run again later. A
+`"limit_refused"` attribute lists the files the limits left out (`rb_url`,
+`name`, `size`, `reason`).
 
 ### `rbox_token`
 
@@ -1837,7 +1923,7 @@ aspredicted_links(paper)
 *Retrieve info from AsPredicted by URL*
 
 ```r
-aspredicted_info(ap_url, id_col = 1, wait = 1, cache = FALSE)
+aspredicted_info(ap_url, id_col = 1, wait = 1, cache = FALSE, pb = NULL)
 ```
 
 With a ResearchBox API key set (see `rbox_token()`), each preregistration
@@ -1847,7 +1933,12 @@ fails, the preregistration's web page on AsPredicted is read instead;
 AsPredicted asks for a captcha after several pages, and no page is read
 after that.
 
-**Returns:** a data frame of information
+**Returns:** a data frame of information; the column `error` gives the
+reason a record could not be read, and is `NA` for a record that was read. The title is in the column `title`, as in the other `*_info()`
+functions; `AP_title` holds the same values, is kept for now and will be
+removed
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `dataverse_links`
 
@@ -1875,6 +1966,8 @@ dataverse_info(dataverse_url, id_col = 1, pb = NULL, cache = FALSE)
 ```
 
 **Returns:** a data frame of information
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `dataverse_file_download`
 
@@ -1885,8 +1978,8 @@ dataverse_file_download(
 host,
 doi,
 download_to,
-max_file_size = 10,
-max_download_size = 100,
+max_file_size = 100,
+max_download_size = 500,
 unzip_types = NULL,
 pb = NULL
 )
@@ -1948,6 +2041,8 @@ reports; a warning is given too). A sharing link
 (`datadryad.org/stash/share/...`) is followed to the dataset it leads to;
 one that leads nowhere has its reason in `error`, as a dataset that
 could not be found does.
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `dryad_file_download`
 
@@ -1957,8 +2052,8 @@ could not be found does.
 dryad_file_download(
 dryad_doi,
 download_to,
-max_file_size = 10,
-max_download_size = 100,
+max_file_size = 100,
+max_download_size = 500,
 unzip_types = NULL,
 pb = NULL
 )
@@ -2021,7 +2116,10 @@ cache = FALSE
 )
 ```
 
-**Returns:** a data frame of information
+**Returns:** a data frame of information; the column `error` gives the
+reason a record could not be read, and is `NA` for a record that was read
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `figshare_file_download`
 
@@ -2031,8 +2129,8 @@ cache = FALSE
 figshare_file_download(
 figshare_id,
 download_to,
-max_file_size = 10,
-max_download_size = 100,
+max_file_size = 100,
+max_download_size = 500,
 unzip_types = NULL,
 host = "api.figshare.com",
 pb = NULL
@@ -2090,6 +2188,8 @@ reshare_info(reshare_url, id_col = 1, pb = NULL, cache = FALSE)
 ```
 
 **Returns:** a data frame of information
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `reshare_file_download`
 
@@ -2099,8 +2199,8 @@ reshare_info(reshare_url, id_col = 1, pb = NULL, cache = FALSE)
 reshare_file_download(
 reshare_id,
 download_to,
-max_file_size = 10,
-max_download_size = 100,
+max_file_size = 100,
+max_download_size = 500,
 unzip_types = NULL,
 pb = NULL
 )
@@ -2172,7 +2272,11 @@ agency's page) is not one of the dataset's files and is not listed.
 **Returns:** a data frame with one row per link: `ckan_url`, `ckan_id`,
 `title`, `doi`, `license`, `authors`, a list-column `files` (a data frame
 per link with `file_name`, `file_path`, `file_url`, `file_size`,
-`format`) and `error` (NA, or why the link could not be listed)
+`format`) and `error` (NA, or why the link could not be listed). Given a
+table, that table with these columns joined to it: one row per row of
+the table, all its columns kept, the links under the name they have in
+the table; a column the table already has gets `.ckan` after its name in
+the record
 
 ### `researchdata4tu_links`
 
@@ -2204,6 +2308,8 @@ the note at the top of this file for why 4TU.ResearchData's Djehuty
 platform can reuse the Figshare-family implementation directly.
 
 **Returns:** a data frame of information
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `researchdata4tu_file_download`
 
@@ -2213,8 +2319,8 @@ platform can reuse the Figshare-family implementation directly.
 researchdata4tu_file_download(
 researchdata4tu_id,
 download_to,
-max_file_size = 10,
-max_download_size = 100,
+max_file_size = 100,
+max_download_size = 500,
 unzip_types = NULL,
 pb = NULL
 )
@@ -2273,6 +2379,8 @@ psycharchives_info(pa_url, id_col = 1, pb = NULL, cache = FALSE)
 ```
 
 **Returns:** a data frame of information
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `psycharchives_file_download`
 
@@ -2361,6 +2469,10 @@ fetched
 
 - `license`character SPDX-style key (e.g. "mit"), or NA
 
+- `links`data.frame of the symbolic links (path, target,
+broken), which are left out of `files`; `NULL` when there
+are none
+
 ### `dspace_links`
 
 *Find DSpace (legacy REST API) Links in Papers*
@@ -2442,6 +2554,8 @@ dataone_info(dataone_url, id_col = 1, pb = NULL, cache = FALSE)
 ```
 
 **Returns:** a data frame of information
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `mendeley_links`
 
@@ -2469,6 +2583,8 @@ mendeley_info(mendeley_url, id_col = 1, pb = NULL, cache = FALSE)
 ```
 
 **Returns:** a data frame of information
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
 
 ### `ldbase_links`
 
@@ -2507,7 +2623,10 @@ link" option) have no file here and are not listed.
 (the resolved page), `ldbase_type`, `title`, `doi`, `license` (the
 licence of the item, or every distinct licence of a project's items
 joined by "; "), a list-column `files` (a data frame per link with
-`file_name`, `file_path`, `file_url`, `item_type`, `item_url`) and
+`file_name`, `file_path`, `file_url`, `item_type`, `item_url`),
+`files_incomplete` (`TRUE` when the page of one or more items of a
+project could not be read, so their files are missing from `files`;
+absent for a link that could not be listed at all) and
 `error` (NA, or why the link could not be listed)
 
 ### `fsd_links`
@@ -2542,7 +2661,225 @@ access requires Haka/Aila login or a per-dataset access application (see
 the file header comment) -- so `files` is for REPORTING what a study
 contains, not for `download_repo_files()` to fetch.
 
-**Returns:** a data frame of information
+**Returns:** a data frame of information; the column `error` gives the
+reason a record could not be read, and is `NA` for a record that was read. The title is in the column `title`, as in the other `*_info()`
+functions; `FSD_title` holds the same values, is kept for now and will be
+removed
+When no record of a call could be read, the result still has the columns
+of a record that was read, empty (`NA`), and each reason in `error`.
+
+### `icpsr_links`
+
+*Find ICPSR and openICPSR deposits in a paper*
+
+```r
+icpsr_links(paper)
+```
+
+Finds replication packages in openICPSR, including the AEA Data and Code
+Repository of the American Economic Association's journals, and ICPSR's
+curated studies: their DOIs (`10.3886/E195681V1`, `10.3886/ICPSR36138.v1`),
+openICPSR project pages and ICPSR study pages.
+
+**Returns:** a data frame with a row for each deposit: `href` (its DOI as a
+link), `doi`, `repo_type` ("icpsr"), `link` (as the paper writes it), and
+`text_id` / `paper_id`
+
+### `icpsr_info`
+
+*Get the records of ICPSR and openICPSR deposits*
+
+```r
+icpsr_info(icpsr_url, id_col = 1, pb = NULL, cache = FALSE)
+```
+
+Reads each deposit's record from DataCite: title, creators, publication
+date, description, resource type, and the works it relates to (for an AEA
+replication package, the article it belongs to). The files are not read:
+ICPSR's site does not answer automatic requests.
+
+**Returns:** a data frame with a row per address: `icpsr_url`, `doi`, `title`,
+`creators` (names separated by "; "), `publication_date`, `description`,
+`resource_type`, `related` (`<relation>:<DOI>` pairs), and `error`
+("unfound" when DataCite has no such DOI). Given a table, that table
+with these columns joined to it: one row per row of the table, all its
+columns kept, the addresses under the name they have in the table; a
+column the table already has gets `.icpsr` after its name in the record
+
+### `seq_archive_links`
+
+*Find sequence and expression archive deposits in a paper*
+
+```r
+seq_archive_links(paper, max_n = 25)
+```
+
+Finds deposits in NCBI's Gene Expression Omnibus (GEO series, `GSE...`),
+the INSDC archives (BioProject `PRJNA...`, `PRJEB...`, `PRJDB...`; SRA, ENA
+and DDBJ studies `SRP...`, `ERP...`, `DRP...`; and runs, experiments,
+samples and submissions, which are looked up as their study), and EBI's
+ArrayExpress (`E-MTAB-...` and the like), by accession number or link.
+A sentence that names a project or study is represented by those; a run or
+sample number counts only in a sentence that names no study, and then only
+the first one, as a sentence's runs belong to one study. A paper that names
+more than `max_n` accessions keeps the ones in sentences that deposit data
+first.
+
+**Returns:** a data frame with a row for each deposit: `href` (the record's
+address), `accession`, `repo_type` (`geo`, `ena` or `arrayexpress`),
+and `text_id` / `paper_id`
+
+### `seq_archive_info`
+
+*Get the records of sequence and expression archive deposits*
+
+```r
+seq_archive_info(seq_url, id_col = 1, pb = NULL, cache = FALSE)
+```
+
+Reads the record of each deposit `seq_archive_links()` finds: a GEO
+series from GEO, an INSDC study (BioProject, SRA, ENA, DDBJ) from ENA's
+portal, an ArrayExpress experiment from BioStudies. A run, experiment,
+sample or submission number is read as its study.
+
+**Returns:** a data frame with a row per address: `seq_url`, `accession`,
+`repo_type`, `title`, `creators` (names, separated by "; "),
+`organisation` (the submitting institute), `publication_date`,
+`description`, `resource_type`, `related` (`IsSupplementTo:<DOI>` for
+each paper the record belongs to), and `error` ("unfound" when the
+archive has no such record, "unreachable" when the archive did not
+answer: no connection, a time-out, too many requests or a server error)
+
+### `seq_archive_size`
+
+*The size of sequence and expression archive deposits*
+
+```r
+seq_archive_size(info)
+```
+
+How much each deposit holds, without downloading it: an INSDC study's
+runs and their total size (ENA's file report), a GEO series' samples and
+the size of its supplementary files, an ArrayExpress experiment's files.
+repo_check lists the authors' own deposits with this, and does not
+download them (#660).
+
+**Returns:** `info`'s `seq_url` with `units` (the number of runs, samples or
+files), `unit` ("runs", "samples" or "files") and `bytes` (NA when the
+archive does not say)
+
+### `cran_links`
+
+*Find CRAN package links in a paper*
+
+```r
+cran_links(paper)
+```
+
+Finds links to R packages on CRAN: the package page in its usual forms
+(`https://CRAN.R-project.org/package=<name>`,
+`cran.r-project.org/web/packages/<name>/index.html`), a file of the package
+(its manual or a vignette), and the package DOI
+(`10.32614/CRAN.package.<name>`). The repo_check module reads each package's record
+to tell the paper's own package from one it uses.
+
+**Returns:** a data frame with a row for each package: `href` (the package's
+CRAN address), `package`, `repo_type` ("cran"), `link` (the link as the
+paper writes it), and `text_id` / `paper_id`
+
+### `cran_info`
+
+*Get the records of CRAN packages*
+
+```r
+cran_info(cran_url, id_col = 1, pb = NULL, cache = FALSE)
+```
+
+Reads each package's record from crandb (the CRAN package database), also
+for an archived package: its title, authors, version, publication date
+and description.
+
+**Returns:** a data frame with a row per address: `cran_url`, `package`,
+`title`, `creators` (names separated by "; "), `version`,
+`publication_date`, `description`, `resource_type` ("Software"), and
+`error` ("unfound" when CRAN has no such package). Given a table, that
+table with these columns joined to it: one row per row of the table, all
+its columns kept, the addresses under the name they have in the table; a
+column the table already has gets `.cran` after its name in the record
+
+### `handle_links`
+
+*Find deposits cited by their Handle*
+
+```r
+handle_links(paper)
+```
+
+Finds Handle links (`hdl.handle.net/<prefix>/<suffix>`) in a paper, asks
+the Handle system where each leads, and keeps those that lead to a
+repository the repo_check module reads (a Dataverse installation such as
+DataverseNL or Borealis, a DSpace installation, an institutional Figshare),
+as a link to that address. A Handle that leads elsewhere (a thesis in an
+institutional repository, a web page) is left out.
+
+**Returns:** a data frame with a row for each deposit: `href` (the address the
+Handle leads to), `repo_type` (the repository type, as repo_check names
+it), `handle` (the link the paper gave), and `text_id` / `paper_id`
+
+### `file_share_links`
+
+*Find links to file-sharing services in a paper*
+
+```r
+file_share_links(paper)
+```
+
+Finds links to file-sharing services that are not repositories: Google
+Drive (and Google Docs, Sheets and Slides), Dropbox, OneDrive and
+SharePoint, Box, WeTransfer, MEGA, iCloud Drive, Baidu Netdisk and
+SURFdrive, as hyperlinks or in the text, the reference list included.
+Files on these services can be changed or deleted at any time, get no DOI,
+and the link stops working when the account is closed, so data and code
+belong in a repository instead. Google Forms, a survey tool, is not
+included.
+
+**Returns:** a data frame with a row for each link (`href`, plus `text_id` /
+`paper_id`) and `service`, the name of the file-sharing service
+
+### `supplement_links`
+
+*Find a Paper's Supplementary Files*
+
+```r
+supplement_links(paper)
+```
+
+The papers whose publisher XML lists supplementary files. Each such paper
+gets one link, the article's DOI link, which stands for "the supplementary
+files the publisher hosts with this article".
+
+**Returns:** a table with the columns `paper_id` and `href`
+
+### `supplement_files`
+
+*List a Paper's Supplementary Files*
+
+```r
+supplement_files(paper, lookup = TRUE, cache = FALSE)
+```
+
+The supplementary files a paper's publisher XML lists, each with the web
+address it can be downloaded from, when there is one: the address the XML
+gives (a file's own DOI), or PubMed Central's copy when the article is in
+PubMed Central. Files of publishers that refuse automatic downloads (Wiley,
+SAGE) are listed without a download address, with the page they are on.
+
+**Returns:** a data frame with a row per file: `paper_id`, `repo_url` (the
+article's DOI link, as `supplement_links()` gives it), `file_name`,
+`file_path`, `file_url` (NA when the file cannot be downloaded),
+`file_size`, `label`, `caption`, `source` (where the address is from),
+`page_url` (the page a reader can get the file from) and `holds` (for
+Europe PMC's zip of the files: the names of the files the XML lists)
 
 ### `dryad_auth`
 
@@ -2593,8 +2930,9 @@ download_repo_files(
 files,
 max_file_size = 100,
 max_download_size = 500,
-max_files_per_repo = Inf,
+max_files_per_repo = 1e+05,
 repo_file_counts = NULL,
+repo_listing = NULL,
 zip_timeout_s = 120,
 cache = FALSE,
 skip_on_api_limit = FALSE,
@@ -2607,7 +2945,12 @@ Fetches the bytes for a table of repository files (as produced by
 persistent on-disk cache, and fills in `file_location` for every file it
 successfully retrieves. For Dryad (`stash:download` endpoint), GitHub
 (zipball) and GitLab (`archive.zip`), a whole-repo archive download is used
-instead of one HTTP request per file. None of these archives reports its
+instead of one HTTP request per file. A GitHub repository linked to an OSF
+project, and each OSF component's OSF Storage (`?zip=`), are downloaded as
+one archive when more than 50 of their files, or at least half of them, are
+wanted and the archive is at most twice the size of the wanted files (the
+component and the storage's size come from `repo_check()`'s `osf_node`,
+`storage_size` and `storage_n`). None of these archives reports its
 size in advance, so the size is estimated from the listed file sizes: an
 archive with no listed sizes, or an estimate above twice
 `max_download_size`, is not used, and a download that grows past twice
@@ -2626,7 +2969,11 @@ errored, e.g. a transient network failure, or — when `skip_on_api_limit = TRUE
 someone at the file directly instead of re-deriving the link. `paper_id`
 is `files$paper_id[i]` when `files` carries that column (e.g. a
 paperlist batch), `NA` otherwise — lets a caller attribute a failure back
-to the paper it belongs to without re-joining on `repo_url`).
+to the paper it belongs to without re-joining on `repo_url`). A fourth
+attribute, `"limit_refused"`, is a character vector with one element per
+row of `files`: why a file was left out by `max_file_size`,
+`max_download_size` or `max_files_per_repo`, and `NA` for every other
+row, so that a caller does not fetch such a file another way (#699).
 
 ### `repo_cache_clear`
 
@@ -2683,6 +3030,119 @@ Deletes all cached repository listings. Safe at any time -- a cleared entry
 is simply re-fetched from the host's API the next time it is needed.
 
 **Returns:** the number of cache entries removed, invisibly
+
+### `repo_cache_archive`
+
+*Store the downloaded-repository cache as compact archives*
+
+```r
+repo_cache_archive(
+archive_dir,
+cache_dir = repo_cache_dir(),
+repos = NULL,
+...
+)
+```
+
+Runs `repo_archive_pack()` for every repository folder of the cache and
+writes one archive folder per repository under `archive_dir`. The cache is
+only read. A repository that already has an archive is skipped, so a run
+that was stopped can be started again.
+
+**Returns:** a data.frame with one row per repository, invisibly: `repo`,
+`files`, `stored`, `bytes` (all files), `bytes_stored` (the stored files
+as they are in the cache) and `bytes_archive`
+
+### `repo_archive_pack`
+
+*Store a downloaded repository as a compact archive*
+
+```r
+repo_archive_pack(
+repo_dir,
+archive_dir,
+rewrap = c("content", "exact"),
+block_size = 64,
+level = 9,
+tmp_dir = tempdir(),
+metadata = FALSE,
+quiet = FALSE
+)
+```
+
+Writes the files of one repository folder of the downloaded-repository cache
+(see `repo_cache_dir()`) to a compact archive: a list of contents and a few
+files compressed with xz. Images, sound, video, fonts and 3D models are
+left out, and so are files a program adds (macOS's `__MACOSX` copies,
+`.DS_Store`, version control; see repo_check) and installed software
+(`node_modules`, `site-packages`, `renv/library` and similar folders);
+every other file is stored, also settings files and compiled programs
+that the code of the repository may need to run, and
+`repo_archive_unpack()` restores it. `repo_dir` is only read.
+
+**Returns:** the list of contents (a data.frame with one row per file of the
+repository), invisibly. Columns: `path`, `size`, `sha256`, `type` (from
+`data_classify_files()`), `keep`, `reason` (why a file is not stored),
+`form`, `block`, `offset`, `stored_size`, `gz_level`, `gz_header`,
+`content_sha256`, `tif_compression`.
+
+### `repo_archive_unpack`
+
+*Restore a repository from a compact archive*
+
+```r
+repo_archive_unpack(archive_dir, dest_dir, verify = TRUE, quiet = FALSE)
+```
+
+Writes the files stored by `repo_archive_pack()` back to a folder, with
+their original paths, and compares the SHA-256 hash of every restored file
+with the hash of the original recorded in the list of contents.
+
+**Returns:** a data.frame with one row per stored file, invisibly: `path`,
+`form`, `restored` (the file was written) and `identical` -- `TRUE` when
+the restored file is byte for byte the original; for a file of form
+`"gzip-content"` that is not, `content_identical` tells whether its
+content is. `identical` is `NA` with `verify = FALSE`.
+
+### `repo_file_metadata`
+
+*Describe the files of a downloaded repository*
+
+```r
+repo_file_metadata(
+repo_dir,
+output_dir,
+url = NULL,
+contents = NULL,
+quiet = FALSE
+)
+```
+
+Writes `ro-crate-metadata.json`, an RO-Crate (version 1.3) that describes
+every file in a repository folder: its path, size, format, SHA-256 hash,
+where it was downloaded from and its class (data, code, and so on). A data
+table also gets its number of rows and a description of each variable: its
+type, level of measurement, value labels, missing-value codes, summary
+statistics, example values and the label a codebook in the repository
+gives it. The description is small, so it can be kept when a file itself
+is too large to keep, and it tells what the file was and where to get it.
+
+**Returns:** the path of the file written, invisibly
+
+### `metadata_cache_dir`
+
+*Location of the metadata cache*
+
+```r
+metadata_cache_dir()
+```
+
+When `repo_check`, `data_check` or `codebook_check` run with `cache = TRUE`,
+metacheck keeps a description of each repository's files: a folder per
+repository with `ro-crate-metadata.json` (see `repo_file_metadata()` for
+what it holds). This returns the folder those are in.
+
+**Returns:** the path of the metadata cache (character)
 
 ## Asking a large language model
 
@@ -2856,14 +3316,16 @@ cache when `llm_cache()` is `TRUE`, otherwise this session's temporary one.
 metacheck_cache_info()
 ```
 
-Prints the location and size of all three on-disk caches — the downloaded
+Prints the location and size of all four on-disk caches — the downloaded
 repository-FILE cache, the repository-LISTING cache (dataset/record
-metadata, off by default -- see `repo_info_cache_clear()`), and the LLM-response
-cache — so they are never hidden. Files are kept between sessions only when
+metadata, off by default -- see `repo_info_cache_clear()`), the LLM-response
+cache, and the METADATA cache (a description of each repository's files,
+see `metadata_cache_dir()`) — so they are never hidden. Files are kept
+between sessions only when
 you ask for it (`cache = TRUE` in a module, or `llm_cache(TRUE)`); each
 lasting cache then sits in a folder in the current working directory
-(`.metacheck_repo_cache`, `.metacheck_repo_info_cache`, and
-`.metacheck_llm_cache`); relocate all three with
+(`.metacheck_repo_cache`, `.metacheck_repo_info_cache`,
+`.metacheck_llm_cache` and `.metacheck_metadata`); relocate all four with
 `options(metacheck.cache.dir = "/some/path")`. While `llm_cache()` is
 `FALSE`, the LLM row shows this session's temporary folder.
 
@@ -2977,7 +3439,9 @@ text = NULL
 code_file_refs(
 code_text,
 lang = c("R", "Python", "SPSS", "SAS", "Stata", "Mplus", "MATLAB"),
-include_writes = FALSE
+include_writes = FALSE,
+writes_only = FALSE,
+comments_removed = FALSE
 )
 ```
 
@@ -3030,7 +3494,8 @@ Detects code language used in files, only for languages metacheck currently proc
 ```r
 code_library_lines(
 code_text,
-lang = c("R", "Python", "SPSS", "SAS", "Stata", "Mplus", "MATLAB")
+lang = c("R", "Python", "SPSS", "SAS", "Stata", "Mplus", "MATLAB"),
+comments_removed = FALSE
 )
 ```
 
@@ -3045,7 +3510,8 @@ Returns the lines on which library/require calls exist. This is a helper functio
 ```r
 code_library_names(
 code_text,
-lang = c("R", "Python", "SPSS", "SAS", "Stata", "Mplus", "MATLAB")
+lang = c("R", "Python", "SPSS", "SAS", "Stata", "Mplus", "MATLAB"),
+comments_removed = FALSE
 )
 ```
 
@@ -3362,7 +3828,8 @@ x,
 min_median_chars = 40,
 min_unique_frac = 0.8,
 min_multiword_frac = 0.6,
-min_alpha_frac = 0.5
+min_alpha_frac = 0.5,
+min_first_person_frac = 0.1
 )
 ```
 
@@ -3396,7 +3863,7 @@ bare `lat`), then confirmed two ways.
 *Flag a column whose name suggests personal information*
 
 ```r
-data_check_pii_name(col_name)
+data_check_pii_name(col_name, x = NULL)
 ```
 
 Matches a column name against tokens that typically identify a person (name,
@@ -3495,7 +3962,7 @@ affected values in a character/factor column.
 *Classify repository files into data_check semantic types*
 
 ```r
-data_classify_files(file_name, file_path = NULL)
+data_classify_files(file_name, file_path = NULL, group = NULL)
 ```
 
 Rules-only classifier used by the `data_check` module when the LLM is off.
@@ -3696,7 +4163,7 @@ back to numeric, so the rest of `data_check` types the file correctly.
 *Study roster named in a paper's text*
 
 ```r
-data_study_roster(paper)
+data_study_roster(paper, words = c("study", "experiment", "pilot"))
 ```
 
 Reads the manuscript for the studies it names -- "Experiment 1", "Study 2a",
@@ -3719,7 +4186,8 @@ parse_codebook(
 path,
 header_lookahead = 5L,
 observed = list(),
-group = NA_character_
+group = NA_character_,
+sheets = NULL
 )
 ```
 
@@ -3752,6 +4220,24 @@ each question's `DataExportTag` stem, a high-confidence scale-block signal.
 `codebook_source`, `group`, `value_labels`, `missing_values`, `question`,
 `parse_method`), or `NULL` when the file is not a parseable QSF
 or yields no questions.
+
+### `parse_lss`
+
+*Parse a LimeSurvey survey-structure file (.lss) into codebook variables*
+
+```r
+parse_lss(path)
+```
+
+Reads the questions, subquestions and answer options of a LimeSurvey survey
+and returns one row per data column the export would produce, in the same
+form as `parse_qsf()`, so the rows join the codebook and scale checks
+unchanged. The wording is taken in the survey's base language.
+
+**Returns:** a data.frame of variable definitions (`codebook_variable`, `label`,
+`codebook_source`, `group`, `value_labels`, `missing_values`, `question`,
+`coding_instructions`, `scale_group`, `parse_method`), or `NULL` when the
+file is not a LimeSurvey survey or has no questions.
 
 ### `manifest_merge`
 
@@ -3931,7 +4417,8 @@ repro_install_deps_docker(
 install_deps,
 lib_dir,
 image = "rocker/r-ver:latest",
-timeout = 600
+timeout = 600,
+deposit_pkgs = NULL
 )
 ```
 
@@ -4008,7 +4495,8 @@ file_name,
 plan,
 lang = "R",
 structure_df = NULL,
-script_path = NULL
+script_path = NULL,
+plan_sources = NULL
 )
 ```
 
@@ -4090,7 +4578,11 @@ NA), `undefined_var` (the missing variable name when
 `elapsed` (seconds), and `script_lines` (list-column: the EXECUTED script's
 own text, one element per source line — the exact text `stdout`'s echoed
 statements were run from, so `read_r_output()` can match them back to a
-line number; empty character(0) for a script that did not run).
+line number; empty character(0) for a script that did not run),
+`captures`, and `started_at`, `ended_at` (when the run started and ended,
+ISO 8601 in UTC) and `exit_status` (the process's exit status, as callr
+reports it; NA for a script that did not run or reached a time limit),
+kept for a TRO (see `R/provenance.R`).
 
 ### `repro_run_scripts_docker`
 
@@ -4123,7 +4615,8 @@ the two-phase (install-then-run) design and why the library is mounted at
 
 **Returns:** a data frame — identical columns to `repro_run_scripts()`'s
 return: `file_name`, `outcome`, `error`, `error_type`, `undefined_var`,
-`stdout`, `stderr`, `elapsed`, `script_lines`, `captures`
+`stdout`, `stderr`, `elapsed`, `script_lines`, `captures`, `started_at`,
+`ended_at`, `exit_status` (the container's exit status)
 
 ### `repro_write_scripts`
 
@@ -4158,12 +4651,16 @@ still runnable). A reference left ambiguous or unmatched is written unchanged
 `setwd_removed` (count of `setwd()`/`os.chdir()` calls replaced with a
 statement that does nothing),
 `env_calls_replaced` (count of groundhog, checkpoint and renv calls replaced),
+`screen_calls_replaced` (the calls that need a screen replaced in R code,
+one name per call, joined by "; "; see `.repro_replace_screen_calls()`),
 `slashes_fixed` (the quoted Windows paths given `/`, as they were, joined by
 "; "; see `.repro_slash_paths()`),
 `setwd_folder_removed` (the paths made relative to the working folder
 because they lay under the folder of a removed `setwd()`, as
 "before -> after", joined by "; "; see `.repro_strip_setwd_folder()`),
 `setwd_paths` (comma-joined paths those calls named, for the warning),
+`writes_redirected` (the writes sent to `output/`, as "before -> after",
+joined by "; "),
 `family_replaced` (count of `family =`/`base_family =` named-font
 arguments replaced with `"sans"`, so a plot call does not fail with
 "invalid font type" for a font not registered on the machine running the
@@ -4229,7 +4726,8 @@ against), and `category` (always NA — pip's own error text is not
 classified into categories the way `.repro_classify_install_message()`
 does for R's install.packages()/BiocManager error shapes) — same column
 SET as `repro_install_deps()` so callers do not need to branch on which
-language ran.
+language ran — and `version_note` (says that a pinned version could not
+be installed and the current one was, else "").
 
 ### `repro_install_deps_py_docker`
 
@@ -4288,7 +4786,7 @@ not dropped, so the module's downstream code that expects the same shape
 **Returns:** a data frame — same columns as `repro_run_scripts()`'s return:
 `file_name`, `outcome`, `error`, `error_type`, `undefined_var`,
 `stdout`, `stderr`, `elapsed`, `script_lines`, `captures` (always `NULL`
-per row — see above)
+per row — see above), `started_at`, `ended_at`, `exit_status`
 
 ### `repro_run_scripts_py_docker`
 
@@ -4319,7 +4817,8 @@ deliberately.
 
 **Returns:** a data frame — identical columns to `repro_run_scripts_py()`'s
 return: `file_name`, `outcome`, `error`, `error_type`, `undefined_var`,
-`stdout`, `stderr`, `elapsed`, `script_lines`, `captures` (always `NULL`)
+`stdout`, `stderr`, `elapsed`, `script_lines`, `captures` (always `NULL`),
+`started_at`, `ended_at`, `exit_status`
 
 ## Importing and exporting statistical output
 
@@ -4576,22 +5075,28 @@ stat_output_json(tables, paper_id = "metacheck", source_file = NA_character_)
 
 Builds a complete statistical-output document from the result tables of ONE
 `.jasp`/`.omv` file or executed R script: one document per source file, with
-an `analyses` array (one element per analysis heading/table) each carrying a
-`results` array (one element per result row) of STATO-typed statistic values
-(via `stato_type_column()`). This is a metacheck-native schema — a flat,
+an `analyses` array (one element per result table) each carrying a
+`results` array (one element per result row) of STATO-typed statistic values.
+This is a metacheck-native schema — a flat,
 self-describing document in the character of OSD/DDI-Lifecycle/Psych-DS —
 not a repurposing of an unrelated external standard's vocabulary; there is
 no external schema this validates against.
 
 **Returns:** a list ready to serialise with `jsonlite::toJSON(auto_unbox = TRUE)`, with elements `schema`, `schema_version`, `paper_id`,
-`source_file`, `source_format`, and `analyses` (a list of `list(analysis, results)`, where each result is `list(result_id, row_label, values)` and
-`values` is a named list keyed by the statistic's own short name, e.g.
-`t`/`df`/`p`/`d`, each a `list(value, stato_label, stato_iri)` —
-`stato_label`/`stato_iri` omitted when `stato_type_column()` found no
-class for that statistic). `NULL` when there are no tables or no
-table yields any typed value. `result_id` identifies the CODE ROW that
-produced it — see `stat_results_long()` for the id format (shared between
-both serialisations of one extraction).
+`source_file`, `source_format`, and `analyses` (a list of `list(analysis, table_title, results)`, one per table, where each result is one row of
+the table: `list(result_id, test_id, row_label, values)`). `values` is a
+named list with one element per value of that row, each a
+`list(result_id, statistic, value, value_text, stato_label, stato_iri)`.
+Of these, `result_id`, `statistic`, `stato_label` and `stato_iri` are the
+columns of the same name in `stat_results_long()` and `value_text` is its
+column `value`; `value` is that text as a number when it is one, and the
+text otherwise (`"< .001"`, `"Inf"`). `stato_iri` is `""` for a statistic
+without a class, and `stato_label` is then the statistic's name. Each
+value is named by the last part of its `result_id` (`t`, `df_df1`, or
+`estimate_2` for the second of two columns with the header "Estimate").
+The `result_id` of a result (a row) is the start that the `result_id`s of
+its values share. `NULL` when there are no tables or
+`stat_results_long()` has no rows for them.
 
 ### `stat_output_validate`
 
@@ -4652,10 +5157,15 @@ Turns the nested output of `read_stat_tables()` into a tidy long table: one
 row per (analysis, table, result-row, statistic) cell, carrying the STATO
 typing. This is the form stored in the scienceverse SQLite database, and the
 basis for later matching of extracted results against the manuscript.
+`stat_output_json()` holds the same rows, put back under their table and
+row.
 
-**Returns:** a data.frame with columns `paper_id`, `source_file`, `result_id`,
-`analysis`, `table_title`, `row_label`, `statistic`, `stato_label`,
-`stato_iri`, and `value`. `result_id` identifies ONE CELL — one statistic
+**Returns:** a data.frame with columns `paper_id`, `source_file`, `test_id`,
+`result_id`, `analysis`, `table_title`, `row_label`, `statistic`,
+`stato_label`, `stato_iri`, `value` and `model_ref`. `test_id` is shared by
+the values of one analysis that a paper reports together. `model_ref` is
+the name of the fitted model an R statement worked on, where known.
+`result_id` identifies ONE CELL — one statistic
 of one code row — sanitised to lower-case letters/digits/underscores:
 `<source_file>_l<line>_<line_seq>_r<row>_<statistic>` for an executed R
 script (from `read_r_output()`'s echo-based line attribution), or
@@ -4665,9 +5175,10 @@ in the rendered document stands in for one); `row` is the 1-based
 position of this result within its table, and `statistic` is that cell's
 own column header, sanitised the same way and disambiguated with a
 trailing counter on the rare repeat within one row (a coefficients matrix
-with a duplicated header). Every ROW's shared prefix (everything before
-the trailing `_<statistic>`) is `.stat_test_id()`'s locator, so cells from
-the same row share that prefix — only the final segment tells them apart.
+with a duplicated header). The values of one row share everything before
+the trailing `_<statistic>`; that shared start is the `result_id` of the
+row in `stat_output_json()`. A cell with two degrees of freedom
+(`"2, 560"`) gives two rows, `..._df_df1` and `..._df_df2`.
 Empty frame (same columns) when there is nothing to flatten.
 
 ### `stato_type_column`
@@ -4697,7 +5208,8 @@ match_reported_output(
 paper,
 output,
 include_tables = FALSE,
-min_components = 1L
+min_components = 1L,
+evidence = c("informative", "any")
 )
 ```
 
@@ -4818,14 +5330,19 @@ module already uses for zips.
 *Check repository files against the FAIR file-naming conventions*
 
 ```r
-check_file_naming(file_name, file_path = file_name, data_type = NA_character_)
+check_file_naming(
+file_name,
+file_path = file_name,
+data_type = NA_character_,
+repo = NULL
+)
 ```
 
 Checks every file's name against the naming conventions from the metacheck
 "machine readable FAIR data and code" guide: no spaces, special characters
-or diacritics, an actually-classifiable name
-(not `data_type == "unknown"`), zero-padded numbering across sibling files,
-and four path-length budgets (255/228/100/50 characters).
+or diacritics, zero-padded numbering across sibling files, and four
+path-length budgets (255/228/100/50 characters). A file of a type metacheck
+does not know is not a naming problem (#648).
 
 **Returns:** a data.frame with one row per naming violation: `file_name`,
 `rule`, `severity` (`"bad"` or `"suggestion"` — see Details), `detail`.

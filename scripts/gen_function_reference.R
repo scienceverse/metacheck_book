@@ -116,19 +116,19 @@ families <- list(
   "Getting a paper to work with" = c(
     "demopaper", "test_paper", "demofile", "read", "paper", "paperlist",
     "paper_id", "paper_table", "ref_table", "paper_validate", "paper_write",
-    "fig_image_view"
+    "fig_image_view", "figure_files"
   ),
   "Managing collections of papers" = c(
     "papers_load", "papers_available", "papers_metadata", "papers_remove"
   ),
   "Importing papers from PDFs and XML" = c(
     "convert", "convert_grobid", "convert_bibr", "grobid_to_bibr",
-    "format_bib_authors"
+    "format_bib_authors", "add_xml"
   ),
   "Searching and extracting from the text" = c(
     "search_text", "text_search", "expand_text", "text_expand", "text_peek",
     "extract_eq", "extract_p_values", "extract_urls", "extract_tests",
-    "stats", "json_expand", "causal_relations"
+    "stats", "json_expand", "randomization_sentences"
   ),
   "Running checks (modules)" = c(
     "module_list", "module_run", "module_help", "module_info",
@@ -146,7 +146,7 @@ families <- list(
   "Looking up DOIs and bibliographic metadata" = c(
     "doi_clean", "doi_valid_format", "doi_resolves", "doi_lookup",
     "crossref_doi", "crossref_query", "openalex_doi", "openalex_query", "openalex_key",
-    "datacite_doi", "add_bib_match"
+    "datacite_doi", "add_bib_match", "crossref_peer_reviews"
   ),
   "Databases of comments, replications, retractions" = c(
     "pubpeer_comments", "FLoRA", "FLoRA_update", "FLoRA_date",
@@ -185,10 +185,16 @@ families <- list(
     "mendeley_links", "mendeley_info",
     "ldbase_links", "ldbase_info",
     "fsd_links", "fsd_info",
+    "icpsr_links", "icpsr_info",
+    "seq_archive_links", "seq_archive_info", "seq_archive_size",
+    "cran_links", "cran_info", "handle_links", "file_share_links",
+    "supplement_links", "supplement_files",
     "dryad_auth",
     "local_files", "download_repo_files",
     "repo_cache_clear", "repo_cache_dir", "repo_cache_size",
-    "repo_info_cache_clear"
+    "repo_info_cache_clear",
+    "repo_cache_archive", "repo_archive_pack", "repo_archive_unpack",
+    "repo_file_metadata", "metadata_cache_dir"
   ),
   "Asking a large language model" = c(
     "llm", "llm_use", "llm_model", "llm_model_list", "llm_max_calls",
@@ -217,7 +223,7 @@ families <- list(
     "data_col_facets", "data_col_stats", "data_col_type", "data_format",
     "data_group_llm", "data_is_manifest", "data_promote_header_row",
     "data_read_head", "data_strip_qualtrics_header", "data_study_roster",
-    "parse_codebook", "parse_qsf", "manifest_merge", "match_column_labels",
+    "parse_codebook", "parse_qsf", "parse_lss", "manifest_merge", "match_column_labels",
     "psychds_file_plan"
   ),
   "Checking whether shared code reproduces the paper's results" = c(

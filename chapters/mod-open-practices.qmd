@@ -42,7 +42,15 @@ The `open_practices` module searches the text of a paper for **statements that d
 
 It is important to be precise about what this module does and does not do. It checks whether the paper *says* something is shared; it does **not** verify that anything actually was. A sentence such as "All data are available on the Open Science Framework" is reported as a detected data statement even if the link is dead, the repository is empty, or the files are not what the sentence claims.
 
-This module is **fully offline**: it reads only the manuscript text and makes no network calls.
+Since metacheck 0.5.1 the module also reports three things an article can declare about itself, which are described in [What the article declares](#what-the-article-declares) below:
+
+- the **open-science badges** the journal awarded (Open Data, Open Materials, Preregistered), for a paper read from its publisher's XML;
+- the **licence** under which the article is published, and whether it is an open licence;
+- whether the article declares **what each author contributed**, and whether it uses the roles of the [CRediT taxonomy](https://credit.niso.org/).
+
+Whether the peer review of the article is public is reported by the [`peer_review`](mod-peer-review.qmd) module.
+
+This module is **fully offline**: it reads only the manuscript and makes no network calls.
 
 ::: callout-important
 ## Not yet validated
@@ -108,11 +116,117 @@ mo$summary_table[, c("paper_id", "data_open", "code_open", "materials_open", "pr
 
 Detection rates vary widely and **legitimately** across journals and eras. In a sample of *Psychological Science* articles — a journal that adopted open-practice badges early — a large majority mention shared data. Corpora loaded through the [paper databases](papers-databases.qmd) tell a different story: in a sample of *Journal of Decision Making* articles almost none do, while *PLOS Medicine* articles fall in between. These differences reflect real variation in disclosure norms, not a malfunction of the module. (They are also a reminder that the module measures *statements*, so a high rate partly reflects journal boilerplate, as shown above.)
 
+For a list of papers, `summary_text` counts the papers that shared both data and code, only data, only code, or neither, and the traffic light is `info`:
+
+```{r}
+mo$summary_text
+```
+
+The `summary_table` has these columns:
+
+| Column | What it holds |
+|---|---|
+| `data_open`, `code_open`, `materials_open`, `prereg_open` | `TRUE` when a sharing statement of that type was found, or (for data, materials and preregistration) the journal awarded the matching badge |
+| `on_request` | `TRUE` when the paper says data or materials are available on request |
+| `data_statements`, `code_statements`, `materials_statements`, `prereg_statements` | the sentences found, as lists |
+| `badge_data`, `badge_materials`, `badge_prereg` | whether the journal awarded the Open Data, Open Materials or Preregistered badge; `NA` for a paper read from a PDF |
+| `data_source`, `materials_source`, `prereg_source` | where the answer comes from: `text`, `metadata` (the badge), `both`, or `NA` when neither found it |
+| `license`, `license_url`, `license_open` | the article's licence (see below) |
+| `contributions`, `contributions_credit`, `contributions_source` | whether the authors' contributions are declared (see below) |
+| `notice` | for a notice about another article, what kind of notice it is (see [Notices](#notices)) |
+
+## What the article declares
+
+### Open-science badges
+
+Some journals, such as *Psychological Science*, award badges to articles that share their data or materials or that were preregistered. A publisher's XML can declare these badges. When a paper was read from such XML (see [Reading a Paper](reading-a-paper.qmd)), the columns `badge_data`, `badge_materials` and `badge_prereg` are `TRUE` or `FALSE`. A paper read from a PDF does not say which badges it has, so the columns are `NA`, even when the PDF shows a badge. The papers of the `psychsci` corpus were read from PDFs:
+
+```{r}
+mo$summary_table[1:3, c("paper_id", "badge_data", "badge_materials", "badge_prereg")] |>
+  knitr::kable()
+```
+
+A badge counts as an open practice also when no sentence was found in the text: what the journal checked wins over a search that found nothing. The reverse is not true: a sentence without a badge is the answer of the search alone. The columns `data_source`, `materials_source` and `prereg_source` say whether the answer comes from the `text`, the `metadata` (the badge) or `both`.
+
+The badges are declared in the publisher's own XML. The copies of articles that PubMed Central and Europe PMC distribute do not always keep them; in a check of 25 *Psychological Science* articles at Europe PMC, none did. The [papers repository](papers-databases.qmd) holds SAGE's own XML of the open-access *Psychological Science* articles, read into a paper list that `papers_load()` downloads, and these files keep the badges. We take an article that received all three badges, Open Data, Open Materials and Preregistered:
+
+```{r}
+psychsci_oa <- papers_load("psychsci_oa_xml_publisher", cache = TRUE)
+badged <- psychsci_oa[["psychsci_oa.09567976231218640"]]
+badged$info$title
+
+mo <- module_run(badged, "open_practices")
+mo$summary_text
+mo$summary_table[, c("data_open", "materials_open", "prereg_open",
+                     "badge_data", "badge_materials", "badge_prereg",
+                     "data_source", "materials_source", "prereg_source")] |>
+  knitr::kable()
+```
+
+The article's text says where its analyses and its preregistration can be found, but no sentence says where the data or the materials are shared. Shared data and materials are therefore counted from the badges alone (`metadata`), while the preregistration is found both in the badge and in the text (`both`). The report says where each answer comes from:
+
+```{r}
+cat(mo$report, sep = "
+
+")
+```
+
+### Licence
+
+A publisher's XML usually declares the licence of the article, with a link to it. The column `license_url` holds that link, `license` the short name of a Creative Commons licence ("CC BY 4.0"), and `license_open` is `TRUE` for a Creative Commons licence or a public-domain dedication (CC0), `FALSE` for another licence, and `NA` when the article declares no licence, as for a paper read from a PDF. The licence does not change the traffic light.
+
+### Author contributions
+
+The column `contributions` is `TRUE` when the article declares what each author contributed: either the publisher's XML gives roles for each author, or the text has a section whose heading names the authors' contributions. `contributions_credit` is `TRUE` when the roles are those of the CRediT taxonomy: declared so in the XML, or a contributions section that uses at least two of the 14 CRediT role names (such as "Conceptualization", "Formal analysis" or "Writing – review & editing"). `contributions_source` says whether the answer comes from the `text`, the `metadata` or `both`. The contributions do not change the traffic light.
+
+We read an article from *PLOS ONE*, whose XML we download from Europe PMC by its PubMed Central number. The small function `europepmc_xml()` does the download; you can use it for any open-access article in PubMed Central:
+
+```{r}
+# download the XML of an article in PubMed Central from Europe PMC
+europepmc_xml <- function(pmcid) {
+  file <- file.path(tempdir(), paste0(pmcid, ".xml"))
+  url <- paste0("https://www.ebi.ac.uk/europepmc/webservices/rest/",
+                pmcid, "/fullTextXML")
+  download.file(url, file, quiet = TRUE)
+  file
+}
+
+plos <- read(europepmc_xml("PMC9671475"))
+mo <- module_run(plos, "open_practices")
+mo$summary_table[, c("license", "license_url", "license_open", "contributions",
+                     "contributions_credit", "contributions_source")] |>
+  knitr::kable()
+mo$summary_table[, c("badge_data", "badge_materials", "badge_prereg")] |>
+  knitr::kable()
+```
+
+The article is published under CC BY 4.0, and the XML gives each author's roles in the CRediT taxonomy. *PLOS ONE* does not award badges, so the badge columns are `FALSE`: the paper was read from XML, so the module can say that no badge was declared. The report of a single paper ends with a sentence about each:
+
+```{r}
+cat(mo$report, sep = "\n\n")
+```
+
+## Notices
+
+A notice about another article, such as a correction, an erratum, a retraction or an expression of concern, reports no study, so no shared data or code is expected. When a paper read from a publisher's XML declares that it is such a notice (in `paper$info$article_type`) and neither shared data nor code was found, the light is `na`, and `summary_table$notice` names the kind of notice:
+
+```{r}
+correction <- read(europepmc_xml("PMC10754439"))
+correction$info$title
+
+mo <- module_run(correction, "open_practices")
+mo$traffic_light
+mo$summary_text
+mo$summary_table$notice
+```
+
 ## Interpreting the result
 
 - A **detection** (`data_open`, `code_open`, etc. is `TRUE`) means a sharing statement was found — not that the resource exists or is usable. Confirm with [`repo_check`](mod-repo-check.qmd) where possible, or by following the link yourself.
 - **No detection** means no recognisable statement was found. The paper may genuinely share nothing, or it may share something using wording the module does not match, or the relevant sentence may have been mangled during PDF extraction (garbled URLs such as `osf .io/ideta` are common and can cause both false positives and missed links).
 - An **`on_request`** flag means the paper says data or materials are available *on request*, which is worth noting because such availability is frequently not honoured in practice.
+- For a single paper, the light is `green` when both shared data and shared code were found, and `yellow` otherwise: when only one of them was found, when some sharing is only on request, and also when neither was found. Before metacheck 0.4.4.33 a paper without shared data or code got `red`; it now gets `yellow` until a validation shows that people agree with most of the papers the module would flag (on 149 Meta-Psychology papers, 70 got `red`). For a notice about another article without shared data or code the light is `na`, and for a list of papers it is `info`.
+- A **badge** (`badge_data` and the like is `TRUE`) is the journal's own judgement and counts as an open practice. `NA` in the badge columns means the paper was read from a PDF, not that it has no badge.
 
 ## Options
 
@@ -122,4 +236,5 @@ Detection rates vary widely and **legitimately** across journals and eras. In a 
 
 - [`repo_check`](mod-repo-check.qmd) follows the links a paper provides and reports what is actually in the linked repositories.
 - [`code_check`](mod-code-check.qmd) analyses the code files that `repo_check` discovers.
+- [`peer_review`](mod-peer-review.qmd) reports whether the article's peer review is public, and where it can be read.
 - [`funding_check`](mod-funding-check.qmd) and [`coi_check`](mod-coi-check.qmd) are companion text-search modules that look for funding and conflict-of-interest statements in the same way.

@@ -36,6 +36,21 @@ The verdicts you will see are:
 - **`no_match`** — the reported value does not match *any* tested design. This is the strong signal: the number is hard to reconcile with the test statistic under any assumption.
 - **`indeterminate`** — the module cannot recover an effect size to compare against (for example a Welch's *t*-test with non-integer *df*, where the group sizes cannot be determined).
 
+Since metacheck 0.4.4.35, a reported *d* or *g* that matches only after Hedges' small-sample correction (multiplying by *J* = 1 − 3 / (4 *df* − 1)) is also a match, under an assumption of its own: Hedges' *g~z~* for a paired design (`paired_gz`), and *g~s~* for independent groups (`independent_equal_n_g` and `independent_unequal_n_range_g`). The implied corrected values are in the columns `d_implied_paired_gz` and `d_implied_indep_equal_n_g`, and the column `d_coherence_assumption` names the assumption under which the reported value matched. A *g~z~* written with its subscript is now checked; before it was `indeterminate`. In the example below, *t*(9) = 3.00 implies *d~z~* = 0.95 and, after the correction, *g~z~* = 0.87, so both a reported 0.95 and a reported 0.86 match:
+
+```{r}
+hedges <- test_paper(c(
+  "Participants improved after training, t(9) = 3.00, p = .015, d = 0.95.",
+  "Participants improved after training, t(9) = 3.00, p = .015, d = 0.86.",
+  "Participants improved after training, t(9) = 3.00, p = .015, gz = 0.86."
+))
+mo <- module_run(hedges, "stat_effect_size")
+mo$table[, c("es", "d_coherence", "d_coherence_assumption", "d_coherence_note")] |>
+  knitr::kable()
+```
+
+Two other changes in 0.4.4.35: "eta squared", "partial eta squared" and "omega squared" written in words are read as effect sizes, and a counter written as "t = 1, ..., T" or "t = 1, 2, 3" (without degrees of freedom) is no longer read as a *t*-test.
+
 *F*-tests are a partial exception. Partial η² is fixed by a single assumption-free formula, η²~p~ = (*df1* × *F*) / (*df1* × *F* + *df2*), which for one numerator degree of freedom (`df1 = 1`) becomes *F* / (*F* + *df2*). A `no_match` for partial η² is therefore an unambiguous arithmetic inconsistency rather than a design ambiguity.
 
 ## Running the module

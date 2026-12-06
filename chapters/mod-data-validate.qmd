@@ -296,6 +296,45 @@ mo_pii$findings[, c("column", "check")] |>
   knitr::kable()
 ```
 
+Several rules were made stricter in metacheck 0.4.4.4 and 0.4.4.8, after the flags on 141 deposits of preprints were read one by one, because most columns that were flagged held no personal information:
+
+- **Free text.** A free-text column is flagged only when at least 1 value in 10 is written in the first person ("I", "my", "we", and the same words in Dutch, German, French, Spanish and Italian), and not when most values are file paths or web addresses. People write about themselves in the first person, and that is where names and other personal details appear; titles, author lists, quiz questions or log lines are also long and varied text, but describe other things. On the 141 deposits, the flagged columns fell from 473 (in 22 deposits) to 44 (in 9). The message gives the share of values written in the first person, and `data_check_pii_freetext()` has a new argument, `min_first_person_frac` (default 0.1), for this share. Its other arguments set what counts as free text: a typical (median) length of at least `min_median_chars` characters (default 40), at least `min_unique_frac` distinct values (default 0.8), at least `min_multiword_frac` values of more than one word (default 0.6), and at least `min_alpha_frac` letters in a typical value (default 0.5).
+
+```{r}
+about_me <- c(
+  "I usually feel calm before exams but this time my hands were shaking a lot.",
+  "My sister helped me practise the night before, so I felt quite prepared overall.",
+  "We had a long drive to the lab and I was tired when the session started today.",
+  "I found the second block much harder than the first block of the experiment.",
+  "Honestly I guessed on most of the trials near the end of the long session.",
+  "The instructions were clear and the room was quiet during the whole session.")
+titles <- c(
+  "Effects of sleep deprivation on working memory performance in adults",
+  "A meta-analysis of growth mindset interventions in secondary education",
+  "Reaction time distributions in visual search across the adult lifespan",
+  "Ego depletion revisited: a multi-lab registered replication report",
+  "The reliability of implicit measures in social cognition research today",
+  "Moral judgments under cognitive load: evidence from three experiments")
+data_check_pii_freetext(about_me)$message
+data_check_pii_freetext(titles)$problem
+```
+
+- **A column name confirmed by its values.** When the kind of value a name suggests has a recognisable form, the values must have that form too: a column named "phone" needs phone numbers, "ip" IP addresses, "mac" MAC addresses, and "dob" a date or year of birth, however it is written ("15/03/1985", "15-Mar-1985", "March 15, 1985", "19850315"). Coordinates are left to the coordinate check. A column of device types under the name "phone", "hosp_ward_IP" (an inpatient ward), "HLA-DOB" (a gene) and village names under "GEO_LOCATION_VILLAGE" are no longer flagged. `data_check_pii_name()` takes the values as its second argument, `x`; without values, only the name is judged.
+
+```{r}
+data_check_pii_name("dob", c("15/03/1985", "15-Mar-1985", "March 15, 1985", "19850315"))$problem
+data_check_pii_name("phone", c("iPhone", "Android", "iPhone"))$problem
+```
+
+- **IP addresses.** A time written after a date ("06.04.2026 15.34.46.182") or a browser's version ("Chrome/84.0.4147.89") is not an IP address.
+
+```{r}
+data_check_pii_values(c("06.04.2026 15.34.46.182", "Chrome/84.0.4147.89"))$problem
+data_check_pii_values(c("192.168.1.20", "10.0.0.5", "172.16.4.9"))$message
+```
+
+- **Credit-card numbers.** A column is flagged only when most of its values that look like a card number pass the checks a real card number passes (the issuer's prefix and the Luhn checksum). Before, one value that passed flagged the whole column, and long clinical codes (SNOMED and dm+d codes in OpenSAFELY code lists) pass these checks by chance in 0.8% to 4% of cases; these were the only 6 card flags in 2,359 tables of the 141 deposits. A single card number in a text column is still flagged.
+
 ## Codebook labels
 
 No check in `data_check` depends on a codebook. When output from `codebook_check` is available, `data_check` uses it for two things only: the `label_of()` lookup adds each column's documented **label** to its findings (the `label` column of `$findings`), and a careless-responding block is named after the scale `codebook_check` identified ("PANAS") rather than the shared start of its column names. Usually that output is not available, because `codebook_check` runs after `data_check` and reads its results; the label is then `NA` and the block keeps the name taken from its columns. Comparing the data with the valid and missing values a codebook documents is done in [Codebook Check](mod-codebook-check.qmd).
@@ -344,6 +383,8 @@ Because these indices only make sense on a block of items measured on a common s
 2. the file has an **identifier column** (from `data_check`'s `identifier` role, a name-pattern fallback, or else the check is skipped).
 
 Item blocks are split by their variable-name prefix, so `panas_1 … panas_10` and `rse_1 … rse_5` are treated as two separate scales even when they sit next to each other. Within a block, a respondent is flagged when their longest run of identical answers covers ≥80% of the items and is at least 5 answers long, so a block of fewer than 5 items never flags anyone. Earlier versions also flagged a respondent whose IRV lay outside the Tukey fences for the block; that rule was dropped because it flags a few percent of respondents in any block, whether or not anyone answered carelessly.
+
+Since metacheck 0.4.4.4, a person whose answers a file repeats on several rows is counted once. A task log with one row per trial often repeats the questionnaire answers on every row (one preprint's file had 5,085 rows for 255 participants), so one person was flagged "in 20 blocks". Rows that repeat an identifier and its answers are now left out before a scale is scored, and "Blocks flagged" counts the scales that flagged a person, as the report says.
 
 ```{r}
 survey <- file.path(tempdir(), "careless_demo")

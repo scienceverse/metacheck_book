@@ -247,11 +247,32 @@ Alongside the facets, `data_col_stats()` computes a one-row block of statistics 
 A single repository often bundles several studies (Experiment 1, Study 2a, a pilot). `data_check` assigns every analysable file a **study group** (`ex1`, `ex2a`, `pilot1`, …) so a multi-study repository can be split into self-contained Psych-DS datasets (by `convert_psychds()`, not yet available). This is done by `data_group_llm()`, but — despite the name — it is **deterministic wherever the evidence allows**, and only falls back to the model for files nothing else can place. Four passes run in order, each more specific overriding the last:
 
 1. **By source repository** (`.data_group_from_repo()`): a paper that links several repositories with *different* files is multi-study, one study per repository. Repositories whose file sets overlap ≥90% (Jaccard) are treated as mirrors of one study, not two.
-2. **By path** (`.data_group_from_path()`): a filename or folder that names its study outright — `Experiment 1/`, `study2a_data.csv`, even smashed-together names like `…experiment1creplication…` — is grouped by a regex that reads such names more reliably than a small LLM.
+2. **By path** (`.data_group_from_path()`): a filename or folder that names its study outright — `Experiment 1/`, `study2a_data.csv`, even smashed-together names like `…experiment1creplication…` — is grouped by a regex that reads such names more reliably than a small LLM. Since metacheck 0.4.4.4, a label of one letter and a number is read too, such as `Shift_E1A_sub1-40.txt` for Experiment 1A or `S2_data.xlsx` for Study 2, but only when the paper confirms it. One letter can mean other things ("s1" is also session 1, subject 1 or supplementary file 1), so E counts as experiment and S as study only when the paper names numbered studies with that word. A study number in a file name must end where the number ends, so `study1_20230512` is study 1, not study 120230512.
 3. **By code reference** (`.data_code_refs()`): a script names the data it reads and writes (`read_csv("raw/x.csv")`), which is *hard evidence* that the script and those files belong to the same study. This rescues data files whose own path only names a processing stage (`raw/`, `processed/`).
 4. **By LLM** (only when `llm_use(TRUE)`): the last resort, seeing only files the deterministic passes could not place. When those placed everything — the common multi-repo case — no call is made at all.
 
 Two guards make the result trustworthy. `data_study_roster()` reads the manuscript for the studies it *names* ("Experiment 1, 2a, 3") — the authoritative list — and relabels slot-named groups to the authors' labels when the counts match; `.data_group_check_roster()` reports any disagreement rather than guessing. And **every file belongs to exactly one study**: there is no `shared` group. A file that no pass placed falls back to its repository's study, then to the sole study when there is only one, then to `ex1` when no study was found at all, and otherwise to the first study. Only collection-level files, such as a top-level README, `ro-crate-metadata.json` or LICENSE, stay ungrouped. When no evidence anywhere names a study, every file ends up in `ex1`, and `psychds_check` notes that subgrouping could not be detected.
+
+The example below has three data files with one-letter labels. With a paper that names Experiments 1A, 1B and 2, the files are placed in those studies; with a paper that names no studies, they all stay in `ex1`:
+
+```{r}
+labels <- file.path(tempdir(), "data_check_labels_demo")
+dir.create(labels, showWarnings = FALSE)
+for (f in c("Shift_E1A_sub1-40.csv", "Shift_E1B_sub1-40.csv", "Shift_E2_sub1-40.csv")) {
+  utils::write.csv(data.frame(id = 1:5, rt = c(512, 498, 601, 555, 530)),
+                   file.path(labels, f), row.names = FALSE)
+}
+named <- test_paper(c("In Experiment 1A, participants shifted attention.",
+                      "Experiment 1B replicated this.",
+                      "Experiment 2 extended it."))
+mo_named <- module_run(named, "data_check", local_path = labels, local_only = TRUE)
+mo_named$structure[, c("file_name", "group")] |>
+  knitr::kable()
+
+mo_unnamed <- module_run(test_paper(), "data_check", local_path = labels, local_only = TRUE)
+mo_unnamed$structure[, c("file_name", "group")] |>
+  knitr::kable()
+```
 
 ## Reading files: format tolerance
 
@@ -260,13 +281,57 @@ Two guards make the result trustworthy. `data_study_roster()` reads the manuscri
 - **Delimited text** (`.csv`/`.tsv`/`.txt`/`.dat`): a `.tsv` is read as tab-separated; for the other files `.sniff_delimiter()` counts the commas, semicolons, tabs and vertical bars (`|`) in the first line that is neither blank nor a comment (starting with `#`) and uses the most frequent one, or a comma when none is present. A space is never used as the separator, so a `.csv` separated by spaces reads as one column of text (`data_check` reports such files; see [Data Quality Checks](mod-data-validate.qmd#space-separated-csv-files)). Header presence is auto-detected (`.detect_header()` — a file whose first two rows are both all-numeric is treated as headerless). Reading uses `data.table::fread` when available (orders of magnitude faster on awkward quoted fields) and falls back to `read.delim`.
 - **A "single big field" blob** (a JSON/XML document dumped under one header) is detected from the first two lines (`.is_single_field_blob()`) and skipped — it is not a table, and parsing it is pathologically slow.
 - **Spreadsheets** (`.xlsx`/`.xls` via `readxl`, and `.ods` when the `readODS` package is installed): every sheet that holds a table is read, not only the first. A sheet named README, notes, legend, info, metadata, about, description, codebook or dictionary, or laid out as a codebook, is not taken for data when the file has another table. **SPSS/Stata/SAS** (`.sav`/`.dta`/`.sas7bdat`) via `haven` (preserving value labels and declared missing codes for `codebook_check`); **JASP** (`.jasp`) and **jamovi** (`.omv`) return a labelled data frame like a `.sav`.
-- **R objects**: `.rds` yields its data frame; an `.RData`/`.rda` workspace is restored in an **isolated subprocess** (`.read_rdata_isolated()`) because loading a saved model that references an uninstalled package can print C-level diagnostics or crash. A workspace that holds no reusable data frame (only fitted models / session state) returns `NULL` and is reported as a data-sharing recommendation. An `.rds` file that was made with `save()` instead of `saveRDS()` (so it is really a workspace, which `readRDS()` refuses) is opened with the workspace reader, with an **"R workspace named .rds"** warning that makes the light at least yellow.
+- **R objects**: `.rds` yields its data frame, read as a plain data frame (since metacheck 0.4.4.15), so the classes and objects another R package attached to it, such as the loo package's model comparisons or a data.table date column, no longer stop the check; an `.RData`/`.rda` workspace is restored in an **isolated subprocess** (`.read_rdata_isolated()`) because loading a saved model that references an uninstalled package can print C-level diagnostics or crash. A workspace that holds no reusable data frame (only fitted models / session state) returns `NULL` and is reported as a data-sharing recommendation. An `.rds` file that was made with `save()` instead of `saveRDS()` (so it is really a workspace, which `readRDS()` refuses) is opened with the workspace reader, with an **"R workspace named .rds"** warning that makes the light at least yellow.
 - **Columns that need an R package**: an `.rds` or `.rda` file whose columns hold values of a package's own type, such as lubridate's periods and durations, cannot be used without that package. Each such column is read as its plain stored numbers, the package is named in the column's `needs_package` value in `$table`, and a **"Needs an R package"** warning tells the authors that anyone without that package cannot open the file.
+- **Excel files whose text cells hold no value** are read since metacheck 0.4.4.15; such a file could crash the R process.
+- **Value labels in an older encoding**: Stata files of version 13 and earlier store their variable and value labels in their own encoding, and since metacheck 0.4.4.18 these labels are repaired before they are read, as the column values already were.
 - **Old Excel `.xls` files** are first opened in a separate R process, because some of them (for example an old Mac Excel file) make `readxl` stop the whole R process. Such a file is reported as unreadable and the rest of the check goes on.
 - **UTF-16 text files**, such as E-Prime and other Windows exports, are read in that encoding.
 - **Invalid UTF-8** bytes (a Latin-1/Windows-1252 export) are re-interpreted as Latin-1 rather than failing (`.utf8_repair_df()`), and the per-column repair count is recorded in a `utf8_repaired` attribute so the mixed encoding can be reported.
 
 Two kinds of files that once stopped the whole check are now read. An `.rds` or `.RData` file with a labelled text column made by the haven package, such as PISA's three-digit country codes, needs haven to be turned into text; `readRDS()` and `load()` do not load it, so the reader now loads haven when a column is labelled. A `.tar` archive made on a Mac holds binary records of each file's extended attributes; these records are skipped, and only each file's path and size are read.
+
+## Archives in the repository
+
+A repository often holds `.zip`, `.tar` or `.gz` archives, and the data files may be inside them. `data_check` unpacks the archives it downloaded, or found in your folder, and checks the files inside as if they were in the repository itself. Several changes in metacheck 0.4.4.4 to 0.4.4.30 make this work on more archives:
+
+- **Archives inside archives** are opened, up to three levels deep, within the same size limits. Before, only the files of the outer archive were found.
+- **Where a file came from.** A file taken out of an archive is listed under the archive's path in the repository, such as `raw/sessions.zip/session1.csv`, as `code_check` does, not under its file name alone. The columns `archive_file_path` and `archive_file_location` of `$structure` give the archive the file came from: its path in the repository and its place on your computer.
+- **File names in old DOS characters.** Older Windows tools, and the OSF, store a name with an accented letter in the old DOS character set (CP437) without saying so. On Windows, unpacking stopped at such a name before any file was written. These names are now read correctly.
+- **Archives that cannot be opened** (damaged, or incomplete because a download was cut off) are named in the report and the summary, and the light is at least yellow. Before, such an archive was left out without a word, and a repository of only such archives stopped the check. A member of an archive that cannot be unpacked, such as a file protected with a password, is named as well; before, a password-protected member was written as scrambled bytes and read as data.
+- **Git LFS pointers.** A repository on GitHub or GitLab sometimes holds a small text file in place of a large data file that was stored with Git Large File Storage and never deposited. Such a pointer is no longer read as the data it names: the report names it, with the size of the missing file, and the light is at least yellow.
+- **Archives in an `renv` folder** hold installed R packages, not data, and are left out.
+
+```{r}
+arch <- file.path(tempdir(), "data_check_archive_demo")
+dir.create(file.path(arch, "raw"), recursive = TRUE, showWarnings = FALSE)
+parts <- file.path(tempdir(), "data_check_archive_parts")
+dir.create(parts, showWarnings = FALSE)
+utils::write.csv(data.frame(id = 1:20, rt = round(runif(20, 300, 900))),
+                 file.path(parts, "session1.csv"), row.names = FALSE)
+utils::write.csv(data.frame(id = 1:20, rt = round(runif(20, 300, 900))),
+                 file.path(parts, "session2.csv"), row.names = FALSE)
+
+# an archive inside an archive: sessions.zip holds session1.csv and inner.zip
+old_wd <- setwd(parts)
+utils::zip("inner.zip", "session2.csv", flags = "-q")
+utils::zip(file.path(arch, "raw", "sessions.zip"), c("session1.csv", "inner.zip"), flags = "-q")
+setwd(old_wd)
+
+# a damaged archive, and a Git LFS pointer in place of a data file
+writeBin(as.raw(c(0x50, 0x4b, 0x03, 0x04, rep(0x00, 100))),
+         file.path(arch, "raw", "broken.zip"))
+writeLines(c("version https://git-lfs.github.com/spec/v1",
+             "oid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393",
+             "size 52428800"),
+           file.path(arch, "raw", "big_data.csv"))
+
+mo_arch <- module_run(test_paper(), "data_check", local_path = arch, local_only = TRUE)
+mo_arch$traffic_light
+cat(mo_arch$summary_text)
+mo_arch$structure[, c("file_path", "data_type", "archive_file_path")] |>
+  knitr::kable(row.names = FALSE)
+```
 
 Qualtrics exports get special handling on read (see below).
 
@@ -302,17 +367,24 @@ A key found turns the traffic light red. The report gives, for each key, the fil
 |---|---|
 | `$traffic_light` | the worse of two separately computed lights: whether files were actually read (`"green"`/`"yellow"` when some tabular files had no local copy/`"na"` when there is nothing to check), and the data-quality checks on the columns that *were* read (`"green"` with no issues, `"yellow"` below 25% of columns flagged — or any careless-responding, spreadsheet-formatting or space-separated `.csv` finding at all — `"red"` at 25% or more). A clean extraction never hides a real data-quality problem, and a quality problem on the columns that loaded never gets hidden by an otherwise-successful read. A key found in the files (see [Keys in the repository](#keys-in-the-repository)) always makes the light red |
 | `$summary_text` | plain-text bulleted summary: keys found, files classified, columns extracted, study groups, and any held-back files |
-| `$summary_table` | per-paper counts (`data_file_n`, `column_n`, `empty_col_n`, `key_n`, plus wide per-representation counts) |
+| `$summary_table` | per-paper counts (`data_file_n`, `column_n`, `empty_col_n`, `key_n`, `files_failed`, plus wide per-representation counts) |
 | `$keys` | one row per place a key was found: `file`, `line` (or `row` for a data table, 0 for its column names), `key` (a number for each different key), `rule` (the type of key) and `shown` (its first characters) |
 | `$table` | one row per column, with the facets, `sample_values`, `utf8_repaired`, `needs_package`, and summary statistics |
 | `$structure` | one row per file, with `data_type`, `data_format`, `group`, `tabular_usable` / `non_tabular_reason`, and `source_file` (see below) |
-| `$previews` | the full data frames that were read |
+| `$previews` | the data frames that were read, within `max_previews_size` |
+| `$previews_partial` | the tables kept with their first 1000 rows only, with `n_rows` and `kept_rows` (see [max_previews_size](#how-much-data-is-kept-in-memory-max_previews_size)) |
+| `$count_refused` | repositories refused for their number of files (`max_files_per_repo`), with `n_files` |
+| `$doc_sheets` | sheets of notes or a codebook beside the data in a spreadsheet, which `codebook_check` reads as a codebook |
 | `$gated_repos` | repositories found but not listable, taken from `repo_check` (for example a private OSF component, an OSF link during an outage, or a GitHub repository too large for GitHub to list) |
 | `$manifest_path` | path to a written JSON manifest, when one was requested |
 
 Files with the same name in different folders (for example a `log.csv` in each of 22 scan folders) are all read and checked. Each file has a `source_file` name that is unique within the run: the file name when no other file has it, so nothing changes for most repositories; otherwise its path in the repository (`scan1/log.csv`); and where even that repeats, the repository's name in front. A spreadsheet with several tables has a `source_file` for each sheet, such as `harvest.xlsx [data_sheet]`, so columns with the same name on two sheets stay apart, and the `sheet` column names the sheet; a spreadsheet with one table keeps its own name. The tables in `$previews`, the column table, the findings and `codebook_check`'s labels use this name.
 
 The findings of the data-quality checks are in `$findings`, described in [Data Quality Checks](mod-data-validate.qmd). When no file could be read as a table (a repository with only code, documents or images, or with data files that are not usable tables), `data_check` still returns its summary, report and traffic light; `$table` then has no rows, and any spreadsheet-formatting or space-separated `.csv` findings are in `$findings`.
+
+In the report, the data preview and the descriptive statistics are shown per data file, for at most 20 files, and each table for at most 100 rows and 100 columns; a line under a table says what is left out. The module's output still holds every file, row and column. [Creating a Report](creating-a-report.qmd#how-much-of-a-table-a-report-shows) explains how to change these limits.
+
+Since metacheck 0.4.4.4, only the deposits that are the paper's own are checked. A deposit that `repo_check` gives to other people, or to the authors' earlier work, is listed in its report but left out of the files `data_check` checks (see [Repository Check](mod-repo-check.qmd)).
 
 The `$structure` and `$previews` elements are what the downstream modules consume, which is why you rarely need to run `data_check` on its own beforehand — running `codebook_check` or `psychds_check` triggers it automatically and reuses the result, and `convert_psychds()` (not yet available) is designed to do the same.
 
@@ -339,12 +411,15 @@ By default (`cache = FALSE`) downloads go to a temporary directory discarded whe
 
 ### Size caps
 
-Two caps bound how much is downloaded per repository:
+Three caps bound how much is downloaded per repository:
 
-- **`max_file_size`** (default **100 MB**): a file larger than this is skipped; the rest of the repository is still downloaded.
-- **`max_download_size`** (default **500 MB**): a budget for the repository's *total*. Files already in the cache count towards it, and the smallest missing files are added until the next one would exceed the budget, so a larger repository is downloaded in part, and the same files every run.
+- **`max_file_size`** (default **100 MB**): a file larger than this is skipped; the rest of the repository is still downloaded. Since metacheck 0.4.4.28, an archive that Metacheck would download whole to take files out of it is held to this limit too; a larger archive has its files fetched one by one instead. (On the Meta-Psychology papers, an OSF archive of 20.5 MB that was reported as left out under a 20 MB limit was still downloaded whole.)
+- **`max_download_size`** (default **500 MB**): a budget for the repository's *total*. Files already in the cache count towards it first, and then the smallest missing files are added until the next one would exceed the budget, so a larger repository is downloaded in part, and the same files every run. Since metacheck 0.4.4.27, this is **one budget per repository**, shared by the files inside its archives and the files with an address of their own. Before, each archive got the whole budget from zero, and one Dryad repository with many archives fetched 30,237 MB under a 2,000 MB budget. Since 0.4.4.29, archives are also unpacked only within what is left of the budget, smallest files first, and a repository over its budget is named in the report. A repository may be fetched as one archive of up to twice the budget when that saves many requests, and then only the wanted files are kept.
+- **`max_files_per_repo`** (default **100,000** files; since metacheck 0.4.4.30, before it had no limit): a repository with more files than this is refused before any of its files is looked at, because classifying and reading every file of such a repository takes hours (a Zenodo record of 369,548 files had not been checked after 3.5 hours). The refused repository is named in the summary and in `$count_refused`, with its number of files, and the light is at least yellow. Since 0.4.4.32, the checks that come after `data_check` (`code_check`, `codebook_check`, `psychds_check` and `reproducibility_check`) name such a repository too, and are at least yellow; before, `code_check` reported "We found 0 R, 0 Python, ... code files" for it.
 
-Set either to `Inf` for no cap. A file whose size neither the repository's listing nor the host gives is downloaded with a limit: `max_file_size`, or what is left of the repository's `max_download_size` budget when that is less. The transfer stops once the limit is passed, and the file is then reported as too large, like a file whose listed size is over the limit. Every skip is reported in the summary text, with the argument to raise, and recorded in the manifest (see below), so you can raise the relevant cap and re-run.
+Since metacheck 0.4.4.29, the choice of files is made **once per repository for the whole run**, from the repository's full listing: the kinds of files the checks download, smallest first, none over `max_file_size`, up to `max_download_size`. Every module makes the same choice, so `data_check`, `code_check` and `reproducibility_check` together keep a repository within its budget, in any order and however often they run.
+
+Set any cap to `Inf` for no limit. A file whose size neither the repository's listing nor the host gives is downloaded with a limit: `max_file_size`, or what is left of the repository's `max_download_size` budget when that is less. The transfer stops once the limit is passed, and the file is then reported as too large, like a file whose listed size is over the limit. Every skip is reported in the summary text, with the argument to raise, and recorded in the manifest (see below), so you can raise the relevant cap and re-run.
 
 Some hosts sit behind an Amazon web firewall that, after many requests in a short time, answers with a check meant for a web browser instead of the file, so the file's size cannot be read and it cannot be downloaded. Metacheck then gives a warning, once per host in each R session, naming the host and saying to try again later. Such files used to be left out without any message.
 
@@ -354,6 +429,51 @@ These caps govern *downloading*, and they apply to every platform alike. *Listin
 #| eval: false
 module_run(paper, "data_check", download = "all",
            max_file_size = 200, max_download_size = 2000)
+```
+
+`max_files_per_repo` also applies to a local folder. Here a folder of 25 small data files is refused under a limit of 10 files:
+
+```{r}
+many <- file.path(tempdir(), "data_check_many_demo")
+dir.create(many, showWarnings = FALSE)
+for (i in 1:25) {
+  utils::write.csv(data.frame(id = 1:5, x = round(rnorm(5), 2)),
+                   file.path(many, sprintf("p%02d.csv", i)), row.names = FALSE)
+}
+mo_refused <- suppressWarnings(
+  module_run(test_paper(), "data_check", local_path = many, local_only = TRUE,
+             max_files_per_repo = 10))
+mo_refused$traffic_light
+mo_refused$count_refused[, c("n_files")]
+```
+
+### Files that could not be downloaded
+
+Since metacheck 0.4.4.12, files that could not be downloaded (because the host refused them, a request timed out, or the address was wrong) are listed in the report under "Files that could not be downloaded", with the reasons grouped, counted in the summary, and counted per paper in the column `files_failed` of `$summary_table`. Before, a failed download was mentioned only in a message during the run, so the checks ran on fewer files without a word in the report; about 2,070 data and code files in 45 papers were lost in this way, unnoticed. (The cause in most of these cases, file paths with a space in a GitHub or GitLab repository, was fixed in the same version.)
+
+Since metacheck 0.4.4.22, an OSF project that the OSF listed only in part is named as well. When the OSF is under heavy load it sometimes refuses a folder or a component of a project, or sends back an incomplete list. Metacheck now waits 30 seconds and asks again for what failed; what still fails is named, with the repositories that could not be listed at all, in a section "Repositories not listed in full" and in the summary, and the light is at least yellow. Before, the check went on with the files that did arrive and said nothing: for one Meta-Psychology paper, `code_check` found 3 of its 24 code files and told the authors that 13 files their scripts load were missing.
+
+### How much data is kept in memory: `max_previews_size`
+
+`data_check` keeps the tables it has read, for its data-quality checks, for the report's data preview, and for the modules that come after it (in `$previews`). A deposit with many large tables could fill the memory of the computer: the 147 eBird tables (`.RData` files of up to 100 MB each) of one Dryad deposit filled the 32 GB memory of a computer. Since metacheck 0.5.1.3, **`max_previews_size`** (default **1000 MB**) limits the size in memory of the tables kept together. Each file is still read whole, and its columns are described from all its rows (`$table`), but a table that would take the kept tables over this size is kept with its first 1000 rows only. Such tables are listed in `$previews_partial`, with their number of rows and the number kept, and named in the report. The checks that read the kept tables (outliers, missing-value codes, constant columns, keys, careless responding, and `codebook_check`'s scales) then see only those rows. Set it to `Inf` for no limit.
+
+In this example, a table of 5,000 rows does not fit in a limit of 0.02 MB, so it is kept with its first 1000 rows; the smaller table is kept whole. The mean of `rt` in `$table` is still computed from all 5,000 rows:
+
+```{r}
+mem <- file.path(tempdir(), "data_check_memory_demo")
+dir.create(file.path(mem, "data"), recursive = TRUE, showWarnings = FALSE)
+utils::write.csv(data.frame(id = 1:5000, rt = round(runif(5000, 300, 900))),
+                 file.path(mem, "data", "trials.csv"), row.names = FALSE)
+utils::write.csv(data.frame(id = 1:50, score = round(rnorm(50, 50, 10), 1)),
+                 file.path(mem, "data", "survey.csv"), row.names = FALSE)
+
+mo_mem <- module_run(test_paper(), "data_check", local_path = mem, local_only = TRUE,
+                     max_previews_size = 0.02)
+mo_mem$previews_partial |>
+  knitr::kable()
+sapply(mo_mem$previews, nrow)
+mo_mem$table[mo_mem$table$column_name == "rt", c("source_file", "column_name", "n", "mean")] |>
+  knitr::kable()
 ```
 
 ### Skipping asset types, and peeking inside zips

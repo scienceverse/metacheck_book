@@ -49,7 +49,7 @@ The server's capacity is shared by everyone who uses it, so it is meant for chec
 
 ## Running the check in R
 
-We illustrate the module in R. Metacheck reads a paper from its PDF. We download both PDFs from GitHub, and `convert()` turns each into a structured file that `read()` loads into R. If you want to follow along in the Metacheck website, download the two papers from [here](https://raw.githubusercontent.com/Lakens/stroop_effect_paper/main/output/analysis.pdf) and [here](https://raw.githubusercontent.com/Lakens/stroop_effect_paper_bad/main/analysis.pdf). 
+We illustrate the module in R. Here, Metacheck reads each paper from its PDF. We download both PDFs from GitHub, and `convert()` turns each into a structured file that `read()` loads into R. If you want to follow along in the Metacheck website, download the two papers from [here](https://raw.githubusercontent.com/Lakens/stroop_effect_paper/main/output/analysis.pdf) and [here](https://raw.githubusercontent.com/Lakens/stroop_effect_paper_bad/main/analysis.pdf). 
 
 ```{r}
 #| eval: false
@@ -90,7 +90,7 @@ mo_good$traffic_light
 cat(mo_good$summary_text)
 ```
 
-The light is green: every script ran without an error, and every result reported in the manuscript was among the results the code produced when it ran. `mo_good$table` lists each script and what happened when it was run:
+The light is green: every script ran without an error, and every reported result that was checked was among the results the code produced when it ran. `mo_good$table` lists each script and what happened when it was run:
 
 ```{r}
 mo_good$table[, c("file_name", "outcome")]
@@ -106,6 +106,8 @@ mo_good$match_table[, c("reported", "found", "confidence", "analysis")] |>
 ```
 
 A result is not compared as single numbers, but as a whole: the *t*-value, the degrees of freedom, and the *p*-value of one test have to appear together in the output of one analysis. Any single number will sooner or later turn up somewhere in a large output by coincidence, but several numbers of one test appearing together in one analysis will not.
+
+For the same reason, three numbers the paper reports are not in the table: the mean of the incongruent condition (*M* = 23), the standard deviation of the congruent condition (*SD* = 4.1), and the effect size for the difference between the years (Cohen's *d* = -0.07). Each is reported on its own, with only two significant digits. A number such as 4.1 is found in almost any output by chance, so finding it would say nothing about whether the code reproduces the paper. [What counts as evidence](#evidence) below gives the exact rules.
 
 ::: callout-tip
 ## Making your own results findable
@@ -139,6 +141,14 @@ cat(mo_bad$run_results$error)
 
 The code compares the Stroop effect between the two years using a column `stroop_effect`, but no line of the code creates that column. The authors presumably created it in their R console while they worked, so the code ran on their own computer, but it cannot run for anyone else. This is one of the most common reasons shared code fails.
 
+`mo_bad$run_results` says, for each script, why it stopped and what that shows about the code:
+
+```{r}
+mo_bad$run_results[, c("file_name", "outcome", "reason", "checked")]
+```
+
+The reason `undefined` means the script used something that was never defined. The column `checked` sorts each script into one of five groups; this one is `code_error`, a script that did not reproduce because of an error in the code or the deposit. Only an error in this group makes the light red: a script that could not run because a package was not available, ran out of time, or needed something the check cannot provide (a key, a person, a screen) keeps the light from being green, but does not make it red. [What the run shows about the code](#checked) below describes the five groups.
+
 Before the code was run, the module also changed one line of it. `mo_bad$modifications` lists every change:
 
 ```{r}
@@ -155,7 +165,7 @@ mo_bad$match_table[, c("reported", "found", "confidence", "analysis")] |>
   knitr::kable()
 ```
 
-Only the mean and standard deviation of the congruent condition were found. Each of the other results is missing for a different reason:
+Only the mean of the congruent condition was found. Each of the other results is missing for a different reason:
 
 - **The incongruent mean and standard deviation** (*M* = 23.0, *SD* = 4.78) are not in the output. The output contains the statistics the code did compute:
 
@@ -172,7 +182,7 @@ Only the mean and standard deviation of the congruent condition were found. Each
 
   -99 is a code for a missing value, not a reaction time. The authors removed this participant before computing the results in their paper, but the code they shared does not, so it analyses -99 as if it were a reaction time.
 - **The paired *t*-test**, *t*(130) = 18.04, is not found for the same reason: the shared code analyses all 132 participants, including the -99, and gets *t*(131) = 6.77. The reported *p* = .25 and Cohen's *d~z~* = 0.25 would not have matched in any case, because neither is consistent with a *t*-value of 18.04 (the [StatCheck](mod-stat-check.qmd) and [Effect Sizes](mod-stat-effect-size.qmd) modules flag both from the text alone).
-- **The correlation**, *r* = 0.37, is reported, but no line of the code computes it.
+- **The correlation**, *r* = 0.37, and **the standard deviation of the congruent condition**, *SD* = 4.1, are not in the table. Each is reported on its own with two significant digits, which is too imprecise to count as evidence (see [What counts as evidence](#evidence)). The correlation would not have been found in any case: no line of the code computes it.
 - **The comparison between the years**, *t*(120.37) = -0.42, *p* = .673, has exactly the numbers the good paper reports, so it is probably correct. But the code stopped with an error before it reached this test, so it cannot be verified from what the authors shared.
 
 The three *p*-values about accuracy (*p* = .07, *p* = .34, and *p* = .000) are not in the table at all. The module only checks a *p*-value that is reported together with its test statistic. Had they been checked, they would not have been found either: the repository contains no accuracy data.
@@ -204,11 +214,11 @@ mo$traffic_light
 #> [1] "yellow"
 cat(mo$summary_text)
 #>
-#> -  We assessed 6 R code files for reproducibility (static analysis; no code was run).
+#> -  We assessed 7 R code files for reproducibility (static analysis; no code was run).
 #> -  3 files appear runnable so far (parses, inputs resolve, placeable in the run order).
-#> -  26 files skipped as byte-identical duplicates of another file already in the run (the paper links more than one repository/component).
+#> -  24 files skipped as byte-identical duplicates of another file already in the run (the paper links more than one repository/component).
 #> -  2 referenced inputs unavailable (0 withheld due to size).
-#> -  6 installable dependencies detected.
+#> -  7 installable dependencies detected.
 ```
 
 The `table` has one row per R or Python code file, carrying the static assessments as columns (there is no language column; the file extension shows the language):
@@ -222,14 +232,15 @@ mo$table[, c("file_name", "parses", "run_order", "order_basis",
 
 |               |file_name      |parses | run_order|order_basis | paths_rewritten|runnable |
 |:--------------|:--------------|:------|---------:|:-----------|---------------:|:--------|
-|test_script.R  |test_script.R  |TRUE   |         5|none        |               0|FALSE    |
-|bad.R          |bad.R          |TRUE   |         2|none        |               0|FALSE    |
-|bad.Rmd        |bad.Rmd        |TRUE   |         3|none        |               1|FALSE    |
+|bad.R          |bad.R          |TRUE   |         3|none        |               0|FALSE    |
+|bad.Rmd        |bad.Rmd        |TRUE   |         4|none        |               1|FALSE    |
 |01.R           |01.R           |TRUE   |         1|numeric     |               0|TRUE     |
-|good-example.R |good-example.R |TRUE   |         4|none        |               0|TRUE     |
-|utils.R        |utils.R        |TRUE   |         6|none        |               0|TRUE     |
+|good-example.R |good-example.R |TRUE   |         5|none        |               0|TRUE     |
+|test_script.R  |test_script.R  |TRUE   |         6|none        |               0|FALSE    |
+|analysis.R     |analysis.R     |TRUE   |         2|none        |               0|FALSE    |
+|utils.R        |utils.R        |TRUE   |         7|none        |               0|TRUE     |
 
-A file is marked `runnable` only when it parses, all of its referenced inputs resolve (they are present, or produced by an earlier script), and it can be placed in the run order. That is a deliberately strict bar for a *static* check: `runnable = FALSE` does not mean the code is broken, it means the module could not confirm, without running it, that everything the script needs is in place. When it *is* `FALSE`, the column `not_runnable_reason` names exactly why — one of `parse_error`, `unplaceable`, or `missing_input`, checked in that priority order — and `unresolved_inputs` names the specific file(s) that could not be resolved. Two further reasons apply only to an R file that does not parse as R: `not_r_content` when its content is not R at all (for example a JSON or HTML file saved with a `.R` extension), and `jags_model` when it is a JAGS/BUGS model definition. Neither counts as a parse error, because the file is not broken R code, and neither is run. Three more reasons name files that are not run as scripts of their own: `defines_functions` (a file that only defines functions, apart from `library()` calls and constants; `used_by` names the scripts that use it), `not_analysis` (a file of software rather than of the paper's analysis, such as a package's own code or tests, a copy of a tool, a web application, or a script a program wrote; `not_analysis_why` says which), and `needs_a_person` (an R file that starts an app, such as a Shiny application). For Python, `python2` marks code written for Python 2.
+A file is marked `runnable` only when it parses, all of its referenced inputs resolve (they are present, or produced by an earlier script), and it can be placed in the run order. That is a deliberately strict bar for a *static* check: `runnable = FALSE` does not mean the code is broken, it means the module could not confirm, without running it, that everything the script needs is in place. When it *is* `FALSE`, the column `not_runnable_reason` names exactly why — one of `parse_error`, `unplaceable`, or `missing_input`, checked in that priority order — and `unresolved_inputs` names the specific file(s) that could not be resolved. Two further reasons apply only to an R file that does not parse as R: `not_r_content` when its content is not R at all (for example a JSON or HTML file saved with a `.R` extension), and `jags_model` when it is a JAGS/BUGS model definition (also when [code_check](mod-code-check.qmd) left the file unchecked, which it does for such a model). Neither counts as a parse error, because the file is not broken R code, and neither is run. Three more reasons name files that are not run as scripts of their own: `defines_functions` (a file that only defines functions, apart from `library()` calls and constants; `used_by` names the scripts that use it), `not_analysis` (a file of software rather than of the paper's analysis, such as a package's own code or tests, a copy of a tool, a web application, or a script a program wrote; `not_analysis_why` says which), and `needs_a_person` (an R file that starts an app, such as a Shiny application). For Python, `python2` marks code written for Python 2.
 
 Two further list-columns, `reads` and `writes`, carry the basenames each script reads and writes (as `repro_file_io()` extracted them) directly on the table — useful if you want the code↔data provenance for a file without recomputing it yourself:
 
@@ -237,21 +248,24 @@ Two further list-columns, `reads` and `writes`, carry the basenames each script 
 #| eval: false
 mo$table$reads
 #> [[1]]
-#> [1] "file.csv"
-#>
-#> [[2]]
 #> [1] "example.csv"
 #>
-#> [[3]]
+#> [[2]]
 #> [1] "example.csv"  "example2.csv"
 #>
-#> [[4]]
+#> [[3]]
 #> character(0)
 #>
-#> [[5]]
+#> [[4]]
 #> [1] "file.txt"
 #>
+#> [[5]]
+#> [1] "file.csv"
+#>
 #> [[6]]
+#> [1] "file.csv"  "file2.csv"
+#>
+#> [[7]]
 #> character(0)
 mo$table$writes
 #> [[1]]
@@ -270,6 +284,9 @@ mo$table$writes
 #> character(0)
 #>
 #> [[6]]
+#> character(0)
+#>
+#> [[7]]
 #> character(0)
 ```
 
@@ -462,7 +479,7 @@ The first time you think through what `sandbox = "docker"` needs to do to run a 
 
 To avoid that, Docker containers under `sandbox = "docker"` default to a **pre-built image**, `ghcr.io/scienceverse/metacheck_r_large:latest`, rather than a bare R installation. That image already has R, Quarto, JAGS, Java, the GDAL/GEOS/PROJ libraries for geographic data, and the roughly 750 most common packages a real corpus of psychology-science papers' code actually uses — found by scanning thousands of real `.R`/`.Rmd`/`.qmd` files for their `library()`/`require()` calls and pre-installing everything that showed up often enough to be worth the build cost. When a paper's dependencies are already in that list — which, for an ordinary `tidyverse`-and-`lme4`-shaped analysis, they usually are — the install phase does almost nothing, because `requireNamespace()` already finds the package. Only genuinely uncommon or paper-specific dependencies still need a real, from-source install. A smaller variant, `metacheck_r_small` (about 390 packages, each seen in at least three files of that scan, without the geographic libraries), is also published, but `reproducibility_check()` has no argument to choose it. Python code runs in a separate image, `ghcr.io/scienceverse/metacheck_py_small:latest` by default — see [Python code](#python-code).
 
-When a package is not in the image, the install looks for it in this order: CRAN, Bioconductor, the latest version in the CRAN Archive (for a package CRAN has removed, such as `rgdal`, `rgeos` and `maptools`, which compile when the image has the GDAL and GEOS header files), and then, in Docker only, a table of known places (such as `rethinking` on GitHub or `INLA`'s own repository) and R-universe's search for that exact name. A package that could not be installed is reported with the reason from the install's own output. When the code loads a package that is on neither CRAN nor Bioconductor and does not say where it comes from, the report says so. Only the packages of the files that are run are installed, not those of a package's own code or tests, or of a tool the authors copied into the repository. While it installs, the module shows the package, the count, the time so far and an estimate of the time left.
+When a package is not in the image, the install looks for it in this order: CRAN; in Docker only, the deposit itself, when the deposit holds the source of the package (a folder whose `DESCRIPTION` file names it, or a file `<package>_<version>.tar.gz`, the highest version when there are several), as it often does for the paper's own package; Bioconductor; the latest version in the CRAN Archive (for a package CRAN has removed, such as `rgdal`, `rgeos` and `maptools`, which compile when the image has the GDAL and GEOS header files); and then, in Docker only, a table of known places (such as `rethinking` on GitHub or `INLA`'s own repository), R-Forge (which has `countreg`, `gradientForest` and `extendedForest`, found nowhere else), and R-universe's search for that exact name. A package that could not be installed is reported with the reason from the install's own output. When the code loads a package that is on neither CRAN nor Bioconductor and does not say where it comes from, the report says so. Only the packages of the files that are run are installed, not those of a package's own code or tests, or of a tool the authors copied into the repository. While it installs, the module shows the package, the count, the time so far and an estimate of the time left.
 
 The container's home folder cannot be written to, so R's cache, configuration and data folders are placed in `/tmp`. This lets a script run `renv::restore()`, which needs to write its cache. `rmarkdown::render()` finds the Pandoc program that Quarto bundles in the image, through the `RSTUDIO_PANDOC` environment variable.
 
@@ -571,7 +588,7 @@ Batch mode is specific to `sandbox = "docker"`. Passing `workers > 1` with `sand
 
 Whichever `sandbox` you choose, the mechanics are the same:
 
-1. **copies the repository's files** into a throwaway temporary directory (see [Where the code runs](#two-layouts) below), so the run never touches your real archive or the download cache. The files the code names are downloaded with the others, also when `download` would leave them out;
+1. **copies the repository's files** into a throwaway temporary directory (see [Where the code runs](#two-layouts) below), so the run never touches your real archive or the download cache. The files the code names are downloaded with the others, also when `download` would leave them out. Only the paper's own deposits are run: a deposit that [repo_check](mod-repo-check.qmd) gives to other people or to the authors' earlier work is listed in its `table_not_checked`, and its scripts are not run or counted. A re-analysis often reads the data of the study it re-analyses, so the files of such a deposit that the paper's own code names, by file name, are still put in the folder the code runs in;
 2. **writes the path-rewritten scripts** into that copy, so their reads and writes resolve;
 3. optionally **installs the declared dependencies** into a throwaway library (`install_missing = TRUE`, or recorded versions, see [Recorded package versions](#recorded-versions)), never your main R library — under `sandbox = "docker"` this is *always* into a throwaway library for the container, since a container has no access to your host library at all. Python packages are installed with `pip` into a throwaway folder in the same way (with `pip install --target` under `sandbox = "process"`, and with `pip install --prefix` inside the container under `sandbox = "docker"`, so that `pip` uses the packages the image already has). `install_timeout` limits the time for installing, R and Python together;
 4. **runs each script in run order**, each in its own subprocess or container with a per-script `timeout`, capturing the outcome and the console output. An R script that another script runs with `source()` is not run on its own, but only as part of the script that sources it, and the same holds for a Python file that other files import. Every script that parses is run, also when an input it seems to need was predicted to be missing (see [Missing inputs](#missing-inputs)).
@@ -587,7 +604,41 @@ mo <- module_run(paper, "reproducibility_check",
 
 The module always runs the code in a copy of the repository as the authors organised it. Earlier versions could also run it in a reorganised Psych-DS copy, chosen with a `layout` argument; that argument is gone, because a run in a reorganised copy says little about whether the authors' own deposit works.
 
-Every file the run has (every file of a local folder; for a repository, every file that was downloaded, see `download`) is copied to its own path, so a path that works in the repository works in the copy. Each script runs from the folder where its paths work, which is not always the top of the repository, since the folder the authors ran it from is not recorded. Only a path that cannot work as written is rewritten: an absolute path on the author's computer or a path out of the repository, to the file with that name; a path that counts from the script's own folder (`source("helpers.R")`, `"../data/x.csv"`) or from its RStudio project's (`.Rproj`) folder, to the file's path from the top of the repository; a path to a file at the top of the repository, from a script that runs in a folder below; and a bare file name read directly, as in `read.csv("x.csv")`, to the one file of that name in a folder below. A path that is the one argument of `here()` counts from the folder `here()` starts in. A Windows path (`"Data\\x.txt"`) gets `/` between its folders, since on Linux a backslash is part of a file name. This also applies to files the code makes: a script in `Study 2/` writing `"Data/processed.csv"` writes into `Study 2/Data/`. Any other relative path is left as written, also when other files share its name, since code commonly joins it with a folder of its own. A script's writes stay where the code puts them, so a later script reads the file where it expects it (only a write to an absolute path or out of the repository goes to `output/`), and the copied files are writable, so a script can save over a file the repository holds. The folder of a write is made when it does not exist, also when the folder is held in a variable (`dirF <- "../Figures/"` with `ggsave(paste0(dirF, "plot.png"))`).
+Every file the run has (every file of a local folder; for a repository, every file that was downloaded, see `download`) is copied to its own path, so a path that works in the repository works in the copy. Each script runs from the folder where its paths work, which is not always the top of the repository, since the folder the authors ran it from is not recorded. Only a path that cannot work as written is rewritten: an absolute path on the author's computer or a path out of the repository, to the file with that name; a path that counts from the script's own folder (`source("helpers.R")`, `"../data/x.csv"`) or from its RStudio project's (`.Rproj`) folder, to the file's path from the top of the repository; a path to a file at the top of the repository, from a script that runs in a folder below; and a bare file name read directly, as in `read.csv("x.csv")`, to the one file of that name in a folder below. A path that is the one argument of `here()` counts from the folder `here()` starts in. A Windows path (`"Data\\x.txt"`) gets `/` between its folders, since on Linux a backslash is part of a file name. This also applies to files the code makes: a script in `Study 2/` writing `"Data/processed.csv"` writes into `Study 2/Data/`. Any other relative path is left as written, also when other files share its name, since code commonly joins it with a folder of its own. A script's writes stay where the code puts them, so a later script reads the file where it expects it. A path with `../` counts from the folder the script runs from: the cleaning script of the good Stroop paper writes `"../data/stroop_data.csv"` from its folder `code/`, which ends in `data/`, so the file stays there for `analysis.qmd` to read. Only a write to an absolute path, or to a path that ends above the top of the repository, goes to `output/`, and each such write is listed in `$modifications` as `write_redirected`. The copied files are writable, so a script can save over a file the repository holds. The folder of a write is made when it does not exist, also when the folder is held in a variable (`dirF <- "../Figures/"` with `ggsave(paste0(dirF, "plot.png"))`).
+
+The module changes as little of the authors' code as it can, and nothing that would make a script fail that runs as deposited. Tested on 2,233 scripts in the deposits of 110 preprints, 219 lines it used to rewrite are now left as the authors wrote them, and no line is rewritten in a way that is worse:
+
+- **A path is decided at each place it occurs**, not once for the whole script, so a joined path such as `file.path(dir, "x.csv")` in one line does not stop a direct `read.csv("x.csv")` elsewhere from being pointed to the file.
+- **A name is not rewritten where it is a piece of a path the code builds**: next to `/` or `+`; in `file.path()`, `paste()`, `here()` or a pathlib join with other parts; in a list, vector, tuple or dictionary of several names; in an f-string or `glue()` with `{}`; in a function of the authors' own that joins its argument to a folder (also through another such function); or in a variable used as such a piece. Neither is a name in a regular expression or in a comment. A name spelled otherwise than the file in the deposit (`Raw_Lab.csv` for `raw_lab.csv`) still gets the file's spelling. A folder on the authors' computer that is held in a variable is always replaced. A pattern of names (`'./images/*.jpg'`) is pointed to the folder of the file it matched, not to that one file.
+- **`library()` lines are added to a script only for packages that installed**, since an added `library()` call for a package that is not there stops a script that may not need it.
+- **The `.here` file**, which tells the `here` package where the top of the project is, is put in the run folder only when the code uses `here`.
+- **`commandArgs()` gives the script's own path**, not that of the program Metacheck runs it with, with and without Docker.
+- **An R Markdown, Quarto or Jupyter document runs from a file of its own beside it** (`analysis.qmd.R`, `nb.ipynb.py`), so the document stays as written for a script that renders it.
+- **Shell commands are removed from notebook and Quarto Python cells**: `pip`, `pip3`, `conda` and `mamba` commands (with or without `!`), the continuation lines of a shell command, and IPython commands in a Quarto `{python}` chunk, which would otherwise be Python syntax errors.
+- **The files of a zip or tar file are put where unpacking it in its own folder puts them**, as the authors had them, and the archive itself is put there too: a zip whose files are all in one folder is unpacked beside itself, one with loose files into a folder of its name, as the Archive Utility on a Mac does. A single compressed file (`.nii.gz`, `.json.gz`) is put at its own path, with its unpacked copy beside it.
+
+The last rule is easy to see on a small folder with a zip file and a script that reads a file from inside it:
+
+```{r}
+#| message: false
+#| warning: false
+zip_folder <- file.path(tempdir(), "repro_zip")
+dir.create(zip_folder, showWarnings = FALSE)
+zip_src <- file.path(tempdir(), "repro_zip_src")
+dir.create(file.path(zip_src, "data"), recursive = TRUE, showWarnings = FALSE)
+writeLines("x\n1\n2\n3", file.path(zip_src, "data", "scores.csv"))
+zip::zip(file.path(zip_folder, "data.zip"), "data/scores.csv", root = zip_src)
+writeLines(c("# analyse the scores",
+             "d <- read.csv('data/scores.csv')",
+             "print(t.test(d$x))"), file.path(zip_folder, "analysis.R"))
+
+mo_zip <- module_run(NULL, "reproducibility_check", local_path = zip_folder,
+                     execute = TRUE, keep_sandbox = TRUE)
+mo_zip$run_results[, c("file_name", "outcome", "checked")]
+list.files(mo_zip$sandbox, recursive = TRUE)
+```
+
+The run folder holds `data.zip` and, next to it, `data/scores.csv`, where unpacking the zip puts it, so the script finds the file and runs. (The `statistical_output/` folder holds what the module read from the script's output; see [Extracting the statistical output](#extracting-the-statistical-output).)
 
 ```{r}
 #| eval: false
@@ -634,13 +685,120 @@ Each script gets one outcome, in the `outcome` column of `$table` and `$run_resu
 | `not_analysis` | a file of software rather than of the paper's analysis: a package's own code, tests or documentation, a copy of a tool, a web application, a script a program wrote (`not_analysis_why` says which). It is not run and not counted as a script |
 | `jags_model`, `not_r_content` | a JAGS or BUGS model saved with an R extension, which another script reads, or a file with an R extension that is not R at all; not run, and not failures |
 
-`dependency_unavailable` is deliberately **excluded** from forcing the traffic light red, unlike `errored`/`timed_out` — a package that has genuinely vanished from every source metacheck tries is not evidence the paper's own analysis is broken. `not_downloaded`, `needs_a_person`, `needs_internet`, `download_too_large`, `out_of_memory`, `docker_failed` and `skipped_time_limit` do not make the light red either, but keep it from being green.
+The outcome says what happened to a script; it does not by itself decide the traffic light. An `errored` script makes the light red only when its error is an error of the code or the deposit, and a `timed_out` script never does: see [What the run shows about the code](#checked) below. `dependency_unavailable`, `not_downloaded`, `needs_a_person`, `needs_internet`, `download_too_large`, `out_of_memory`, `docker_failed` and `skipped_time_limit` do not make the light red, but keep it from being green, and so does a run in which no script ran to the end. A script that stops at its own check of the command-line arguments it was given (`if (length(args) != 3) stop(...)`, or a message such as "Provide the file index as the first command-line argument" or argparse's "one of --synthetic / --real is required") gets `needs_a_person`, as other scripts that need arguments from the person who runs them.
 
-For each script that did not run to the end, the `reason` column of `$table` and `$run_results` says why, in one word, taken from the error that stopped the script (not from a warning before it): `file` (a file it could not open), `package` (a missing package), `undefined` (an object or function that was never defined), `syntax`, `environment` (something the computer that ran it lacks, such as a program the code starts, a screen, or memory; the report names a missing program), `internet`, `download`, `interactive`, `time`, `no_message` (the script stopped without a message), or `other`. `$summary_table` counts the scripts per reason. The `error_message` column of `$table` gives the error itself, in at most 300 characters, for R and Python scripts: the error line of the script's output, as the report shows it (which names a package that is not there), with the address the script asked for when it needed the internet and the error line names none, or the time limit it reached; when there is no error line, the last line of the output. For example: `Error in .Primitive(":")() : 0 arguments passed to ':' which requires 2`.
+For each script that did not run to the end, the `reason` column of `$table` and `$run_results` says why, in one word, taken from the error that stopped the script (not from a warning before it):
+
+| Reason | The script stopped because |
+|---|---|
+| `file` | it could not open a file. Besides R's "cannot open file", messages such as "Data file not found: x", "file not found: 'x.cpp'", "model file(s) not found", "Cannot find directory", "unable to open file" and "The file doesn't seem to exist" count |
+| `package` | a package was missing, also one that another package loads only when one of its functions is used ("Please install the 'cmdstanr' package", 'The package "broom.helpers" (>= 1.20.0) is required') |
+| `undefined` | it used an object or function that was never defined |
+| `syntax` | its code has a syntax error |
+| `environment` | the computer that ran it lacks something the code needs: a program the code starts (such as Chrome, pandoc or Python), a screen, or memory. A function only R for Windows has (`windows()`, `bringToTop()`, `windowsFonts()`), `View()`'s "unable to start data viewer", and, in Python, `display()` or `get_ipython()`, which Jupyter provides, count as well; the report names a missing program |
+| `settings` | it needs a setting from the authors' computer that a deposit cannot hold: a personal key, token or sign-in for an online service ("ERROR: set ZENODO_TOKEN", "Either set OPENAI_API_KEY", Google's "default credentials were not found"), the place of restricted data in an environment variable ("LEVELS_DB is not set"), or a variable a platform sets (All of Us: `KeyError: 'WORKSPACE_CDR'`) |
+| `platform` | it is Python code for one platform only: a module that exists only on Google Colab (`google.colab`), Kaggle, Windows (`win32com` and the like) or OpenSAFELY (`ehrql`) |
+| `how_to_run` | it is a file of a Python package that imports the package's other files with `from .`, which Python runs only as `python -m package.module` ("attempted relative import with no known parent package") |
+| `from_report` | its code was recovered from a knitted HTML report whose source is not deposited; such a report leaves out the chunks it does not show, so the recovered code is not the whole analysis |
+| `internet` | it needed the internet |
+| `download` | it downloaded more than the limits allow |
+| `interactive` | it waited for a person |
+| `time` | it ran out of time |
+| `no_message` | it stopped without a message |
+| `other` | none of the above |
+
+`$summary_table` counts the scripts per reason, in one `repro_fail_<reason>` column each (`repro_fail_settings`, `repro_fail_platform`, `repro_fail_how_to_run`, `repro_fail_from_report`, and so on). Testing these rules on the error lines of all 9,042 scripts in 1,586 stored reports gave 77 failures in 27 reports a reason they did not have before (15 a missing file, 15 a package, 2 a program, 45 a setting), all of which were read and are right; no reason that was given before changed. The `error_message` column of `$table` gives the error itself, in at most 300 characters, for R and Python scripts: the error line of the script's output, as the report shows it (which names a package that is not there), with the address the script asked for when it needed the internet and the error line names none, or the time limit it reached; when there is no error line, the last line of the output. For example: `Error in .Primitive(":")() : 0 arguments passed to ':' which requires 2`.
+
+### What the run shows about the code {#checked}
+
+A script that does not run to the end has not always failed to reproduce. It may have stopped on an error in the authors' code, but it may also have needed a package the run could not install, more time than the limit, or something the check cannot give it, such as a personal key. These say very different things about the deposit. The column `checked` of `$run_results` therefore puts each script in one of five groups:
+
+| Group | Meaning | Outcomes and reasons it holds |
+|---|---|---|
+| `ran` | it ran to the end | `ran_ok` |
+| `code_error` | it did not reproduce: an error of the code or the deposit | `errored` with the reason `file` (a file the deposit does not hold), `undefined`, `syntax`, `no_message` or `other`; `not_parsed`; Python 2 code that was not run |
+| `dependency` | a package or program was not available | `dependency_unavailable`; `errored` with the reason `package` (a package that could not be installed or was not loaded); `errored` with the reason `environment` when a program outside R and Python or a system library was missing, or R crashed in a package's compiled code |
+| `time` | it did not finish within the time | `timed_out`; `skipped_time_limit` |
+| `not_checkable` | it could not be checked automatically | `needs_a_person`, `needs_internet`, `out_of_memory`, `download_too_large`, `not_downloaded`; `errored` with the reason `settings`, `platform`, `how_to_run`, `from_report`, `internet`, `interactive` or `download`; `errored` with the reason `environment` for something else the run lacks, such as a screen |
+
+`checked` is `NA` for files that ran inside another script (`run_by_source`, `run_by_import`), files that are not an analysis, files that were not read, and a Docker failure, as these say nothing about the code. A script in `code_error` that stopped with an error makes the light red; a script in `dependency`, `time` or `not_checkable` keeps it from being green. One change follows from this: a script that stopped because a package was not loaded ("there is no package called ...") is yellow, not red, as a package that is not there is not an error of the code.
+
+The example below makes a folder with seven small scripts, each of which ends in a different way, and runs them with a time limit of 10 seconds per script. Two of the scripts are Python, so the example needs a Python interpreter on your computer.
+
+```{r}
+#| message: false
+#| warning: false
+groups_folder <- file.path(tempdir(), "repro_groups")
+dir.create(file.path(groups_folder, "pkg"), recursive = TRUE, showWarnings = FALSE)
+# runs, after two calls that need a screen are replaced
+writeLines(c("# a plot saved through the screen",
+             "x <- c(1, 2, 3)",
+             "windows()",
+             "plot(x)",
+             "dev.copy2pdf(file = 'plot.pdf')",
+             "dev.off()",
+             "print(t.test(x))"), file.path(groups_folder, "a_plot.R"))
+# a package that does not exist
+writeLines(c("# uses a package that does not exist",
+             "library(notarealpackage123)",
+             "print(1)"), file.path(groups_folder, "b_package.R"))
+# an error in the code
+writeLines(c("# an error in the code",
+             "d <- data.frame(x = 1:3)",
+             "mean(d$y_total + undefined_object)"), file.path(groups_folder, "c_error.R"))
+# needs a personal key
+writeLines(c("# needs a key",
+             "key <- Sys.getenv('OPENAI_API_KEY')",
+             "if (key == '') stop('Either set OPENAI_API_KEY or pass the key')"),
+           file.path(groups_folder, "d_key.R"))
+# runs longer than the time limit
+writeLines(c("# runs too long", "Sys.sleep(30)"), file.path(groups_folder, "e_slow.R"))
+# Python code for Google Colab only
+writeLines(c("from google.colab import drive",
+             "drive.mount('/content/drive')"), file.path(groups_folder, "f_colab.py"))
+# a file of a Python package that imports its other files with "from ."
+writeLines("", file.path(groups_folder, "pkg", "__init__.py"))
+writeLines(c("def f():", "    return 1"), file.path(groups_folder, "pkg", "helpers.py"))
+writeLines(c("from .helpers import f", "print(f())"), file.path(groups_folder, "pkg", "main.py"))
+
+mo_groups <- module_run(NULL, "reproducibility_check", local_path = groups_folder,
+                        execute = TRUE, timeout = 10)
+mo_groups$traffic_light
+mo_groups$run_results[, c("file_name", "outcome", "reason", "checked")]
+```
+
+The light is red because of `c_error.R`, the one script in `code_error`. `d_key.R` also stopped with an error, but its reason is `settings`, so it counts as a script that could not be checked, not as one that did not reproduce. `__init__.py` makes its folder a Python package and is not an analysis, and `helpers.py` is imported by `main.py`, so neither has a group of its own.
+
+The checklist section of the report (`$checklist_section`, shown in the report made with `report_type = "checklist"`) gives the groups right after its sentence on how the scripts were run:
+
+```{r}
+#| results: asis
+checklist <- strsplit(mo_groups$checklist_section, "\n")[[1]]
+cat(grep("scripts? ran to the end\\*\\*", checklist, value = TRUE))
+```
+
+and `$summary_table` counts each group in `repro_ran_n`, `repro_code_error_n`, `repro_dependency_n`, `repro_time_n` and `repro_not_checkable_n`, next to the counts per reason:
+
+```{r}
+st <- mo_groups$summary_table
+st[, c("repro_scripts_n", "repro_ran_n", "repro_code_error_n", "repro_dependency_n",
+       "repro_time_n", "repro_not_checkable_n")]
+st[, c("repro_fail_settings", "repro_fail_platform", "repro_fail_how_to_run",
+       "repro_fail_from_report")]
+```
+
+`repro_scripts_n` counts the scripts with a result of their own; the files run inside another script and the files that are not an analysis are left out of it. The summary text of the module says how many code files were run ("We assessed 5 R code files for reproducibility and ran 4 of them"), not that all were. A script that could not run because its package was not available, such as `b_package.R`, is not counted as run.
+
+`a_plot.R` ran to the end, although it calls `windows()` and `dev.copy2pdf()`, which need a screen that the run does not have. Code written in RStudio or in R on Windows, where a screen is always there, often stops on such calls when it runs anywhere else. Before the run, `dev.print()`, `dev.copy2pdf()`, `dev.copy2eps()` and `savePlot()` are replaced by `dev.copy()` with the same file, so the plot is still saved, and `windows()`, `win.graph()`, `x11()`, `X11()`, `quartz()` and `View()` are replaced by calls that do nothing. The script keeps its own arguments and its number of lines, and `$modifications` records each replaced call:
+
+```{r}
+mods <- mo_groups$modifications
+mods[mods$change_type == "screen_call_replaced", c("file_name", "change_type", "detail")]
+```
 
 ### Running scripts again {#running-again}
 
-Two R errors lead to one corrective re-run. An error whose message is `object '...' not found` usually means the script expects a variable another script defines. When exactly one other script in the repository defines that variable — checked via `repro_defined_vars()` — the module places that script first (adding a "definer runs first" edge and re-sorting), and, because each script has an R session of its own, runs the defining script at the start of the failing script's session (recorded in `$modifications` as `loaded_first`). Authors often run scripts one after another in one session, so that one script's objects are there for the next. An error whose message is `could not find function "..."`, for a function no script of the paper defines, usually means a package was never loaded. The module then adds `library()` calls to the top of the failing script: all the packages the project's other scripts load, when one of them provides the function (such a script was usually written to run after those scripts, in the same R session); otherwise the one package, among the paper's own dependencies and a short list of very common packages, that exports the function; otherwise, for `%>%`, magrittr. Each added call is recorded in `$modifications`, and a script that then runs is reported as reproducible only after adding `library()` calls it should make itself. This second run runs only what it changes: the scripts that got `library()` lines or another script to load first, the scripts the new order moves, and the scripts that read what those write. An unchanged script keeps its first result, so a script that ran out of time does not use the paper's time a second time. These two repairs are decided only once, from the errors of the first run: a second such error after that is accepted as the final result rather than chased indefinitely.
+Two R errors lead to one corrective re-run. An error whose message is `object '...' not found` usually means the script expects a variable another script defines. When exactly one other script in the repository defines that variable — checked via `repro_defined_vars()` — the module places that script first (adding a "definer runs first" edge and re-sorting), and, because each script has an R session of its own, runs the defining script at the start of the failing script's session (recorded in `$modifications` as `loaded_first`). Authors often run scripts one after another in one session, so that one script's objects are there for the next. An error whose message is `could not find function "..."`, for a function no script of the paper defines, usually means a package was never loaded. The module then adds `library()` calls to the top of the failing script: all the packages the project's other scripts load, when one of them provides the function (such a script was usually written to run after those scripts, in the same R session); otherwise the one package, among the paper's own dependencies and a short list of very common packages, that exports the function; otherwise, for `%>%`, magrittr. Each added call is recorded in `$modifications`, and a script that then runs is reported as reproducible only after adding `library()` calls it should make itself. This second run runs only what it changes: the scripts that got `library()` lines or another script to load first, the scripts the new order moves, and the scripts that read what those write. An unchanged script keeps its first result, so a script that ran out of time does not use the paper's time a second time. The order and the scripts loaded first are decided only once, from the errors of the first run. A script that then stops on another function that no script defines gets more `library()` lines in a later run (see below).
 
 Some scripts then run once more, each for a reason of its own:
 
@@ -648,12 +806,13 @@ Some scripts then run once more, each for a reason of its own:
 - A file a script could not open, which the repository lists but which was not downloaded, is downloaded then, and the scripts that stopped on it run once more.
 - A script that stopped on a file another script wrote later in the run runs once more (`run_again`): a name built while a script runs, such as `paste0("input", i, ".txt")`, cannot be seen before the run, so the order missed it. A file written in another folder is copied to where the script looked (`output_copied`).
 - A script that stopped on a file the repository holds in another folder gets a copy of that file where it looked, and runs once more (`file_placed`). This covers a path built while the script runs, with `file.path()`, `paste0()` or a variable, which cannot be rewritten beforehand.
+- A script that stopped on a function it now misses and no script defines gets the `library()` line for the package that exports it, and a script whose error names a package that was never tried ("there is no package called", insight's "Package `x` required", rlang's "The package `x` is required", "The x package needs to be installed") gets that package installed, recorded as `package_installed`; then it runs once more. A package that cannot be installed makes the script `dependency_unavailable`. The first corrective run looked only at the errors of the first run, and 22 scripts in 14 papers then stopped on another missing function.
 - A script that stopped because it could not write to a folder that does not exist gets that folder, and runs once more (`folder_made`). Folders whose path is visible in the code are made before the run; this covers a folder built inside a function of a sourced file or inside `here()`. Only an error message about writing counts ("cannot create file", "Cannot find directory", a failed `saveRDS()`, `pdf()`, `png()`, or Python's `open(..., "w")` or `savefig()`), not a file a script reads and does not find.
 
 A script runs once more each time it stops on a file it did not stop on before, up to five times: a figure script that loads the files of four analysis scripts stops on each of them in turn. These later runs apply to R and Python scripts alike, except the one with R's old defaults. A Python script that fails with a `NameError` is not run again; see [Python code](#python-code).
 
 ::: callout-note
-Two habits in shared code are handled automatically. A `setwd()` call in R, or an `os.chdir()` call in Python — which hardcodes where the code must run and would override the sandbox — is replaced before the script runs by a statement that does nothing (`invisible(NULL)` in R, `pass` in Python), with the original call kept in a comment beside it, so a block that held only that call still has a statement. This also applies to `base::setwd()` and to `chdir()` under any module name (`from os import chdir`, or `o.chdir()` after `import os as o`). Each change is recorded in `$modifications`, and the report notes that the script is "reproducible after ignoring a `setwd()` that should not have been in the code" (or an `os.chdir()`). In the same way, a `lib.loc =` that points to a folder on the authors' computer (an absolute path) is removed from `library()`, `require()`, `requireNamespace()` and `loadNamespace()`, since the packages are installed elsewhere for the run (`lib_loc_removed`). An SPSS data file (`.sav`/`.zsav`/`.por`) with **no** accompanying syntax (`.sps`) turns the light red, because that analysis cannot be reproduced from the deposit; the same is true for a Stata `.dta` file with no `.do`. This holds whatever language the paper's code is in, also when the paper has only Python code. The report recommends depositing analyses as jamovi or JASP files instead, since those bundle data and analyses together and need no code to be re-run at all.
+Two habits in shared code are handled automatically. A `setwd()` call in R, or an `os.chdir()` call in Python — which hardcodes where the code must run and would override the sandbox — is replaced before the script runs by a statement that does nothing (`invisible(NULL)` in R, `pass` in Python), with the original call kept in a comment beside it, so a block that held only that call still has a statement. This also applies to `base::setwd()` and to `chdir()` under any module name (`from os import chdir`, or `o.chdir()` after `import os as o`). Each change is recorded in `$modifications`, and the report notes that the script is "reproducible after ignoring a `setwd()` that should not have been in the code" (or an `os.chdir()`). In the same way, a `lib.loc =` that points to a folder on the authors' computer (an absolute path) is removed from `library()`, `require()`, `requireNamespace()` and `loadNamespace()`, since the packages are installed elsewhere for the run (`lib_loc_removed`). An SPSS data file (`.sav`/`.zsav`/`.por`) with **no** accompanying syntax (`.sps`) turns the light red, because that analysis cannot be reproduced from the deposit; the same is true for a Stata `.dta` file with no `.do`. A data file that the deposit's own code reads (an R script that opens the `.sav` file, for example) does not count, since then the analysis is in the code. This holds whatever language the paper's code is in, also when the paper has only Python code. The report recommends depositing analyses as jamovi or JASP files instead, since those bundle data and analyses together and need no code to be re-run at all.
 :::
 
 ::: callout-note
@@ -735,6 +894,57 @@ head(long[, c("source_file", "analysis", "statistic", "stato_label", "value")])
 
 `stat_results_long()`'s full output has these columns: `paper_id`, `source_file`, `test_id`, `result_id`, `analysis`, `table_title`, `row_label`, `statistic`, `stato_label`, `stato_iri`, `value`, and `model_ref` (the last linking a captured statistic back to the fitted-model object it came from, when one exists — the same mechanism that makes `anova(m)` and `summary(m)$coefficients` findable as describing the same underlying model even though neither call names the other).
 
+### Reading what R prints: `read_r_output()`
+
+The module reads an R script's printed output with `read_r_output()`, which you can also call on text you captured yourself. It takes the printed lines (`text`), an optional label for one-line results (`source_label`), and optionally the script's own lines (`code_lines`), which let it record the line of the script each result came from. It returns a list of result tables in the same form as `read_stat_tables()`, which `stat_results_long()` turns into one long table.
+
+Besides the common printouts (`summary(lm)`, `anova`, `aov`, `glm`, `lmer`, `t.test`, `cor.test`, `chisq.test`, tables, named vectors, data frames, `quantile`, `aggregate`, correlation matrices), it reads tables printed with `knitr::kable()`, in the default pipe format and in the "simple" format:
+
+```{r}
+fit <- lm(extra ~ group, data = sleep)
+tab <- data.frame(term = c("(Intercept)", "group2"),
+                  estimate = round(coef(fit), 3),
+                  p.value = round(summary(fit)$coefficients[, 4], 4))
+printed <- capture.output(print(knitr::kable(tab, row.names = FALSE)))
+printed
+long <- stat_results_long(read_r_output(printed), paper_id = "example",
+                          source_file = "analysis.R")
+long[, c("row_label", "statistic", "stato_label", "value")]
+```
+
+It also reads the fit measures and parameter tables `lavaan` prints. A block of "label value" lines is read as one result, with a short name in brackets as the name of the statistic (`CFI`, `AIC`), and the "Test statistic" and its "P-value" in a "Model Test" section as the chi-square and its *p*-value:
+
+```{r}
+#| message: false
+cfa_fit <- lavaan::cfa("visual  =~ x1 + x2 + x3
+                        textual =~ x4 + x5 + x6",
+                       data = lavaan::HolzingerSwineford1939)
+printed <- capture.output(lavaan::summary(cfa_fit, fit.measures = TRUE))
+long <- stat_results_long(read_r_output(printed), paper_id = "example",
+                          source_file = "cfa.R")
+long[long$analysis %in% c("Model Test User Model", "User Model versus Baseline Model"),
+     c("analysis", "statistic", "stato_label", "value")]
+```
+
+For `metafor`, a superscript mark after a column name (`pval¹ ci.lb¹ ci.ub¹`, which metafor prints for the Knapp-Hartung test) is read as a space, so the columns stay in their place, and in the comparison with the paper metafor's `tval` and `zval` count as *t* and *z*.
+
+Just as important is what is **not** stored as a statistic, since every stored number is a number a reported value could match by chance:
+
+- a column without a header, or with a number as its header (`V3`, or "0.61", as in the HTML of `knitr::kable()` tables), that names no statistic;
+- a numbered table of more than 20 rows in which no column names a statistic (a printed data frame, such as raw trial data);
+- a column that holds only row numbers under a default name (`V1 = 1, 2, 3`, `X`, `...1`);
+- the output of `gc()`, `dev.off()`, `system.time()` and `sessionInfo()`;
+- code settings in a line of the form `name = value`: the reader of one-line results takes a name only as a whole statistic's name (a statistic's letter or name, a field of a scipy result, or a name typed as a statistic, such as `SD`, `SE`, `Chisq` or `R²`), so `width`, `res`, `seed` or `size` are not stored.
+
+```{r}
+printed <- c("t = 2.34, df = 48, p-value = 0.02",
+             "width = 1480, res = 300, seed = 42")
+stat_results_long(read_r_output(printed), paper_id = "example",
+                  source_file = "analysis.R")[, c("statistic", "value")]
+```
+
+In the stored output of 118 runs, these rules leave out 75,110 of 255,615 values (in one paper 2,226 of 2,275, all raw trial data), and no value typed as a statistic.
+
 The full set of results for a paper is also written to a **structured JSON document** via `stat_output_json()` — one per source file, with a `schema`, `schema_version`, `paper_id`, `source_file`, `source_format`, and an `analyses` array of typed results. This is worth being precise about: it is a **metacheck-native schema**, not ISA-JSON. An earlier version of the module modelled this document on the ISA (Investigation/Study/Assay) vocabulary from the life sciences, but that forced statistical results into containers ("a t-test result as a Material") the vocabulary was never designed to hold — a repurposing metacheck itself invented, not an established convention. The current schema drops that borrowed vocabulary entirely in favour of a flat, self-describing document with a small set of named sections, in the spirit of formats like Psych-DS rather than conforming to an external schema that never quite fit.
 
 ## Matching the reported results against the output
@@ -760,7 +970,7 @@ attr(m, "summary")
 #> $n_missing  5
 ```
 
-Each row of the result is one recomposed reported test, with **where it was found**. The full column set is `text_id`, `grp_id`, `reported`, `n_components`, `n_matched`, `found` (logical), `match_values`, `not_matched`, `source_file`, `analysis`, `confidence` (`"full"`, `"partial"`, or `"none"`), and `plausible_split`:
+Each row of the result is one recomposed reported test, with **where it was found**. The full column set is `text_id`, `grp_id`, `reported`, `n_components`, `n_matched`, `found` (logical), `match_values`, `not_matched`, `source_file`, `analysis`, `confidence` (`"full"`, `"partial"`, or `"none"`), `plausible_split`, and `n_sites` (the number of places in the output that match as well as the best one, so a reader can see when a match is one of several):
 
 ```{r}
 #| eval: false
@@ -772,36 +982,125 @@ m[m$found, c("reported", "n_matched", "confidence", "source_file", "analysis")]
 
 So a reported test is not merely flagged as "found" — the module tells you **which deposited file and which analysis** produced the matching numbers, which is exactly the provenance a reader needs to trust that the paper's results are reproducible.
 
-By default, `min_components = 1`, so even a **lone** reported statistic — a bare correlation coefficient with no accompanying test statistic — is checked. This is a change from an earlier version of the module, which defaulted to requiring at least two components before treating something as a matchable "test" at all; if you want that stricter behaviour, set `min_components = 2` explicitly.
+By default, `min_components = 1`, so a **lone** reported statistic — a bare correlation coefficient with no accompanying test statistic — can be checked, as long as it is precise enough to count as evidence (see below). If you want only tests with at least two values, set `min_components = 2` explicitly.
+
+### What counts as evidence {#evidence}
+
+A match is only worth something if it would be unlikely by chance. A large output contains thousands of numbers, so a reported `p < .001`, an *r* = .17 or a mean of 23 will be found in it whether or not the code reproduces the paper. `match_reported_output()` therefore has an argument `evidence`. With `"informative"` (the default), a reported test counts as found only on values that are evidence of it; `"any"` matches every value, as earlier versions of Metacheck did.
+
+- **A value is evidence** when it is exact (not a bound such as `p < .001`), has at least 2 significant digits or 3 decimals, and is not a count (`n = 75`). A standard error is evidence only where its estimate matches too.
+- **A test of several values is found** when, at one place in the output, two such values match; or a precise test statistic (3 significant digits or 3 decimals: `F = 72.28`, `W = 52378`) and any other value of the test match; or every value of the test matches. `p < .001` twice, or `df1 = 2` together with `p < .001`, no longer make a test found.
+- **A test of one value takes part only when that value is precise** (3 decimals or 3 significant digits, such as `p = .023` or `B = -0.323`), is not a whole number or a conventional threshold (`p = .05`, `R = 1000`), and is reported only once in the paper. It is found when it matches one number of the output; the same number printed twice counts once. Other single values (`p < .001`, *r* = .17, `BF10 = .01`) are left out of the table, the count and the percentage.
+- **A significance level is a setting, not a result.** An alpha below .10 (such as a Bonferroni-corrected alpha = .0125) is no evidence, while a reliability (Cronbach's alpha = .86) is. A test none of whose values is evidence, such as a power analysis's "alpha = 0.05, N = 55, N = 68", takes no part.
+- **`t` and `z` are compared without their sign**, as the sign depends on which group the code takes first: `t(160.18) = 5.55` is found where the output has `t = -5.546`.
+
+The good Stroop paper from the start of this chapter shows the difference. With `evidence = "any"`, eleven reported tests take part; with the default, eight:
+
+```{r}
+m_any <- match_reported_output(paper, mo_good$stat_output, evidence = "any")
+m_inf <- match_reported_output(paper, mo_good$stat_output)
+setdiff(m_any$reported, m_inf$reported)
+m_inf[, c("reported", "found", "confidence", "n_sites")]
+```
+
+The three values that are left out are each reported alone, with two significant digits. They are found in the output in this paper, but they would be found in almost any output, so finding them does not show that this code made them.
+
+These rules were tested on the 68 corpus papers whose run saved its statistical output, by matching each paper against its own output and against the output of three other papers, where every match is a chance match. Chance matches went from 38 (in 7,199 tests) to 0 (in 4,434). In the papers' own output, 139 tests are found instead of 221; reading every match, about 136 of the 139 are right, against about 151 of the 221 before. The real matches that are no longer found are mainly single values with 2 digits (`ρ = .22`, `η² = .02`): letting those in added 12 matches, about 3 of them right, and 4 chance matches. When every reported test of a paper is too weak to take part, `match_reported_output()` returns an empty table, with its summary.
 
 `plausible_split` deserves a word of explanation, since it is easy to misread. Some reported values only match after being separated from the other values they were originally reported alongside — a mean split from its own confidence interval, say. `plausible_split` marks whether that separation is well-supported: `TRUE` when the split pieces still trace back to the same underlying variable via the output's own row labels, `FALSE` when no such link was found. A `FALSE` here is not necessarily wrong, but it is worth checking manually against the `source_file`/`analysis` columns before treating it as a confirmed match; `NA` means the value was never split in the first place, so the question does not apply.
 
 If your extracted paper has any results tables (not just narrative text), pass `include_tables = TRUE` to also check statistics reported only in a table's cells against the extracted output.
+
+## A record of the run {#provenance}
+
+A check that ran the code is itself a result that others may want to verify: which files were run, in what state, on which system, and what the run changed. The [TRACE](https://transparency-certified.github.io/trace-specification/) specification describes such a record as a *Transparent Research Object* (TRO). When the code is run (`execute = TRUE`), the module keeps everything such a declaration needs, so that one can be written later from a stored result. It does not write the declaration itself.
+
+**When each script ran.** `$run_results` has, for each script, `started_at` and `ended_at` (in ISO 8601 format, in UTC, to the millisecond) and `exit_status`, the exit status of the process that ran it (0 when it ended normally; `NA` when the process reported none, as at a time limit). A script that was run again in a later pass has the times of its last run.
+
+```{r}
+mo_good$run_results[, c("file_name", "outcome", "started_at", "ended_at", "exit_status")]
+```
+
+**Every file, before and after.** `$artifacts` has one row per file, with its `path`, `size` (in bytes), `sha256` hash, `mime_type` (by extension; `NA` when unknown) and, at three moments (`stage`):
+
+- `deposit`: the file as downloaded from the repository, with its address there in `source`;
+- `before_run`: the run folder just before the first script ran, after Metacheck's own changes, such as rewritten paths and unpacked archives;
+- `after_run`: only the files the scripts made (`status` `new`), changed (`changed`) or removed (`removed`); a file that did not change is the one listed before the run.
+
+The package libraries Metacheck installs in the run folder are left out, as are its own files there (the program that runs each script, and the `statistical_output/` folder). A file name in another encoding keeps its bytes, written as `<xx>`, so the table can be written as JSON. The hashes are computed without reading a whole file into memory: 10,001 files of together 500 MB took 3.9 seconds.
+
+```{r}
+table(mo_good$artifacts$stage)
+mo_good$artifacts[mo_good$artifacts$stage == "after_run",
+                  c("stage", "path", "size", "status")]
+```
+
+The two scripts of the good paper made two files: the plot that R saves to `Rplots.pdf` when a script draws a plot without opening a file for it, and the cleaned data file that `clean_data.R` writes, which the run placed in the run folder's `output/` folder.
+
+**What Metacheck changed.** `$modifications` has `sha256_before` and `sha256_after`, the hash of each changed script as downloaded and as it ran. `sha256_before` is `NA` when the script is not at the same path in both, as for a Quarto or R Markdown document, which runs from a file of its own beside it.
+
+**The system that ran the code.** `$environment` holds the version of Metacheck, the start and end of the check, R and the operating system (`host`), the `sandbox`, whether the network was off (`network_isolated`, `TRUE` only when every Docker run had `--network none`, as the process sandbox does not stop the network), `internet`, the time limits, and the Python that ran outside Docker with its version (`python_local`):
+
+```{r}
+str(mo_good$environment[c("metacheck_version", "host", "sandbox",
+                          "network_isolated", "timeout_per_script",
+                          "total_timeout")])
+```
+
+For a run in Docker, `$environment$docker` also has `runs`, the image and the full `docker run` arguments for each kind of run (`r_run`, `r_install`, `python_run`, `python_install`), and `images`, the ID, digests and creation time of each image and the R and Python versions it declares, read with `docker image inspect` without starting a container:
+
+```{r}
+#| eval: false
+mo_docker <- module_run(paper, "reproducibility_check",
+                        execute = TRUE, sandbox = "docker")
+mo_docker$environment$network_isolated
+#> [1] TRUE
+str(mo_docker$environment$docker, max.level = 3)
+#> List of 2
+#>  $ runs  :List of 1
+#>   ..$ :List of 3
+#>   .. ..$ kind : chr "r_run"
+#>   .. ..$ image: chr "ghcr.io/scienceverse/metacheck_r_large:latest"
+#>   .. ..$ args : chr [1:28] "run" "--rm" "--network" "none" ...
+#>  $ images:List of 1
+#>   ..$ :List of 7
+#>   .. ..$ image         : chr "ghcr.io/scienceverse/metacheck_r_large:latest"
+#>   .. ..$ id            : chr "sha256:1f40017e0b374f3005a1f321256352f778a3348603caf4d68c1557dc9a8e8623"
+#>   .. ..$ repo_digests  :List of 1
+#>   .. ..$ created       : chr "2026-11-02T22:18:45.421641209Z"
+#>   .. ..$ architecture  : chr "amd64"
+#>   .. ..$ r_version     : chr "4.6.1"
+#>   .. ..$ python_version: chr NA
+```
+
+In [batch mode](#batch-mode), each paper keeps its own record in `$per_paper`.
 
 ## The traffic light and what you get back
 
 | Light | Meaning |
 |---|---|
 | **green** | every script parses, its inputs resolve, the run order is unambiguous, no path rewrite is ambiguous, and (when executed) nothing errored |
-| **yellow** | some obstacle short of a full reproduction failure — a parse error, an unresolved input, an ambiguous path or order, a self-reproducible output file present with no R or Python code to run, or (when executed) a script that could not be tried or completed for a reason that says nothing about the code, such as `not_downloaded`, `needs_a_person`, `needs_internet` or `skipped_time_limit` |
-| **red** | a reproduction failure: code that errored or timed out when run, missing inputs that are *entirely* explained by size withholding, or SPSS/Stata data deposited without its syntax |
+| **yellow** | some obstacle short of a full reproduction failure — a parse error, an unresolved input, an ambiguous path or order, a self-reproducible output file present with no R or Python code to run, or (when executed) a script in the groups `dependency`, `time` or `not_checkable` (see [What the run shows about the code](#checked)), such as a script that ran out of time, whose package could not be installed, or that needs a key or a person, or a run in which no script ran to the end |
+| **red** | a reproduction failure: a script that stopped on an error of its code or the deposit (group `code_error`), missing inputs that are *entirely* explained by size withholding, or SPSS/Stata data deposited without its syntax |
 | **info** | no R or Python code and no self-contained output, but the module found something specific and actionable to say (e.g. Stata syntax with neither data nor an output log) |
 | **na** | genuinely nothing to check — no R or Python code, no self-contained output, no other-language code either |
 
-The static-only red condition is worth stating precisely, since it is easy to over-read: it fires when there **are** missing inputs and **every single one** of them is classified `withheld_size` — not merely when *some* inputs are size-withheld. Once code is actually executed (`execute = TRUE`), an execution error or timeout overrides the static signal and forces red regardless — a script that crashes on its own analysis is a genuine reproduction failure, whatever the static assessment said.
+The static-only red condition is worth stating precisely, since it is easy to over-read: it fires when there **are** missing inputs and **every single one** of them is classified `withheld_size` — not merely when *some* inputs are size-withheld. Once code is actually executed (`execute = TRUE`), an error of the code overrides the static signal and forces red regardless — a script that crashes on its own analysis is a genuine reproduction failure, whatever the static assessment said. A script that runs past the time limit is not: a slow analysis is not an error of the code, so a time-out gives yellow (before, a time-out alone made the light red, in 28 of 327 red reports on Metacheck's PsyArXiv and medRxiv report sites), and a run in which no script ran to the end can no longer be green.
 
-R code and Python code each get their own light by these rules, and the paper gets the more serious of the two (red before yellow before green). SPSS or Stata data without syntax then turns the paper's light red, whatever language its code is in.
+R code and Python code each get their own light by these rules, and the paper gets the more serious of the two (red before yellow before green). SPSS or Stata data without syntax then turns the paper's light red, whatever language its code is in, unless the deposit's own code reads that data file.
 
 | Element | What it contains |
 |---|---|
 | `$table` | one row per R or Python file: `file_path`, `parses`, `run_order`, `order_basis`, `depends_on`, `paths_rewritten`, `paths_ambiguous`, `setwd_removed` (for Python, the number of `os.chdir()` calls removed), `runnable`, `not_runnable_reason`, `unresolved_inputs`, `reads`, `writes`, `names_corrected`, `used_by`, `not_analysis_why`, `paper_link`, `repo_name` (the repository the file comes from, when a paper links several), and (when executed) `outcome`, `error_type`, `undefined_var`, `reason`, and `error_message` (for a script that did not run through, its error in at most 300 characters; see [Outcomes](#outcomes)) |
-| `$summary_table` | per-paper aggregates (`repro_code_n`, `repro_runnable`, `repro_missing_inputs`, `repro_deps`, `repro_ran_ok`, `repro_tests_reported`, `repro_tests_matched`; the first five add up the R and the Python counts), and, when executed, `repro_scripts_n` (the scripts with a result of their own), `repro_not_analysis_n` (files of software that were not run), `repro_not_downloaded_n`, and one `repro_fail_<reason>` column per reason (see [Outcomes](#outcomes)) |
-| `$run_results` | per-script execution record: `outcome`, `reason`, `error`, `error_type`, `undefined_var`, captured `stdout` / `stderr`, `elapsed` time, `script_lines`, `captures` (the raw captured R objects; always empty for Python) |
+| `$summary_table` | per-paper aggregates (`repro_code_n`, `repro_runnable`, `repro_missing_inputs`, `repro_deps`, `repro_ran_ok`, `repro_tests_reported`, `repro_tests_matched`; the first five add up the R and the Python counts), and, when executed, `repro_scripts_n` (the scripts with a result of their own), `repro_not_analysis_n` (files of software that were not run), `repro_not_downloaded_n`, one column per group of [What the run shows about the code](#checked) (`repro_ran_n`, `repro_code_error_n`, `repro_dependency_n`, `repro_time_n`, `repro_not_checkable_n`), and one `repro_fail_<reason>` column per reason (see [Outcomes](#outcomes)) |
+| `$run_results` | per-script execution record: `outcome`, `reason`, `checked` (the group, see [What the run shows about the code](#checked)), `error`, `error_type`, `undefined_var`, captured `stdout` / `stderr`, `elapsed` time, `script_lines`, `captures` (the raw captured R objects; always empty for Python), and `started_at`, `ended_at` and `exit_status` (see [A record of the run](#provenance)) |
 | `$install_results` | per-dependency install record: `package`, `source`, `installed`, `message`, `via_archive`, `category` (for Python, always `FALSE` and `NA`) |
 | `$recorded_versions` | the recorded package versions the run used (see [Recorded package versions](#recorded-versions)); `NULL` when none were used |
 | `$stat_output` | per-file extracted statistical output: the structured JSON document and the flattened result rows |
 | `$match_table` | the full `match_reported_output()` result, when there was output to match against |
-| `$modifications` | per-file modification detail: `file_name`, `change_type`, `detail` — path rewrites (`path_rewrite`) and names spelled otherwise than in the deposit (`name_corrected`), listed even when `execute = FALSE`, and, when executed, among others: `setwd()` or `os.chdir()` removal (`setwd_removed`), font substitution (`font_replaced`, R only), added `library()` calls (`library_injected`, R only), a script loaded first (`loaded_first`), `groundhog`, `checkpoint` or `renv` calls replaced (`env_call_replaced`), Windows paths given `/` (`windows_path`), R's old defaults (`old_default`), Stan code given the syntax of Stan 2.33 and later (`stan_syntax`), a deposit copy used for a Git LFS pointer (`lfs_pointer`), and the later runs of [Running scripts again](#running-again) (`run_again`, `output_copied`, `file_placed`). Empty when nothing needed modifying |
+| `$artifacts` | (only when `execute = TRUE`) one row per file at three moments, as downloaded, just before the run and after it, with its size and SHA-256 hash — see [A record of the run](#provenance) |
+| `$environment` | (only when `execute = TRUE`) the system that ran the code — see [A record of the run](#provenance) |
+| `$modifications` | per-file modification detail: `file_name`, `change_type`, `detail`, and (when executed) `sha256_before` and `sha256_after`, the hash of the script as downloaded and as it ran — path rewrites (`path_rewrite`) and names spelled otherwise than in the deposit (`name_corrected`), listed even when `execute = FALSE`, and, when executed, among others: `setwd()` or `os.chdir()` removal (`setwd_removed`), font substitution (`font_replaced`, R only), added `library()` calls (`library_injected`, R only), a script loaded first (`loaded_first`), `groundhog`, `checkpoint` or `renv` calls replaced (`env_call_replaced`), Windows paths given `/` (`windows_path`), R's old defaults (`old_default`), Stan code given the syntax of Stan 2.33 and later (`stan_syntax`), a deposit copy used for a Git LFS pointer (`lfs_pointer`), calls that need a screen replaced (`screen_call_replaced`, R only), a package an error named that was installed for a later run (`package_installed`), a write to an absolute path or above the top of the repository sent to `output/` (`write_redirected`), and the later runs of [Running scripts again](#running-again) (`run_again`, `output_copied`, `file_placed`). Empty when nothing needed modifying |
 | `$report` | formatted report sections, including per-script output and the self-reproducible JASP/jamovi results; the R sections come first, then a "Python code" section when there is Python code. When a paper links several repositories, a line per repository gives its scripts and how many ran to the end, so a reader can see when failures lie in software by others |
 | `$summary_text` | plain-text bulleted summary, as one text also when the paper has R and Python code |
 | `$checklist_section` | (only when `execute = TRUE`) the section the checklist report (`report_type = "checklist"`) shows for this check: how the scripts were run, what happened to each script in run order, other problems in the files, how many of the paper's reported tests were found in the output of the code, and, when scripts did not run to the end, guidance under "How to make your code run on another computer" (see below) |
@@ -810,7 +1109,21 @@ R code and Python code each get their own light by these rules, and the paper ge
 
 ### Guidance for the authors
 
-When scripts did not run to the end, the checklist section guides the authors in making their code run, under the heading "How to make your code run on another computer". Each problem gets a block: what is wrong, the scripts it affects with the file, package or object involved, why the script fails, and the steps to fix it, written so that a student can follow them. The blocks come in the order in which to fix them, because a problem near the top can cause the ones below it: a file another script should have made, files missing from the deposit, a location that exists only on the authors' computer, a renamed file, a file only inside a zip file, code written for older versions of its packages (with how to record the versions with `renv` or `pip freeze`), a package that could not be installed (with the successor of a package removed from CRAN, such as `sf` or `terra` for `rgdal`), a program or other software the code needs, an API key, a Microsoft Access database, something the script does not create or load itself, a syntax error, the time and memory limits, downloads, and a person's choice. Where the output does not show the cause, the block says so.
+When scripts did not run to the end, the checklist section guides the authors in making their code run, under the heading "How to make your code run on another computer". Each problem gets a block: what is wrong, the scripts it affects with the file, package or object involved, why the script fails, and the steps to fix it, written so that a student can follow them. The blocks come in the order in which to fix them, because a problem near the top can cause the ones below it: a file another script should have made, files missing from the deposit, a location that exists only on the authors' computer, a renamed file, a file only inside a zip file, code written for older versions of its packages (with how to record the versions with `renv` or `pip freeze`), a package that could not be installed (with the successor of a package removed from CRAN, such as `sf` or `terra` for `rgdal`), a program or other software the code needs, a setting from the authors' computer such as an API key or the place of restricted data, code for one platform only, a Microsoft Access database, something the script does not create or load itself, a syntax error, the time and memory limits, a file of a Python package that must be started as a module, downloads, and a person's choice. Where the output does not show the cause, the block says so.
+
+The advice fits the language and the cause. For a Python package that could not be installed, the block asks to list it in `requirements.txt`, and to say how to install it when it is not on PyPI; for an R package that is not on CRAN, to install it in the code or name the command in the README (`remotes::install_github()`, `BiocManager::install()`); for one that could not be built, to name the software outside R it needs. Advice about something a script does not define is written in Python for Python scripts and notebooks. A missing file that a script makes under a name it builds (`sprintf("fullfit_%s.rds")`, an f-string), or that a script in a language that is not run makes (a Stata `.do` file's `export delimited`), is said to be made by that script, rather than the authors being asked to find it on their computer. The list of packages that "were installed" holds only those that were.
+
+For the folder of seven scripts in [What the run shows about the code](#checked), the blocks for code for one platform and for a file of a Python package read:
+
+```{r}
+#| results: asis
+guidance <- strsplit(mo_groups$checklist_section, "\n")[[1]]
+start <- grep("^\\*\\*A script runs only on one platform", guidance)
+cat(guidance[start:(start + 4)], sep = "\n")
+cat("\n")
+start <- grep("^\\*\\*A script is part of a package", guidance)
+cat(guidance[start:(start + 4)], sep = "\n")
+```
 
 ## Options
 
@@ -832,7 +1145,7 @@ When scripts did not run to the end, the checklist section guides the authors in
 | `local_path`, `local_only` | | `local_path` adds the files in a local folder; `local_only = TRUE` skips the online repository lookups. With a paper, `local_path` alone does not replace the repository the paper links to: that repository is still downloaded, and its scripts run alongside the local ones, so a local and an online version of the same script can both run. Give both to run only the local files |
 | `model`, `params` | | passed on to the internal `data_check` run; since this module runs `data_check` with the use of a language model turned off, they have no effect at present |
 | `cache` | `FALSE` | forwarded to the internal `data_check`/`code_check` runs: keep downloaded files in the persistent on-disk cache and reuse them on later runs |
-| `download`, `skip_types`, `peek_zips`, `max_file_size`, `max_download_size` | (same as `data_check`'s own defaults) | forwarded to the internal `data_check` run — see the [Data Check](mod-data-check.qmd) chapter for what each one controls |
+| `download`, `skip_types`, `peek_zips`, `max_file_size`, `max_download_size` | (same as `data_check`'s own defaults) | forwarded to the internal `data_check` run, and `max_file_size` and `max_download_size` also to the internal `code_check` run (which used its own defaults before) — see the [Data Check](mod-data-check.qmd) chapter for what each one controls. All three checks share one download budget per repository (see [Code Check](mod-code-check.qmd#downloading-and-options)) |
 | `skip_on_api_limit` | `FALSE` | give up immediately on a confirmed API rate limit instead of waiting, forwarded to the internal repository/data/code checks |
 | `tables_dir` | `NULL` | a directory of per-paper `.rds` files from a prior full corpus build (written by the internal `capture_module_tables()`); when set, a reproducibility-only re-run reads that paper's already-computed `data_check`/`code_check` results from disk instead of re-running them |
 

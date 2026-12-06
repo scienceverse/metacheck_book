@@ -50,9 +50,16 @@ Beyond listing files, `repo_check` runs a set of checks on what it finds:
 - whether an OSF **registration** points at a closed or inaccessible source project; and
 - whether the repository holds **files that do not belong in it**, such as the `__MACOSX` folder a Mac adds to a zip (see [below](#files-that-do-not-belong-in-a-repository)).
 
-It also says **whose deposit each link is**: the authors' own, made for this paper or for earlier work, someone else's data or code that the paper reuses, or not a deposit at all, such as a preprint (see [Whose deposit is each link?](#whose-deposit-is-each-link)).
+It also says **whose deposit each link is**: the authors' own, made for this paper or for earlier work, someone else's data or code that the paper reuses, or not a deposit at all, such as a preprint (see [Whose deposit is each link?](#whose-deposit-is-each-link)). **Only the deposits that are this paper's own are checked**: a deposit that holds other people's work, or the authors' earlier work, is listed with the reason, but its files are not counted, and `code_check`, `data_check` and `reproducibility_check` do not check them (see [Only the paper's own deposits are checked](#only-the-papers-own-deposits-are-checked)).
 
-The most recently added platforms are the repositories that run **EPrints**, **Invenio** and **CKAN**, and many more installations of DSpace and Dataverse: 557 repository installations in all, up from 250. The [table below](#repositories-it-searches) lists every platform.
+Beyond repositories that hold folders of files, `repo_check` also recognises:
+
+- **links to file-sharing services** such as Google Drive, Dropbox and OneDrive, which are not repositories; each gets a warning (see [Links to file-sharing services](#links-to-file-sharing-services));
+- **the supplementary files a publisher hosts with the article**, for a paper read from the publisher's XML (see [Supplementary files hosted by the publisher](#supplementary-files-hosted-by-the-publisher));
+- **replication packages at ICPSR and openICPSR**, **R packages on CRAN**, and **deposits in archives for sequence and expression data** (GEO, SRA, ENA, DDBJ, ArrayExpress). These are read to tell whose they are, and the authors' own are listed, but their files are not checked (see [Deposits that are listed but not checked](#deposits-that-are-listed-but-not-checked));
+- **Handle links** (`hdl.handle.net/...`), which are followed to the repository they lead to.
+
+The most recently added sources are ICPSR, the sequence and expression archives, CRAN, Handle links, file-sharing services and publishers' supplementary files. Before them came the repositories that run **EPrints**, **Invenio** and **CKAN**, and many more installations of DSpace and Dataverse: 557 repository installations in all. The [table below](#repositories-it-searches) lists every platform.
 
 ::: callout-note
 This module makes **live network calls** to the linked repositories. You need an internet connection to run the code below.
@@ -107,7 +114,7 @@ mo$summary_table
 | GitHub | `github_links()` | `github_tree_files()` — one repo-metadata + one full-tree API call, listing the repository in full | github.com (single service) |
 | GitLab | `gitlab_links()` | `gitlab_tree_files()` | gitlab.com (single service) |
 | ResearchBox | `rbox_links()` | `rbox_file_download()` (downloads and unzips the box) | researchbox.org (single service) |
-| DSpace (legacy) | `dspace_links()` | `psycharchives_file_download()` (DSpace's older REST API; lists without downloading) | PsychArchives and 14 other installations still running this API version |
+| DSpace (legacy) | `dspace_links()` | `psycharchives_file_download()` (DSpace's older REST API; lists without downloading) | PsychArchives (also a deposit given only by its DOI, see below) and 14 other installations still running this API version |
 | DSpace 7 | `dspace7_links()` | `dspace7_file_download()` (DSpace 7's newer REST API; lists without downloading) | 166 installations, including Cornell's eCommons, Georgia Tech's Digital Repository, and ETH Zürich's Research Collection |
 | Zenodo and other Invenio repositories | `zenodo_links()`, `invenio_links()` | `zenodo_info()` | zenodo.org and 39 other installations of Invenio, among them Caltech's, CERN's, TU Wien's and Hamburg's |
 | Dataverse | `dataverse_links()` | `dataverse_info()` / `dataverse_file_download()` | 169 independent installations, including Harvard Dataverse, DataverseNL, and the DANS Data Stations |
@@ -119,12 +126,194 @@ mo$summary_table
 | Mendeley Data | `mendeley_links()` | `mendeley_info()` | data.mendeley.com (single service) |
 | DataONE | `dataone_links()` | `dataone_info()` | a federation of independently-run repositories; 5 member nodes recognised, including the Arctic Data Center and KNB |
 | LDbase | `ldbase_links()` | `ldbase_info()` (reads the public web pages; see below) | ldbase.org (single service), including LDbase DOIs (prefix 10.33009) |
+| any of the above, cited by its Handle | `handle_links()` | the listing of the repository the Handle leads to | Handle links (`hdl.handle.net/...`) that lead to a DSpace, Dataverse or Figshare installation read here (see [below](#handle-links)) |
+
+Three further sources are read only to tell whose deposit each is. Their files are never listed or checked (see [Deposits that are listed but not checked](#deposits-that-are-listed-but-not-checked)):
+
+| Source | Link finder | Record read with | Coverage |
+|---|---|---|---|
+| ICPSR | `icpsr_links()` | `icpsr_info()` (DataCite's record) | ICPSR's curated studies, and openICPSR, which holds the AEA Data and Code Repository of the American Economic Association's journals |
+| Sequence and expression archives | `seq_archive_links()` | `seq_archive_info()`, `seq_archive_size()` | NCBI's GEO; the INSDC archives (BioProject, SRA, ENA, DDBJ); EBI's ArrayExpress |
+| CRAN | `cran_links()` | `cran_info()` (crandb, the CRAN package database) | R packages on CRAN, also archived ones |
 
 DSpace, Dataverse, EPrints, Invenio, CKAN and Figshare each recognise more than one address because the same software (or, for Figshare, the same underlying service under a branded address) is run by many organisations. The installations were found by asking DataCite for all 4,587 repositories that register DOIs with it, sampling up to 10 DOIs of each that runs one of these programs, and checking each address the way Metacheck reads it. The list is maintained, not exhaustive — an installation not yet on it simply goes unrecognised rather than misidentified, so it is always safe to ask for one to be added. To find DSpace 7 deposits, `dspace7_links()` looks up online only the DOIs under a prefix that a DSpace 7 repository uses, so a reference list full of DOIs costs few requests (in the reference lists of 13,706 papers, 78 lookups).
 
 ### Publications in a repository are not deposits
 
 Many of these repositories also hold papers, books and theses. A link to such a publication is not a deposit of data or code, so `repo_check` leaves it out with its files. DataCite's record of a DOI gives its resource type, so a DOI that DataCite calls a publication (for example a journal article, a dissertation or a text) is not looked up further. After reading, a DSpace, EPrints or Invenio record (Zenodo's included) whose own type says it is a publication, and that holds no data or code file, is left out too. When the only other file of such a record is a zip, the zip's list of files is read first: a report on Zenodo whose zip holds only its citation files is a publication, while a preprint on Zenodo with its data is kept. A paper whose only links are publications has no repositories. The publication is still listed in the `ownership` table (see [below](#whose-deposit-is-each-link)), with its title and type, as "a publication, not a deposit".
+
+### PsychArchives deposits given only as a DOI
+
+A PsychArchives deposit is often cited by its DOI ("https://doi.org/10.23668/psycharchives.12959"). The number in such a DOI is not the number of the deposit's page (this DOI leads to handle 20.500.12034/8459), so `dspace_links()` asks DataCite where each DOI with the prefix 10.23668 leads, and keeps the address when it is on PsychArchives or another installation of the older DSpace. This needs an internet connection:
+
+```{r}
+paper <- test_paper(text = "Data are available at https://doi.org/10.23668/psycharchives.12959.")
+dspace_links(paper)$href
+```
+
+### Handle links
+
+A Handle (`hdl.handle.net/<prefix>/<suffix>`) is a permanent link, like a DOI, that many institutional repositories give their records. `handle_links()` asks the Handle system's public service where each Handle in the paper leads. When it leads to a repository `repo_check` reads (a DSpace installation such as Stirling's DataSTORRE, a Dataverse such as DataverseNL or Borealis, or an institutional Figshare), the link is checked as a link to that address. A Handle that leads elsewhere, such as a thesis or an article in an institutional repository, is left out. In a sample of 40 Handle links from 19 sets of papers, 36 could be followed and 12 led to a repository read here.
+
+```{r}
+paper <- test_paper(text = "Data: http://hdl.handle.net/11667/195")
+handle_links(paper)[, c("handle", "href", "repo_type")] |>
+  knitr::kable()
+```
+
+`href` is the address the Handle leads to, `repo_type` the kind of repository, and `handle` the link as the paper gives it. Handles in the reference list are followed too, and the step that decides [whose deposit each link is](#whose-deposit-is-each-link) finds the sentence that cites the deposit through its Handle.
+
+### Links to file-sharing services
+
+Google Drive, Dropbox and similar services are not repositories: the files can be changed or deleted at any time, they get no DOI, and the link stops working when the account is closed. `file_share_links()` finds links to Google Drive (with Google Docs, Sheets and Slides), Dropbox, OneDrive and SharePoint, Box, WeTransfer, MEGA, iCloud Drive, Baidu Netdisk and SURFdrive, in the text and in the reference list. Google Forms, a survey tool, is not included, and a link inside an Internet Archive address is an archived copy and is not included either.
+
+```{r}
+paper <- test_paper(text = c(
+  "Data are on https://drive.google.com/drive/folders/1AbCdEf.",
+  "The analysis script is at https://www.dropbox.com/s/abc123/code.R?dl=0."))
+file_share_links(paper)[, c("service", "href")] |>
+  knitr::kable()
+```
+
+`repo_check` does not read the files behind these links. It names each link in the report under "File-sharing services", advises a stable repository such as Zenodo, counts the links in `summary_table$file_share_n`, and makes the traffic light yellow, also for a paper that links no repository at all:
+
+```{r}
+mo_share <- module_run(paper, "repo_check")
+mo_share$traffic_light
+cat(mo_share$summary_text)
+```
+
+In 18,708 papers from 19 sets of papers, 48 had such links (53 links), about half of them to the authors' own data, code or materials.
+
+### Deposits that are listed but not checked
+
+Three sources hold deposits whose files `repo_check` does not check. It reads each deposit's record, to decide whose deposit it is (see [Whose deposit is each link?](#whose-deposit-is-each-link)), lists the authors' own in a section of the report, and counts them in the summary table:
+
+| Source | Why the files are not checked | Section of the report | Count in `summary_table` |
+|---|---|---|---|
+| ICPSR and openICPSR | ICPSR's website answers automatic requests with a check meant for a web browser, also after logging in | "Replication packages at ICPSR" | `icpsr_own_n` |
+| sequence and expression archives | they hold raw data, such as sequencing reads, in their own formats; an analysis starts from tables made from them | "Sequence and expression archives" | `archive_own_n` |
+| CRAN | CRAN checks its packages itself, and a package is not the paper's analysis | "R packages on CRAN" | `cran_own_n` |
+
+#### ICPSR and openICPSR
+
+`icpsr_links()` finds replication packages in openICPSR, including the AEA Data and Code Repository of the American Economic Association's journals, and ICPSR's curated studies. It recognises their DOIs (`10.3886/E195681V1`, `10.3886/ICPSR04652.v7`), openICPSR project pages and ICPSR study pages:
+
+```{r}
+paper <- test_paper(text = "Data and code: https://doi.org/10.3886/E195681V1")
+links <- icpsr_links(paper)
+links[, c("link", "doi", "href")] |>
+  knitr::kable()
+```
+
+`icpsr_info()` reads each deposit's record from DataCite. It takes the addresses `icpsr_links()` gives in `href` (or a data frame, with the addresses in the column `id_col`), shows a progress bar when you pass one as `pb`, and with `cache = TRUE` keeps each answer for the rest of the R session:
+
+```{r}
+info <- icpsr_info(links$href)
+info[, c("doi", "title", "creators", "publication_date", "resource_type", "related", "error")] |>
+  knitr::kable()
+```
+
+`related` lists the works the record relates to, as `<relation>:<DOI>` pairs, and `error` is "unfound" when DataCite has no such DOI. A study whose creators include none of the paper's authors is someone else's data, also when the sentence presents it as shared ("All data ... have been made publicly available via ICPSR", a common text of the open-data badge, for reused studies such as MIDUS). ICPSR relates a study to every publication that used it (376 for MIDUS), so only a relation that says the deposit is a supplement to the paper counts as the record naming the paper.
+
+#### Sequence and expression archives
+
+`seq_archive_links()` finds deposits in NCBI's Gene Expression Omnibus (GEO series, `GSE...`), the INSDC archives (BioProject `PRJNA...`, `PRJEB...`, `PRJDB...`; SRA, ENA and DDBJ studies `SRP...`, `ERP...`, `DRP...`), and EBI's ArrayExpress (`E-MTAB-...` and the like), mostly named by their accession number rather than by a link:
+
+```{r}
+paper <- test_paper(text = c(
+  "RNA-seq data are deposited in GEO (GSE149523).",
+  "Reads are available at the SRA under BioProject PRJNA770129.",
+  "Expression data are in ArrayExpress (E-MTAB-6487)."))
+links <- seq_archive_links(paper)
+links[, c("accession", "repo_type", "href")] |>
+  knitr::kable()
+```
+
+A run, experiment, sample or submission number counts as the study it belongs to, but only in a sentence that names no study, and then only the first one, because the runs in one sentence belong to one study. The argument `max_n` (default 25) is the largest number of accessions kept per paper; a paper that names more keeps the ones in sentences that deposit data first.
+
+`seq_archive_info()` reads each record: a GEO series from GEO, an INSDC study from ENA's portal, an ArrayExpress experiment from BioStudies. It takes the same arguments as `icpsr_info()`:
+
+```{r}
+info <- seq_archive_info(links$href)
+info[, c("accession", "title", "creators", "organisation", "related", "error")] |>
+  knitr::kable()
+```
+
+GEO gives its contributors and the DOIs of the papers the series belongs to (`related`), ArrayExpress its authors and paper, and the INSDC archives only the submitting institute (`organisation`). The institute counts as the authors' only when the record names no people and the sentence does not say the data come from elsewhere. `error` is "unfound" when the archive has no such record, and "unreachable" when the archive did not answer (no connection, a time-out, too many requests, or a server error). The difference matters: an "unreachable" deposit is not reported as one that does not exist.
+
+`seq_archive_size()` says how much each deposit holds, without downloading anything: an INSDC study's runs and their total size, a GEO series' samples and the size of its supplementary files, an ArrayExpress experiment's files. It takes the table `seq_archive_info()` returns:
+
+```{r}
+seq_archive_size(info) |>
+  knitr::kable()
+```
+
+`units` is the number of runs, samples or files, `unit` says which, and `bytes` is the total size, or NA when the archive does not say. The report shows this in the column "Holds", for example "24 samples, 2.6 MB" for the GEO series above. On 59 hand-labelled mentions from 19 sets of papers, the decision whether such a deposit is the paper's own was right for 58.
+
+When files that the code reads are missing and the authors deposited raw data in such an archive, [code_check](mod-code-check.qmd) adds a sentence suggesting that tables made from the raw data (for example count tables or alignments) be deposited as well, so the analysis can be rerun without the processing pipeline.
+
+#### R packages on CRAN
+
+`cran_links()` finds links to R packages on CRAN in their usual forms: the package page (`https://CRAN.R-project.org/package=<name>`, `cran.r-project.org/web/packages/<name>/index.html`), a file of the package such as its manual or a vignette, and the package DOI (`10.32614/CRAN.package.<name>`):
+
+```{r}
+paper <- test_paper(text = c(
+  "Our package is on CRAN: https://CRAN.R-project.org/package=metacheck.",
+  "Models were fitted with https://cran.r-project.org/web/packages/lme4/index.html.",
+  "Equivalence tests used TOSTER (https://doi.org/10.32614/CRAN.package.TOSTER)."))
+links <- cran_links(paper)
+links[, c("link", "package", "href")] |>
+  knitr::kable()
+```
+
+`cran_info()` reads each package's record from crandb, the CRAN package database, also for a package that was removed from CRAN and archived. It takes the same arguments as `icpsr_info()`:
+
+```{r}
+info <- cran_info(links$href)
+info[, c("package", "title", "version", "publication_date", "error")] |>
+  knitr::kable()
+```
+
+`creators` (not shown) lists the package's authors. Metacheck itself is not on CRAN, so its row has the error "unfound". CRAN requires a package to list its authors, and that list settles whose package it is: a package without one of the paper's authors is someone else's code, however many authors it has. A package by the paper's authors is the paper's own when the paper presents it (the sentence says it is available, hosted, or theirs, or a word of the paper's title is the package's name), and their earlier code when the paper only uses it. On 40 hand-labelled links from 19 sets of papers, all 40 were right.
+
+#### What `repo_check` does with them
+
+`test_paper()` makes a paper without authors, so a package or study it links is always someone else's. Two articles from the [papers repository](papers-databases.qmd), read from the publisher's XML, show what happens with the authors' own. A *PLOS ONE* article links its replication package at openICPSR, whose record names the article, and links no other repository:
+
+```{r}
+plosone <- papers_load("plosone_xml_publisher", cache = TRUE)
+ivf <- plosone[["plosone.0330122"]]
+ivf$info$title
+
+mo_icpsr <- module_run(ivf, "repo_check")
+mo_icpsr$traffic_light
+cat(mo_icpsr$summary_text)
+mo_icpsr$summary_table[, c("repo_n", "icpsr_own_n", "repo_own")] |>
+  knitr::kable()
+mo_icpsr$ownership[, c("repo_url", "ownership", "ownership_reason")] |>
+  knitr::kable()
+```
+
+The deposit is the authors' own for this paper, and it is listed but not checked, so there are no repository files (`repo_n` is 0) and the light is "na".
+
+A *PLOS Biology* article presents the authors' R package `rstoat`, which is on CRAN, and links its GitHub repository and a Zenodo deposit as well:
+
+```{r}
+plosbio <- papers_load("plosbio_xml_publisher", cache = TRUE)
+stoat <- plosbio[["plosbio.3001460"]]
+stoat$info$title
+
+mo_pkg <- module_run(stoat, "repo_check")
+mo_pkg$traffic_light
+cat(mo_pkg$summary_text)
+mo_pkg$summary_table[, c("repo_n", "cran_own_n", "repo_own")] |>
+  knitr::kable()
+mo_pkg$ownership[, c("repo_url", "ownership", "ownership_reason")] |>
+  knitr::kable()
+```
+
+The package on CRAN is the authors' own, and it is listed but not checked. The GitHub repository and the Zenodo deposit are checked as usual, and the package is added to the summary. The authors' own deposits in sequence archives are returned in `$archive_deposits` (one row per deposit, with `accession`, `archive` and `repo_url`). Deposits of other people in all three sources are listed in "Whose Deposits", like any other deposit.
 
 ### Links damaged when the PDF was read
 
@@ -160,6 +349,26 @@ module_run(paper, "repo_check", osf_max_requests = Inf)          # or no limit a
 ```
 
 `osf_info()`, which lists an OSF project, has the same limit as `max_requests`, but without a limit by default, so `osf_file_download()` still lists and downloads a whole project.
+
+### OSF listings the OSF refused in part
+
+When many people use it, the OSF sometimes refuses a request for one folder or component of a project, or sends back a short answer, while the rest of the project arrives. Earlier versions went on with the files that did arrive and said nothing, so in one paper `code_check` found 3 code files instead of 24, and told the authors that 13 files their scripts load were missing. Now `osf_info()` waits 30 seconds and asks once more for the folders that failed. A server error (HTTP 500, 502, 503 or 504) is asked again at once, and a refusal as "forbidden" (HTTP 403) counts as such a failure for a project the OSF has already shown to be public. What still fails is reported:
+
+- in `$partial_repos`, which has a column `reason`: "request limit" for a project cut at `osf_max_requests`, or "refused by the OSF";
+- in `$ownership`, where `listing_short` is TRUE for that project;
+- in the report's section "Partly Listed Repositories".
+
+`code_check` and `data_check` name the projects listed in part, and the repositories that could not be listed at all (`$gated_repos`), in a section "Repositories not listed in full", and their light is then at least yellow.
+
+### One OSF project is one repository
+
+An OSF project can be written in several ways: `https://osf.io/w4qj6`, `osf.io/W4QJ6`, its DOI `10.17605/OSF.IO/W4QJ6`, its page `https://osf.io/w4qj6/overview`, with a view-only key, or as a link to one file in it. `repo_check` treats all of these as one repository, so it is listed, checked and counted once. The link with the view-only key is kept, because only that link opens a private project. More generally, one address written in two ways is one repository: "https://osf.io/a8yhw" and "osf.io/a8yhw", "github.com/x" and "www.github.com/x", a DOI with and without "https://doi.org/". Apart from an OSF identifier, capital letters inside a name still make two addresses.
+
+When a paper links both an OSF project and a registration made from it, the project is listed once: of the project's own files and the registration's copy, the larger group is kept, and on a tie the project's.
+
+### What is recorded for each OSF file
+
+For each OSF file, `$table` records the component it is in (`osf_node`) and, for a storage that was listed in full, the size and number of files of that storage (`storage_size`, `storage_n`). [data_check](mod-data-check.qmd) and [code_check](mod-code-check.qmd) use these to decide whether to download a storage as one zip, which is much faster than file by file for a large project: a GitHub repository linked to an OSF project with 10,313 files took more than two hours one file at a time, and about 5 minutes as one archive. The totals are counted only from storages listed in full, so a paper that links six single files of a large project downloads those six files, not the project's whole storage. Files of a storage that the OSF project links from elsewhere (such as a GitHub repository) are kept apart from the files of OSF Storage under the same path.
 
 ### GitHub repositories are listed in full
 
@@ -197,6 +406,8 @@ A repository that is linked but cannot be retrieved is kept, as a repository tha
 
 A view-only link (an OSF address ending in `?view_only=` and a key) lets anyone with the link see the files of a private OSF project. Such links are made for peer review, and a paper that keeps them after publication often links the same project twice: once plainly, and once with the view-only key. `repo_check` reads the files through the view-only link and checks the project once. The plain link to the same project is left out, so it is not reported as a repository that could not be checked ("private"), and not counted as a second repository. The summary and report name the project instead: "The OSF project ... is private. Metacheck examined the files through the view_only link. As the preprint is public, and the OSF Files are accessible to anyone, consider making the OSF project public." The traffic light is then not green. The summary table counts these projects in `repo_view_only`, and the result's `$view_only` table lists, for each paper, the view-only link (`repo_url`) and the project it leads to (`project`).
 
+A preregistration shared with a view-only link is read through that link too. The OSF does not say, through a view-only key, which project a registration was made from, so `repo_check` asks for the registration once more without the key. A [closed source project](#osf-registrations-follow-their-source-project) is then still reported, and the preregistration itself is not reported as a private repository that could not be checked.
+
 Private ResearchBox boxes are treated the same way. A box linked without its passcode that ResearchBox does not show is counted as a repository that could not be checked, and the authors are told that readers cannot open it: to make the box public, or to link its full peer-review link. A box read through its peer-review link is named as private, unless ResearchBox says it is public, and counted in `repo_view_only`; the traffic light is then yellow. The report's heading for both is "Private repositories checked through a view-only or peer-review link".
 
 Some links are recognised but lead to no single repository:
@@ -204,6 +415,62 @@ Some links are recognised but lead to no single repository:
 - a link to a **GitHub account or organisation** (`https://github.com/OneZoom/`) instead of to one repository is reported as "links to a GitHub account, not to a specific repository"; a GitLab address with one path segment is reported the same way;
 - a **Dryad sharing link** (`datadryad.org/stash/share/...`), made for reviewers before publication, is followed to the dataset it leads to, and `dryad_links()` finds such links in the text. A sharing link that leads nowhere is reported as "private or expired Dryad sharing link";
 - an **OSF registration's licence** is looked up for the project it was made from, since that is where its files are listed from; a project that is closed or has no licence takes the registration's licence.
+
+## Supplementary files hosted by the publisher
+
+Many journals host supplementary files with the article itself, apart from any repository. A paper read from a PDF does not say which supplementary files exist, but a paper read from the publisher's XML does (see [Reading a Paper](reading-a-paper.qmd)). For such a paper, `repo_check` lists the supplementary files in a section of their own, "Supplementary files hosted by the publisher".
+
+We read an article of *Royal Society Open Science* in the XML that Europe PMC provides (this needs an internet connection):
+
+```{r}
+xml_file <- file.path(tempdir(), "PMC8568063.xml")
+download.file("https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8568063/fullTextXML",
+              xml_file, quiet = TRUE, mode = "wb")
+paper <- read(xml_file)
+```
+
+`supplement_links()` gives one link for each paper whose XML lists supplementary files: the article's DOI link, which stands for "the supplementary files the publisher hosts with this article". A paper without them gets no row.
+
+```{r}
+supplement_links(paper) |>
+  knitr::kable()
+```
+
+`supplement_files()` lists the files, each with the address it can be downloaded from, when there is one:
+
+```{r}
+supp <- supplement_files(paper)
+supp[, c("file_name", "source", "page_url", "holds")] |>
+  knitr::kable()
+```
+
+The XML gives a file's name, but seldom its web address. `supplement_files()` looks for an address in two places:
+
+1. **The address in the XML.** PLOS and the journals on Ubiquity's platform give each file its own DOI, which leads to the file; `source` is then "address in the XML".
+2. **Europe PMC.** When the article is in PubMed Central, Europe PMC gives all its supplementary files as one zip file, also for an article whose XML came from Wiley or SAGE. That is the case here: the article's single supplementary file, its review history, is in `PMC8568063_supplementary_files.zip`, and `holds` lists the files the XML names for that zip. `page_url` is the page a reader can get the files from.
+
+Wiley and SAGE refuse automatic downloads, so their files are listed with the page a reader can get them from (`page_url`), without a download address (`file_url` NA, `source` "no address for automatic download"). With `lookup = FALSE`, `supplement_files()` asks the web nothing: it does not ask Europe PMC for the article's copy, or a file's DOI for its name and size. With `cache = TRUE`, Europe PMC's answers are kept in the lasting cache (see [Caching](caching.qmd)).
+
+`repo_check` does the same:
+
+```{r}
+mo_supp <- module_run(paper, "repo_check")
+mo_supp$traffic_light
+cat(mo_supp$summary_text)
+mo_supp$supplement_files[, c("file_name", "file_kind", "copy_of", "file_url")] |>
+  knitr::kable()
+```
+
+A publisher's page is not a repository. The supplementary files are not counted among the repositories' files, get no advice about READMEs, zip files or file names, and do not change the traffic light. A paper with supplementary files and no link to a repository still has "no links to repositories". `summary_table$supplement_n` counts the files.
+
+A supplementary file that is also in a repository the paper links to (the same name, ignoring capital letters, and the same size where both sizes are known) is a copy: its `copy_of` names the repository file, and it is listed but not downloaded or checked a second time. Europe PMC's zip is a copy when every file the XML lists for it is. The other files that can be downloaded are added to `$table`, so `data_check` and `code_check` read a supplementary data file or script like one in a repository:
+
+```{r}
+mo_supp$table[mo_supp$table$repo_type %in% "supplement", c("repo_url", "file_name")] |>
+  knitr::kable()
+```
+
+In 600 papers read from publisher XML, supplementary files were listed for 94% of 150 papers in journals of the British Ecological Society (Wiley), 7% of 150 *Psychological Science* papers (SAGE, which lists them in few of its XML files), and 5% of 300 papers of other publishers. Most supplementary files are text: of the files in the British Ecological Society papers, 106 were Word documents and 61 PDFs, against 10 Excel files, 6 zips, 3 CSV files and 2 R scripts.
 
 ## Study grouping
 
@@ -214,6 +481,48 @@ Some links are recognised but lead to no single repository:
 - `data_group_llm()` assigns each file to a study `group`, using deterministic path/repo-split rules first and falling back to an LLM (`llm_use(TRUE)`) only when those are ambiguous — see the [LLMs](llms.qmd) chapter. Root-level files that are collection-wide by nature (a top-level README, `ro-crate-metadata.json`, or LICENSE) are excluded from grouping, since they don't belong to any one study.
 
 This pass is **preliminary**: `repo_check` never downloads file contents (except where a platform's own listing call requires it, like ResearchBox), so it classifies from names and paths only. [data_check](mod-data-check.qmd) reclassifies afterwards using file *contents* too, and its classification is authoritative for where a file is placed in a paper's structure. `repo_check`'s own pass exists to power its own report — the file-naming check, the classification dropdown, and the study/repository mismatch check below.
+
+### The counts come from the same classification
+
+The counts per repository in the summary table (`files_data`, `files_code`, `files_readme`, `files_zip`) come from the column `file_kind` of `$table`. It is the `data_type` of the File Classification in the report, with two kinds added: `readme` for a README file that is not empty, and `archive` for a `.zip`, a tar, a `.7z` or a `.rar`. A single compressed file (`trials.csv.gz`, `scan.nii.gz`, `run.log.gz`) is not an archive: it is classified as the file inside it. So the counts and the File Classification always agree, and a compressed log file no longer gets the advice to use `.zip`. A README inside a `.zip` whose listing was read counts as a README. For the demo paper from the start of this chapter:
+
+```{r}
+table(mo$table$file_kind)
+```
+
+You can call the classifier yourself. `data_classify_files()` takes the file names, and optionally their paths in the repository (`file_path`, as a word in a folder name such as "materials" can decide a file's type) and the repository of each file (`group`):
+
+```{r}
+files <- c("data.csv", "run.sh", "Makefile", "LICENSE_code_MIT.txt", "trials.csv.gz",
+           "run.log.gz", "help.sthlp", "model.joblib")
+data.frame(file = files, type = data_classify_files(files)) |>
+  knitr::kable()
+```
+
+Shell scripts (`.sh`, `.bat`, `.ps1`) and files without an extension that build or run an analysis (`Makefile`, `Dockerfile`, `Snakefile`) are code; a licence that names what it covers (`LICENSE_code_MIT.txt`), notices such as `NEWS` and `CHANGELOG`, and Stata's help files are documentation. A file of a type metacheck does not know (`.joblib`, `.pth`) is "unknown". Such files are listed in the report under "Unclassified Files" for information only: they are not a naming problem and do not change the traffic light. Archives, whose files are classified once their listing is read, and hidden settings files such as `.gitattributes` and `.Rbuildignore` are not listed there.
+
+### Code by others that a deposit bundles
+
+Authors often put other people's software in their deposit: the jsPsych library for an online experiment, the R packages a Stata or MATLAB analysis needs, a JavaScript framework. Such code is classified as `materials`, not as the authors' code, so `code_check` does not count or check it. This applies to:
+
+- a folder that holds other people's software by convention: `node_modules`, `vendor`, `third_party`, `external`, Stata's `extra_ados`, `toolboxes`;
+- minified JavaScript (`.min.js`);
+- a folder named after a release of a program, such as `jspsych-6.3.1/`, but only when the repository holds code outside it. The authors' own code released from GitHub unpacks into such a folder too (`analysis-v2.1.0/`), and when all the code of a repository is in it, it stays code. This is why `data_classify_files()` needs to know the repository of each file (`group`):
+
+```{r}
+# the release folder next to the authors' own script: material
+data_classify_files(c("analysis.R", "plugin.js", "experiment.js"),
+                    c("analysis.R", "jspsych-6.3.1/plugin.js", "jspsych-6.3.1/experiment.js"),
+                    group = rep("repo1", 3))
+# all the code of the repository is in the release folder: code
+data_classify_files(c("plugin.js", "experiment.js"),
+                    c("jspsych-6.3.1/plugin.js", "jspsych-6.3.1/experiment.js"),
+                    group = rep("repo1", 2))
+```
+
+### R packages inside a repository
+
+An R package (a folder with its own `DESCRIPTION` and `NAMESPACE`) is software, not the study's data or analysis code, so its files are left out of `$table` before anything else is checked. This is done only when real data or code is in the repository outside every package, wherever the package sits. A study that shares its own data and analysis code as an R package, at the top of the repository or in a subfolder, keeps all its files: before this rule, a paper whose own package sat one folder down had no files at all. Package scaffolding beside the package (`.gitignore`, `LICENSE`, a README, also one written in R Markdown, `README.Rmd`) does not count as data or code in this decision.
 
 ### Study/repository mismatch
 
@@ -231,8 +540,10 @@ The **bad** rules:
 - **spaces** — the name contains a space;
 - **special characters** — a character other than a letter, digit, dot, underscore, or dash;
 - **diacritics** — a non-ASCII character (e.g. an accented letter);
-- **unclassifiable** — the file could not be classified by name or extension at all (`data_type == "unknown"`);
-- **path length over 255 characters** — the full relative path exceeds the hard limit most filesystems and tools enforce.
+- **path length over 255 characters** — the full relative path exceeds the hard limit most filesystems and tools enforce;
+- **case-clash** — the path differs only in capital letters from another path in the same repository (`raw/Data.csv` and `raw/data.csv`). Windows and macOS cannot store the two side by side, so one replaces the other when the repository is downloaded.
+
+A file of a type metacheck does not know is not a naming problem: renaming it would not help, and earlier versions that counted it as one (the rule "unclassifiable", now removed) flagged 10,587 files in 150 of 563 stored reports, mostly model files, brain-scan formats and Stata help files. The argument `data_type` of `check_file_naming()` is therefore no longer used.
 
 The **suggestion** rules:
 
@@ -241,9 +552,22 @@ The **suggestion** rules:
 - **directory length over 100 characters** — the directory portion of the path alone;
 - **filename length over 50 characters** — the base filename alone.
 
+The issues found in the demo paper's repositories:
+
 ```{r}
 mo$naming_issues |> head(5) |> knitr::kable()
 ```
+
+You can run the check on any list of names. `check_file_naming()` takes the file names, their paths in the repository (`file_path`; the length rules need the whole path, the other rules only the name), and the repository of each file (`repo`; a case-clash is looked for within each repository, and without `repo` all files count as one repository):
+
+```{r}
+check_file_naming(
+  file_name = c("data final (2).csv", "analysis.R", "Data.csv", "data.csv"),
+  file_path = c("data final (2).csv", "analysis.R", "raw/Data.csv", "raw/data.csv")) |>
+  knitr::kable()
+```
+
+When `repo_check` checks a local folder without a paper (see [Local Files](local-files.qmd#checking-a-folder-without-a-paper)), its naming problems are counted in `summary_table$naming_issues` and returned in `$naming_issues`, as for a folder checked with a paper; before, they were named in the summary only.
 
 ## Special file types
 
@@ -279,6 +603,12 @@ module_run(paper, "repo_check", peek_zips = FALSE)
 A plain (uncompressed) `.tar` has no such directory either, but its files can be listed from one download: a `.tar` whose size the repository gives, up to 50 MB, is downloaded once, and its file names and sizes are read from that copy. The copy is kept for the session, so `data_check` takes the data and documentation files from it without downloading it again. A larger `.tar`, or one of unknown size, stays one row.
 
 `.7z`, `.rar` and `.tar.gz` keep no equivalent directory that can be read from the end of the file, so they would have to be downloaded whole, and some formats metacheck cannot read at all. `repo_check` warns when an archive is in one of these formats, because that limits how discoverable and reusable its contents are. An archive whose listing cannot be read for any other reason — a server that ignores range requests, for instance — is simply left as a single row, and `data_check` opens it after downloading, as before.
+
+Some zips store their file names in the character set of old DOS computers (CP437), which is the zip standard's default: older Windows tools write such zips, and the OSF builds its zips this way, so a name with an accented letter ("Baden-Württemberg") is stored in CP437. Such names are read correctly when a zip's listing is read, and every place in Metacheck that unpacks a downloaded zip unpacks these files too. A file that cannot be unpacked at all (protected with a password, compressed with a method Metacheck cannot unpack, such as the Deflate64 method Windows uses for large files, or with a path that leads outside the folder) is named, also in `data_check`'s report, instead of being lost without a word.
+
+### Symbolic links in a GitHub repository
+
+A symbolic link is a file that points to another file. GitHub delivers it as a small text file that holds the path of its target, which is not the file the authors meant to share. `repo_check` leaves symbolic links out of `$table`, says in the summary how many it left out, and names each with its target in the report section "Symbolic links", with the advice to put the file itself in the repository; a link whose target is not in the repository is marked as such. The links are returned in `$symlinks` (`repo_url`, `path`, `target`, `broken`).
 
 ## Files that do not belong in a repository
 
@@ -332,13 +662,75 @@ No language model is used. The decision is made by fixed rules, from:
 
 The rules are applied in a fixed order, and the first that applies decides. For example, a deposit whose record names this paper's DOI is `own_this`; a widely used tool is someone else's code unless a paper author made it; and a deposit more than three years older than the paper (OSF projects excepted) is the authors' earlier work if one of them made it, and someone else's otherwise. A link in the main text that nothing shows to be anyone else's is the authors' own, for this paper. The reason for each decision is given in `ownership_reason`.
 
+A few of the rules in more detail:
+
+- **Comparing names.** A paper author's family name is compared only with the family name of each person who made the deposit, as a whole word. Particles such as "van", "von", "der" or "dos" are left out ("Van Lissa" is matched by "lissa"). For an OSF project, the family names are the OSF's own; for other deposits and for references, the part before the comma of "Family, Given", or else the words after the first. Only in an account name and in a README, where names run together, may a name be part of a word ("cjvanlissa"). Before this rule, "Van Lissa" matched "Marcel A.L.M. van Assen" and "Melissa Lewis", and one paper took the Reproducibility Project: Psychology, with 270 contributors and none of the paper's authors, for its own deposit.
+- **All contributors of an OSF project.** The OSF names only the first 10 contributors of a project in its answer. When a project has more, `repo_check` asks for the full list (up to 100 names, one request each). A list that is still incomplete, because a project has more than 100 contributors or a request failed, is not taken as evidence that the paper's authors are not among them.
+- **A repository named after the paper.** A GitHub or GitLab repository whose name (the whole name, its first part, or the account's name) is a word of the paper's title is the paper's own. This is common for software papers.
+- **The last change, not the creation.** The age of the authors' own repository is judged by its last change (GitHub's last push, the OSF's date of change; `dep_updated` in `$ownership`), not by when it was made: a GitHub repository made in 2012 and changed until 2016 can hold the code of a 2017 paper.
+- **ICPSR, CRAN and the sequence archives** have rules of their own, described [above](#deposits-that-are-listed-but-not-checked).
+
 ### Deposits cited in the reference list
 
-With `references = TRUE` (the default), `repo_check` also looks up the deposits cited only in the reference list, with one lookup each, and decides whose they are. Their files are never added to `$table`, so `data_check` and `code_check` do not download them. Of an OSF project in the reference list only its record is read, not its components and files, and no README is read for such deposits. A preprint server's DOI is not looked up at all. Set `references = FALSE` to leave the reference list out.
+With `references = TRUE` (the default), `repo_check` also looks up the deposits cited only in the reference list, with one lookup each, and decides whose they are. Of an OSF project in the reference list only its record is read, not its components and files, and no README is read for such deposits. A preprint server's DOI is not looked up at all. Set `references = FALSE` to leave the reference list out.
+
+Some journals put the data and code only in the references ("All scripts are available from Figshare [74]", with the DOI in reference 74). A deposit cited there that is the authors' own for this paper (`own_this`: its record names the paper, or the sentence citing it is the data availability statement) is checked like a link in the text: its files are added to `$table`, so `data_check`, `code_check` and `reproducibility_check` check them as well. The summary and the report name such a deposit, with the advice to link it in the data availability statement too, and `summary_table$ref_own` counts them. The files of the other deposits cited there (others' deposits, the authors' earlier deposits, publications) are never added; they are listed in "Whose Deposits" only. A DOI written in a reference and the same DOI given as its link are one deposit.
+
+The sentences that cite a reference are found in papers read from a PDF and in papers read from a publisher's XML, so a data availability statement that cites a deposit can show it to be the paper's own in both.
+
+### Only the paper's own deposits are checked
+
+A deposit linked in the text that holds other people's work (`others_data`, `others_code`) or the authors' earlier work (`own_earlier_data`, `own_earlier_code`) is named in the summary and in the report section "Deposits we did not check", with the reason. Its files are moved from `$table` to `$table_not_checked`. They count toward nothing in `repo_check` (files that do not belong in a repository, naming, READMEs, studies, the traffic light), and `code_check`, `data_check` and `reproducibility_check`, which read `$table`, do not check or run them. In a hand check of 132 preprints, other people's deposits had been checked as the paper's own in 22 and the authors' deposits of earlier papers in 8, so their problems were counted against the paper. `reproducibility_check` still puts the files of these deposits that the paper's own code names in the folder where the code runs, because a re-analysis needs the data it re-analyses.
+
+When every linked deposit is set aside, the traffic light is "na", as when no repository is linked. When a deposit set aside is in fact this paper's, the report tells the authors what to do: name the paper (its title or DOI) in the deposit's description or README. The ownership step counts that as the paper's own before any other rule.
+
+Two articles from the [papers repository](papers-databases.qmd), read from the publisher's XML, show both. An article in *Open Mind* cites the OSF project with its data and materials only in its reference list:
+
+```{r}
+openmind <- papers_load("openmind_xml", cache = TRUE)
+vague <- openmind[["openmind.opmia00025"]]
+vague$info$title
+
+mo_ref <- module_run(vague, "repo_check")
+cat(mo_ref$summary_text)
+mo_ref$ownership[, c("source", "repo_url", "ownership", "ownership_reason")] |>
+  knitr::kable()
+mo_ref$summary_table[, c("repo_n", "files_n", "ref_own")] |>
+  knitr::kable()
+```
+
+The OSF project names the article, so it is the authors' own for this paper: its files are checked, `ref_own` counts it, and the summary advises to link it in the data availability statement as well.
+
+An article in *PLOS Biology* links its own deposits on Zenodo and in GEO, two GEO data sets of other studies that it analyses again, and two tools by others on GitHub. Its reference list cites a tool that some of the authors released earlier:
+
+```{r}
+grhl2 <- plosbio[["plosbio.3003547"]]
+grhl2$info$title
+
+mo_own <- module_run(grhl2, "repo_check")
+cat(mo_own$summary_text)
+```
+
+```{r}
+mo_own$ownership[, c("source", "repo_url", "ownership", "ownership_reason")] |>
+  knitr::kable()
+```
+
+```{r}
+mo_own$summary_table[, c("repo_n", "repo_own", "repo_others", "archive_own_n")] |>
+  knitr::kable()
+mo_own$archive_deposits |>
+  knitr::kable()
+table(mo_own$table_not_checked$repo_url)
+```
+
+The records of the two GEO data sets name the papers they belong to, by other authors, so they are `others_data`; the two GitHub repositories are widely used tools by others. Their files are in `$table_not_checked` and are not checked. The authors' own GEO data set is listed in `$archive_deposits`, and their two Zenodo deposits are checked as usual. The Zenodo deposit in the reference list is the authors' earlier code, so it is listed in "Whose Deposits" only.
+
+The rules decide from what the deposit's record, the reference and the citing sentence say, and they can be wrong in both directions: the authors' own deposit can be taken for someone else's, for example when its description names the paper by the title of its preprint, and a deposit of others cited in the reference list can be taken for the authors' own. The table "Whose Deposits" in the report gives each decision with its reason, so that a reader can check it.
 
 ### What you get back
 
-`$ownership` has one row per link: `paper_id`, `source` ("text" or "reference"), `repo_url`, `repo_type`, `ownership`, `ownership_group` and `ownership_reason`, followed by the evidence used (the deposit's title, creators, type, dates, numbers of files, the reference's text and authors, and `listing_cut` for an OSF project that was listed only in part). The summary table counts, per paper, the links in the text that are the authors' own (`repo_own`) and someone else's (`repo_others`), and the deposits in the reference list that are someone else's (`ref_others`). The report shows a table, "Whose Deposits", with each link, where it was cited, whose deposit it is, and why. Whose deposit a link is does not change the traffic light.
+`$ownership` has one row per link: `paper_id`, `source` ("text" or "reference"), `repo_url`, `repo_type`, `ownership`, `ownership_group` and `ownership_reason`, followed by the evidence used (the deposit's title, creators, type, dates of creation and last change, numbers of files, the reference's text and authors, `listing_cut` for an OSF project that was listed only in part because of `osf_max_requests`, and `listing_short` for one the OSF refused in part). The summary table counts, per paper, the links in the text that are the authors' own (`repo_own`) and someone else's (`repo_others`), the deposits in the reference list that are the authors' own for this paper (`ref_own`) and that are someone else's (`ref_others`). The report shows a table, "Whose Deposits", with each link, where it was cited, whose deposit it is, and why. For the demo paper:
 
 ```{r}
 mo$ownership[, c("source", "repo_url", "ownership", "ownership_reason")] |>
@@ -369,7 +761,7 @@ mo$traffic_light
 cat(mo$summary_text)
 ```
 
-The light is red because of the **files that do not belong in a repository**: here the `__MACOSX` folder and the `._` files that a Mac adds when it creates a zip file. The summary also names the other problems, each of which alone would give a yellow light: links that could not be checked, repositories without a README, a file that could not be classified, and file names to fix. The per-paper summary table counts each of these (`repo_unchecked`, `files_readme`, `files_unknown`, `naming_issues`):
+The light is red because of the **files that do not belong in a repository**: here the `__MACOSX` folder and the `._` files that a Mac adds when it creates a zip file. The summary also names the other problems, each of which alone would give a yellow light: links that could not be checked, repositories without a README, and file names to fix. It also names a file that could not be classified, which is for information only. The per-paper summary table counts each of these (`repo_unchecked`, `files_readme`, `naming_issues`, `files_unknown`):
 
 ```{r}
 mo$summary_table |>
@@ -390,7 +782,7 @@ mo$gated_repos |>
   knitr::kable()
 ```
 
-A **clean** result, by contrast, would include a README in every linked repository (`files_readme` ≥ 1 for each), share files individually rather than as a zip (`files_zip` of 0), have no unclassifiable or badly-named files, agree with the manuscript's study roster, and have no closed registrations — producing a green light with no items to address.
+A **clean** result, by contrast, would include a README in every linked repository (`files_readme` ≥ 1 for each), share files individually rather than as a zip (`files_zip` of 0), have no badly-named files, agree with the manuscript's study roster, have no closed registrations, and link no file-sharing service — producing a green light with no items to address.
 
 ## Options
 
@@ -426,29 +818,51 @@ module_run(paper, "repo_check",
 module_run(paper, "repo_check", model = "gpt-4o-mini", params = list(temperature = 0))
 ```
 
+The remaining arguments are less often needed:
+
+```{r}
+#| eval: false
+module_run(paper, "repo_check",
+           peek_zips = FALSE,         # do not read the listing of each .zip (see above)
+           osf_license = TRUE,        # one extra request per OSF project, for its licence
+           skip_on_api_limit = TRUE,  # skip a zip instead of waiting when a host's limit is reached
+           max_file_size = 50,        # ResearchBox: no file over 50 MB (default 100)
+           max_download_size = 200)   # ResearchBox: at most 200 MB per box (default 500)
+```
+
+- `osf_license = TRUE` adds the OSF's licence of each project to `$repo_metadata`. It costs one extra request per OSF project, so it is off by default. A registration is looked up as the project it was made from; when that project is closed or has no licence, the registration's own licence is used. Every other platform gives its licence in a request that is made anyway.
+- `skip_on_api_limit = TRUE` skips a zip whose listing cannot be read because the host's limit on requests is used up, instead of waiting until the limit resets (the default).
+- `max_file_size` and `max_download_size` (in MB) apply to ResearchBox boxes, which can only be listed by downloading them. With a ResearchBox API key, the list of a box's files is asked first, and only the smallest files up to `max_download_size` are downloaded, none larger than `max_file_size`. Without a key the sizes are not known, so the download stops once it passes `max_download_size`, and the box is reported as not downloaded. `data_check` and `code_check` pass their own limits of the same name on to `repo_check`.
+
 ## The traffic light and what you get back
 
 | Light | Meaning |
 |---|---|
-| **green** | repositories were found and every one could be checked; every one has a README; no archive files, unclassifiable files, bad file names, or files that do not belong in a repository; no study/repository mismatch; and no closed OSF registrations |
-| **yellow** | at least one repository could not be checked or is missing a README, an archive file was found, files could not be classified, real naming problems were found, the manuscript's study roster disagrees with the repository's file grouping, a registration points at a closed source project of which no copy of the files exists, or version-control folders or editor settings were found |
+| **green** | repositories were found and every one could be checked; every one has a README; no archive files, bad file names, or files that do not belong in a repository; no study/repository mismatch; no closed OSF registrations; no private project read through a view-only link; and no link to a file-sharing service |
+| **yellow** | at least one repository could not be checked or is missing a README, an archive file was found, real naming problems were found, the manuscript's study roster disagrees with the repository's file grouping, a registration points at a closed source project of which no copy of the files exists, a private OSF project or ResearchBox box was read through a view-only or peer-review link, version-control folders or editor settings were found, or the paper links a file-sharing service (also when it links no repository) |
 | **red** | the repositories hold files that do not belong in a repository and should be removed (see [above](#files-that-do-not-belong-in-a-repository)) |
-| **na** | no repository links were found in the paper at all |
+| **na** | no repository links were found in the paper, or every linked deposit was set aside (someone else's, the authors' earlier work, or a deposit that is listed but not checked, such as one in a sequence archive) |
+
+Files of a type metacheck does not know, and the publisher's supplementary files, do not change the light.
 
 | Element | What it contains |
 |---|---|
-| `$table` | one row per file across all repositories: `repo_url`, `repo_name`, `file_name`, `file_path`, `file_url`, `file_location`, `file_size`, `file_type`, `data_type`, `doc_role`, `group`, `paper_id` |
-| `$summary_table` | per-paper aggregates: `repo_n`, `repo_unchecked` (repositories linked but not retrieved, so "no repository linked" and "a repository could not be checked" can be told apart), `files_n`, `files_data`, `files_code`, `files_readme`, `files_zip`, `files_unknown`, `naming_issues`, `repo_own` and `repo_others` (links in the text that are the authors' own, or someone else's), `ref_others` (deposits in the reference list that are someone else's), `repo_view_only` (private OSF projects and ResearchBox boxes checked through a view-only or peer-review link), `roster_mismatch` |
+| `$table` | one row per file of the paper's own deposits: `repo_url`, `repo_name`, `file_name`, `file_path`, `file_url`, `file_location`, `file_size`, `file_type`, `provider`, `osf_node`, `storage_size` and `storage_n` (for OSF files, see [above](#what-is-recorded-for-each-osf-file)), `archive_url`, `archive_member`, `archive_format` and `archive_size` (for a file inside a zip or tar), `data_type`, `doc_role`, `file_kind`, `group`, `paper_id`; for a paper with publisher's supplementary files that can be downloaded, also `copy_of`, `repo_type` and `page_url` |
+| `$table_not_checked` | the files of deposits linked in the text that are someone else's or the authors' earlier work, in the same columns as `$table` (see [above](#only-the-papers-own-deposits-are-checked)) |
+| `$summary_table` | per-paper aggregates: `repo_n`, `repo_unchecked` (repositories linked but not retrieved, so "no repository linked" and "a repository could not be checked" can be told apart), `files_n`, `files_data`, `files_code`, `files_readme`, `files_zip`, `files_unknown`, `naming_issues`, `repo_own` and `repo_others` (links in the text that are the authors' own, or someone else's), `ref_others` (deposits in the reference list that are someone else's), `file_share_n` (links to file-sharing services), `supplement_n` (the publisher's supplementary files), `icpsr_own_n`, `cran_own_n` and `archive_own_n` (the authors' own deposits at ICPSR, on CRAN and in sequence archives), `ref_own` (the authors' own deposits for this paper cited only in the reference list), `repo_view_only` (private OSF projects and ResearchBox boxes checked through a view-only or peer-review link), `roster_mismatch` |
 | `$ownership` | whose deposit each link is: one row per link in the text and per deposit in the reference list, with `ownership`, `ownership_group`, `ownership_reason` and the evidence used (see [above](#whose-deposit-is-each-link)) |
-| `$partial_repos` | OSF projects listed only in part because their listing reached `osf_max_requests`: `paper_id`, `repo_url`, `files_listed` |
+| `$supplement_files` | the publisher's supplementary files, one row per file, with `file_url` (NA when the file cannot be downloaded), `source`, `page_url`, `copy_of` and `file_kind` (see [above](#supplementary-files-hosted-by-the-publisher)); only for a paper that has them |
+| `$archive_deposits` | the authors' own deposits in sequence and expression archives: `paper_id`, `accession`, `archive`, `repo_url` |
+| `$partial_repos` | OSF projects listed only in part: `paper_id`, `repo_url`, `files_listed`, and `reason` ("request limit" when the listing reached `osf_max_requests`, "refused by the OSF") |
 | `$naming_issues` | full output of `check_file_naming()` — one row per issue, with severity |
 | `$roster_check` | the manuscript-vs-file study roster comparison (`roster`, `missing`, `extra`), or `NULL` if not applicable |
-| `$gated_repos` | repositories found but not listed (e.g. a GitHub repository too large for GitHub to list in one request, a private OSF component, an OSF link during an OSF outage, or an LDbase link that could not be read), with the reason |
+| `$gated_repos` | repositories found but not listed (e.g. a GitHub repository too large for GitHub to list in one request, a private OSF component, an OSF link during an OSF outage, or an LDbase link that could not be read): `paper_id`, `repo_url`, `repo_type`, and the reason in `repo_error` |
+| `$symlinks` | symbolic links in GitHub repositories, left out of `$table`: `repo_url`, `path`, `target`, `broken`; `NULL` when there are none |
 | `$view_only` | private OSF projects checked through a view-only link in the paper: `paper_id`, `repo_url` (the view-only link), `project` |
 | `$useless_files` | files that do not belong in a repository: `paper_id`, `repo_url`, `file_path`, `kind`, `severity` |
 | `$repo_metadata` | one row per repository (not per file): `paper_id`, `repo_url`, `doi`, `license`, and what the repository's own record says, from the requests already made: title, creators and their ORCID iDs, dates, description, keywords, the record's type, and the works it names; for GitHub also the owner, the name the owner gives, stars and forks; and the ownership columns |
 | `$group_no_evidence` | `TRUE` if study grouping had no evidence to work from |
-| `$report` | formatted report sections: repositories, partly listed repositories, files, README, archives, E-Prime, restricted access, private repositories checked through a view-only or peer-review link, closed registrations, whose deposits, unclassified files, roster mismatch, naming, files that do not belong in the repository, and a full classification breakdown |
+| `$report` | formatted report sections: repositories that could not be checked, partly listed repositories, repositories that readers cannot open, private repositories checked through a view-only or peer-review link, sequence and expression archives, R packages on CRAN, replication packages at ICPSR, file-sharing services, supplementary files hosted by the publisher, deposits we did not check, whose deposits, repositories, files, README, archives, E-Prime, restricted access, closed registrations, unclassified files, roster mismatch, naming, files that do not belong in the repository, symbolic links, and a full classification breakdown |
 | `$summary_text` | plain-text bulleted summary of each check |
 
 ## Related

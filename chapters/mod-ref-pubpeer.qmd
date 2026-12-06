@@ -19,6 +19,8 @@ The module reports which cited references have PubPeer comments, how many, and a
 
 Statcheck comments on PubPeer are ignored. Statcheck automatically posted comments on [tens of thousands of psychology articles](https://retractionwatch.com/2016/09/02/heres-why-more-than-50000-psychology-studies-are-about-to-have-pubpeer-entries/), so including them would flag almost every cited paper and drown out substantive human comments.
 
+Since metacheck 0.4.4.33, Statcheck's comment is left out also where other people commented on the same paper: one comment is taken off the reference's count, and Statcheck is taken off its list of commenters. Before, only references on which Statcheck alone had commented were left out, so the count of a reference with both kinds of comments included Statcheck's. (PubPeer gives the number of comments and the names of the commenters, not a number per commenter, so the module assumes that Statcheck posted one comment, as it did on each paper it scanned.) The report names the commenters of each reference, so you can tell a discussion between several people from a single remark.
+
 ::: callout-note
 This module makes **live network calls** to PubPeer (matching references by DOI). You need an internet connection to run the code below.
 :::
@@ -39,10 +41,10 @@ mo$traffic_light
 mo$summary_text
 ```
 
-The `table` lists each matched reference, the number of comments, and a link:
+The `table` lists each matched reference, the number of comments (without Statcheck's), the commenters, and a link:
 
 ```{r}
-mo$table[, c("doi", "total_comments", "url")] |>
+mo$table[, c("doi", "total_comments", "users", "url")] |>
   knitr::kable()
 ```
 
@@ -56,7 +58,7 @@ mo$summary_table
 
 ## Interpreting the result
 
-When none of the cited references has PubPeer comments, the traffic light is `na` (not applicable) and the table is empty; when some do, the traffic light is `info`. If PubPeer cannot be reached, the traffic light is `fail` and the references were not checked. A flagged result does **not** mean a citation is bad — it means there is a discussion you may want to read. Follow the `url` to the PubPeer thread and judge the comments in context.
+When none of the cited references has PubPeer comments, the traffic light is `na` (not applicable) and the table is empty; when some do, the traffic light is `info`. If PubPeer cannot be reached, the traffic light is `fail` and the references were not checked. Since metacheck 0.4.4.41, `pubpeer_comments()`, which the module uses, asks PubPeer up to three times, 5 and 10 seconds apart, when PubPeer does not answer or answers that it is busy or has a server error (status 408, 429, 500, 502, 503 or 504), so a short interruption no longer makes the module fail. A flagged result does **not** mean a citation is bad — it means there is a discussion you may want to read. Follow the `url` to the PubPeer thread and judge the comments in context.
 
 ## Options
 

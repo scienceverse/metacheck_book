@@ -148,7 +148,61 @@ A typical `$summary_text` when the folder is missing a README might look like:
 
 And `$summary_table` will have columns: `paper_id`, `repo_n`,
 `repo_unchecked`, `files_n`, `files_data`, `files_code`, `files_readme`,
-`files_zip`, `files_unknown`, `naming_issues`, `roster_mismatch`.
+`files_zip`, `files_unknown`, `naming_issues`, and the counts that concern
+links in a paper (`repo_own`, `repo_others`, `ref_others`, `file_share_n`,
+`supplement_n`, `icpsr_own_n`, `cran_own_n`, `archive_own_n`, `ref_own`,
+`repo_view_only`), which are 0 for a local folder, and `roster_mismatch`.
+
+### Checking a folder without a paper
+
+Instead of `test_paper()`, you can give `NULL` as the paper. This is how
+Metacheck's website checks a folder or a `.zip` file that you upload. The
+files then have no paper id (`paper_id` is `NA`), and the results are the same
+as for a folder checked with a paper. Here we check the demo repository that
+comes with Metacheck, a folder with the data, code and codebook of a small
+Stroop study:
+
+```{r}
+#| eval: true
+library(metacheck)
+folder <- demofile("repo")
+repo <- module_run(NULL, "repo_check", local_path = folder)
+repo$traffic_light
+cat(repo$summary_text)
+repo$table[, c("file_path", "data_type", "file_kind", "paper_id")]
+```
+
+The modules that build on `repo_check` take its result in the same way.
+`codebook_check` matches the columns of the data files that `data_check` read
+to the codebook in the folder:
+
+```{r}
+#| eval: true
+dc <- module_run(repo, "data_check")
+cb <- module_run(dc, "codebook_check")
+cb$traffic_light
+cat(cb$summary_text)
+```
+
+Earlier versions lost two results in this case, because steps that join
+results by paper id left out the files with no paper id: `repo_check` named
+its naming problems in the summary, but did not count them in
+`summary_table$naming_issues` or return them in `$naming_issues`, and
+`codebook_check` matched no column to the codebook, so a folder with a data
+file and its codebook was reported as 0% documented. Both now work. A folder
+with a file name to fix:
+
+```{r}
+#| eval: true
+my_study <- file.path(tempdir(), "my_study")
+dir.create(my_study, showWarnings = FALSE)
+writeLines("a,b\n1,2", file.path(my_study, "data file (final).csv"))
+writeLines("A small example study.", file.path(my_study, "README.md"))
+
+repo <- module_run(NULL, "repo_check", local_path = my_study)
+repo$summary_table$naming_issues
+repo$naming_issues[, c("file_name", "rule", "severity")]
+```
 
 ### Checking multiple folders
 
@@ -374,10 +428,10 @@ file downloads happen once (during `code_check`), not twice.
 
 | Element | What it contains |
 |---|---|
-| `$traffic_light` | `"green"` (no issues), `"yellow"` (issues, such as a missing README or an archive that cannot be listed), `"red"` (files that software creates by itself, such as `.DS_Store`), or `"na"` (no repos) |
+| `$traffic_light` | `"green"` (no issues), `"yellow"` (issues, such as a missing README, an archive that cannot be listed, a file name to fix, or a link to a file-sharing service), `"red"` (files that software creates by itself, such as `.DS_Store`), or `"na"` (no repositories, or only deposits of others and of the authors' earlier work) |
 | `$summary_text` | Plain-text summary: file counts, README status, archives, file names, files that do not belong |
-| `$summary_table` | One row per paper: `paper_id`, `repo_n`, `repo_unchecked`, `files_n`, `files_data`, `files_code`, `files_readme`, `files_zip`, `files_unknown`, `naming_issues`, `roster_mismatch` |
-| `$table` | One row per file, with columns including `paper_id`, `repo_url`, `file_name`, `file_path`, `file_url`, `file_location`, `file_size`, `file_type`, and `group` (the study a file belongs to) |
+| `$summary_table` | One row per paper: `paper_id`, `repo_n`, `repo_unchecked`, `files_n`, `files_data`, `files_code`, `files_readme`, `files_zip`, `files_unknown`, `naming_issues`, `repo_own`, `repo_others`, `ref_others`, `file_share_n`, `supplement_n`, `icpsr_own_n`, `cran_own_n`, `archive_own_n`, `ref_own`, `repo_view_only`, `roster_mismatch` (see the [repo_check chapter](mod-repo-check.qmd) for each column) |
+| `$table` | One row per file, with columns including `paper_id`, `repo_url`, `file_name`, `file_path`, `file_url`, `file_location`, `file_size`, `file_type`, `file_kind` (data, code, README, archive and so on, from the File Classification), and `group` (the study a file belongs to) |
 | `$report` | Formatted report explaining any README, archive, file-name, or other issues |
 
 ### `code_check` output
@@ -386,7 +440,7 @@ file downloads happen once (during `code_check`), not twice.
 |---|---|
 | `$traffic_light` | `"green"` (no issues), `"yellow"` (issues found), or `"na"` (no code files read) |
 | `$summary_text` | Plain-text summary of all checks across all files |
-| `$summary_table` | One row per paper: `paper_id`, `code_n`, `code_checked`, `code_abs_path`, `code_setwd`, `code_install_packages`, `code_missing_files`, `code_min_comments`, `code_parse_errors`, `code_packages_n`, `code_version_pinned` |
+| `$summary_table` | One row per paper: `paper_id`, `code_n`, `code_checked`, `code_abs_path`, `code_setwd`, `code_install_packages`, `code_missing_files`, `code_min_comments`, `code_parse_errors`, `code_packages_n`, `code_files_failed` (code files that could not be downloaded), `code_version_pinned`, after the columns of `repo_check` |
 | `$table` | One row per code file with detailed metrics (see below) |
 | `$report` | Full formatted report suitable for pasting into a review |
 
@@ -400,6 +454,8 @@ Key columns in `code_check`'s `$table`:
 | `percentage_comment` | Share of non-blank lines that are comments (0 = no comments at all) |
 | `loaded_files_missing` | Number of data files the script tries to load that are not in the folder |
 | `loaded_files_missing_names` | The names of those missing files |
+| `files_written` | The files the script writes; a file that any code file of the paper writes is not counted as missing |
+| `loaded_files_fetched_names` | Files the script loads that are not in the folder, when a code file of the same paper downloads or unpacks files without naming them: the code may make these files, so they are listed here and not counted as missing |
 | `code_abs_path` | Number of absolute file paths detected |
 | `library_max_between` | Largest gap in lines between consecutive `library()` calls |
 

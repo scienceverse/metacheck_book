@@ -79,30 +79,40 @@ mo$table$text
 
 > In a sample of 51 papers with 87 statements, this module correctly identified 38 statements (true positives) and incorrectly flagged 22 statements (false positives). It failed to detect 27 statements. Among all statements flagged by the module, 63% were genuine cases (positive predictive value); the module missed 42% of all true statements (false negative rate).
 
+This validation was made with an earlier, looser pattern (see below); the pattern used since metacheck 0.4.4.35 has not been validated against hand-coding yet.
+
 ## List of terms
 
-The module looks for six families of phrasing, each describing a result as nearly significant. In every case the wording is allowed to appear a few words before "significant" (so "marginally **but not quite** significant" still matches). The families are:
+The module looks for phrases that describe a result as nearly significant. Since metacheck 0.4.4.35, "significant" or "significance" has to follow the trigger word closely. Before, up to five words were allowed between them, so sentences such as "this approach is a significant contribution", "almost certainly significant", "both trends were significant" and "the margins had significantly more" were flagged. On 16 corpora (15,685 papers from many disciplines), the new pattern leaves out 243 sentences, of which all but about 5 were not about a nearly significant result, and finds 71 sentences the old pattern missed, such as "marginally non-significant" and "trend-level significance". The families of phrases are:
 
 | Phrasing | Matches (examples) |
 |---|---|
-| `margin… significant` | marginally significant, marginal significance |
-| `trend… significant` | trend toward significance, trending significant |
-| `almost … significant` | almost significant, almost reached significance |
-| `approach… significant` | approaching significance, approached significance |
-| `border… significant` | borderline significant, bordering on significance |
-| `close to … significant` | close to significant, close to being significant |
+| marginal(ly) … significant | marginally significant, marginally statistically significant, marginally non-significant, marginal levels of significance, marginally but not significant, marginally short of significance |
+| trend … significance | a trend toward significance, trended to significance, a trend for significance, trend-level significance, trending significant |
+| approach… significance | approached significance, approaching conventional levels of significance, approached the nominal level of significance |
+| border… significant | borderline significant, borderline non-significant, bordering on significance, bordered at significance, bordered to significance |
+| almost … significant | almost significant, almost reached significance, almost attained statistical significance |
+| close to … significant | close to significance, close to reaching significance, close to being significant |
 
-Under the hood these are a single regular expression. You can always inspect the exact pattern the installed module uses by opening the module's file:
+"Statistically" may stand before "significant" in each of these. "Submarginal" is not matched, and neither is "approaches significance testing".
+
+```{r}
+terms <- test_paper(c(
+  "The effect was marginally significant, p = .06.",
+  "The difference approached conventional levels of significance, p = .07.",
+  "There was a trend toward significance, p = .08.",
+  "This approach is a significant contribution to the field.",
+  "The results were almost certainly significant.",
+  "Both trends were significant, p < .01."
+))
+module_run(terms, "marginal")$table$text
+```
+
+Only the first three sentences are flagged. You can always inspect the exact pattern the installed module uses by opening the module's file:
 
 ```{r}
 #| eval: false
 file.show(system.file("modules", "marginal.R", package = "metacheck"))
-```
-
-The regex itself is:
-
-```r
-"margin\\w* (?:\\w+\\s+){0,5}significan\\w*|trend\\w* (?:\\w+\\s+){0,1}significan\\w*|almost (?:\\w+\\s+){0,2}significan\\w*|approach\\w* (?:\\w+\\s+){0,2}significan\\w*|border\\w* (?:\\w+\\s+){0,2}significan\\w*|close to (?:\\w+\\s+){0,2}significan\\w*"
 ```
 
 As the [validation](#validation) note above shows, this catches many but not all ways of describing marginal significance, and some matches may be acceptable in context.

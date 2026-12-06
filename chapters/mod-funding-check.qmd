@@ -18,6 +18,8 @@ The `funding_check` module looks for a **funding statement** — a sentence disc
 
 The module searches the text for the phrases funding statements usually contain and returns the sentence(s) it finds. It does not judge the funding itself; it only checks whether a statement is present.
 
+When a paper was read from its publisher's XML (see [Reading a Paper](reading-a-paper.qmd)), the module also lists the **funders the article declares** in its metadata, with each funder's DOI in the Crossref Funder Registry and the award numbers. Declared funders count as a funding statement, also when no funding sentence is found in the text. See [Funders the article declares](#funders-the-article-declares) below.
+
 This module is **fully offline**.
 
 ## Running the module
@@ -49,13 +51,92 @@ head(mo$summary_table) |>
   knitr::kable()
 ```
 
+The columns of `summary_table` are:
+
+| Column | What it holds |
+|---|---|
+| `funding_found` | `TRUE` when a funding statement was found in the text, or the article declares its funders |
+| `funding_source` | where the answer comes from: `text` (a sentence of the paper), `metadata` (the funders the article declares), `both`, or `NA` when neither was found |
+| `funder_n` | the number of funders the article declares (0 for a paper read from a PDF) |
+| `award_n` | the number of award numbers the article declares |
+| `notice` | for a notice about another article, what kind of notice it is (see [Notices](#notices) below); `NA` for an article |
+
+The papers of the `psychsci` corpus were read from PDFs, so each answer comes from the text and `funder_n` is 0.
+
+## Funders the article declares
+
+A publisher's XML often names the funders of the research in a separate part of the metadata, with the funder's DOI in the [Crossref Funder Registry](https://www.crossref.org/services/funder-registry/) and the numbers of the awards. When a paper was read from such XML, `funding_check` lists them in a table of its own, `funders`, and counts them in `summary_table`.
+
+We read an article from *PLOS ONE* whose XML names three funders. The XML is downloaded from Europe PMC by the article's PubMed Central number; the small function `europepmc_xml()` does this, and you can use it for any open-access article in PubMed Central:
+
+```{r}
+# download the XML of an article in PubMed Central from Europe PMC
+europepmc_xml <- function(pmcid) {
+  file <- file.path(tempdir(), paste0(pmcid, ".xml"))
+  url <- paste0("https://www.ebi.ac.uk/europepmc/webservices/rest/",
+                pmcid, "/fullTextXML")
+  download.file(url, file, quiet = TRUE)
+  file
+}
+
+plos <- read(europepmc_xml("PMC9683545"))
+plos$info$title
+
+mo <- module_run(plos, "funding_check")
+mo$summary_text
+mo$summary_table |>
+  knitr::kable()
+```
+
+The `funders` table has one row per declared funder: the `funder`'s name, its `funder_doi` in the Funder Registry (`NA` when the publisher gave none), and its `award_ids`, a list with the award numbers of that funder:
+
+```{r}
+mo$funders$award_ids <- vapply(mo$funders$award_ids, paste, character(1), collapse = ", ")
+mo$funders |>
+  knitr::kable()
+```
+
+`funding_source` is `both` here: the article has a funding sentence in its text, and it declares its funders. The report of a single paper shows the funding sentence and, below it, the declared funders with a link to each funder's record in the Funder Registry.
+
+Some publishers name the funders only in the metadata, without a sentence in the text that the search finds. In 58 papers of the British Ecological Society that declared their funders, the text search alone missed a funding statement in 10. Such a paper now gets a `green` light, with `funding_source` `metadata`. The [papers repository](papers-databases.qmd) holds both versions of the open-access *Psychological Science* articles: read from the PDFs (`psychsci_oa`) and read from SAGE's own XML (`psychsci_oa_xml_publisher`). We take a replication study whose text has no funding statement, and run the module on both versions:
+
+```{r}
+# read from the PDF
+psychsci_pdf <- papers_load("psychsci_oa", cache = TRUE)
+from_pdf <- psychsci_pdf[["psychsci_oa.0956797619841265"]]
+mo_pdf <- module_run(from_pdf, "funding_check")
+mo_pdf$traffic_light
+mo_pdf$summary_text
+
+# read from the publisher's XML
+psychsci_xml <- papers_load("psychsci_oa_xml_publisher", cache = TRUE)
+from_xml <- psychsci_xml[["psychsci_oa.0956797619841265"]]
+from_xml$info$title
+
+mo <- module_run(from_xml, "funding_check")
+mo$traffic_light
+mo$summary_text
+mo$summary_table[, c("paper_id", "funding_found", "funding_source", "funder_n", "award_n")] |>
+  knitr::kable()
+mo$funders |>
+  knitr::kable()
+```
+
+The `table` with the funding sentences is empty for both versions. From the PDF the module can only say that no statement was found, so the light is `red`. The XML names two funders with their award numbers, so the answer comes from the metadata alone and the light is `green`.
+
+A paper read from a PDF has no declared funders, so the `psychsci` papers above show `funder_n` 0 and a `funding_source` of `text` or `NA`.
+
+## Notices
+
+A notice about another article, such as a correction, an erratum, a retraction or an expression of concern, reports no study, so it is not expected to have a funding statement. When a paper read from a publisher's XML declares that it is such a notice (in `paper$info$article_type`), and no funding statement is found, the module gives the light `na` instead of `red`, and `summary_table$notice` names the kind of notice ("a correction notice"). A paper read from a PDF does not declare its type, so this applies only to papers read from XML. The chapter on the [COI check](mod-coi-check.qmd#notices) shows an example.
+
 ## Interpreting the result
 
 A `red` light means *no* funding statement was detected — which may be because the paper genuinely omits one, or because the statement is phrased in a way the regular expressions miss (for example buried in an acknowledgements footnote). Read the relevant section to confirm before concluding a statement is absent.
 
 ## Options
 
-`funding_check` takes only the `paper` argument.
+`funding_check` takes the `paper` and one option, `overinclusive` (default `FALSE`), which makes the search looser; see [A looser search](#looser-search) below.
 
 ## Notes
 
@@ -83,15 +164,13 @@ Finally, the module applies a few **filters to reduce false positives** — for 
 
 The practical implication is the one noted under [Interpreting the result](#interpreting-the-result): the net is wide, but it is built around the vocabulary of *funding, support, grants, and financial assistance*. A statement that avoids all of that vocabulary — or one mangled by PDF extraction — can still slip through, so a `red` light is best read as "no recognisable funding statement found" rather than a definitive absence.
 
-## An over-inclusive alternative: `funding_check_oi`
+## A looser search: `overinclusive = TRUE` {#looser-search}
 
-The package ships a second, separate version of this check, callable with `module_run(paper, "funding_check_oi")`. It trades precision for recall: instead of roughly three dozen targeted patterns, it looks for any sentence that contains **both** a funding-related word (*funder, funded, funding, financed, support*) **and** a study-related word (a much longer, looser list: *work, study, studies, research, manuscript, collaboration, paper, article, project, program, grant, award, fellowship, scholarship, stipend, none, author, declare, thank, acknowledge*) — favouring sentences from a funding, annex, or acknowledgement section when there is more than one match per paper.
+The argument `overinclusive` (default `FALSE`) makes the sentence search looser. It trades precision for recall: instead of roughly three dozen targeted patterns, it looks for any sentence that contains **both** a funding-related word (*funder, funded, funding, financed, support*) **and** a study-related word (a much longer, looser list: *work, study, studies, research, manuscript, collaboration, paper, article, project, program, grant, award, fellowship, scholarship, stipend, none, author, declare, thank, acknowledge*) — favouring sentences from a funding, annex, or acknowledgement section when there is more than one match per paper.
 
 ```{r}
 #| results: asis
-module_run(funded, "funding_check_oi")
+module_run(funded, "funding_check", overinclusive = TRUE)
 ```
 
-Because the two versions are shipped as separate files, both happen to define a function with the same name internally (`funding_check()`); only the filename you pass to `module_run()` — `"funding_check"` or `"funding_check_oi"` — decides which one actually runs. `module_list()` shows them as two distinct entries, titled "Funding Check" and "Funding Check (Overinclusive)".
-
-Use the over-inclusive version when missing a real funding statement is more costly than reading through a few false positives — for example when screening a large corpus for subsequent manual review, rather than reporting a single paper's result as final.
+The declared funders of a publisher's XML, the search for a funding section, and the rule for notices work as in the normal search. Use the looser search when missing a real funding statement is more costly than reading through a few false positives — for example when screening a large corpus for subsequent manual review, rather than reporting a single paper's result as final. Until metacheck 0.5.2, this search was a separate module, `funding_check_oi`, which no longer exists.

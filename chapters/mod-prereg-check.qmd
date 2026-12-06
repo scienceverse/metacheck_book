@@ -76,6 +76,15 @@ t(prereg) |>
 
 A link that could not be read, such as a private OSF registration or an AsPredicted page that did not answer, is named in the report with the reason. It does not count as a preregistration that was found. A link to AsPredicted's home page is not looked up.
 
+Since metacheck 0.4.4.27, the report tells apart two reasons why an OSF link could not be read. When the OSF refused the link or does not have it, the report says the registration "could not be accessed and may be private, embargoed, or withdrawn". When the OSF did not answer at all (no internet connection, a server error, or too many requests in a short time), the report says that the link could not be checked, that it may be a registration, and that you can run the check again later or open the link yourself. The same holds for a registration whose details fail to load. Before, both cases were described as possibly private. The function `osf_type()` gives `"inaccessible"` for the first case and `"unreachable"` for the second.
+
+Since metacheck 0.4.4.35, an AsPredicted address that is broken over two lines with a hyphen ("aspre-dicted.org/BUC_HUQ") is joined again when the paper is read, and `aspredicted_links()` finds AsPredicted addresses written in the text, as `osf_links()` does for the OSF:
+
+```{r}
+broken <- test_paper("The study was preregistered at aspre-dicted.org/BUC_HUQ.")
+aspredicted_links(broken)$href
+```
+
 The module **cannot** extract information from:
 
 - unstructured preregistration templates (where everything is in one free-text field), or

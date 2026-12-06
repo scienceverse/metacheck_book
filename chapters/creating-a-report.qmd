@@ -98,6 +98,44 @@ The **checklist** report sorts every check of every module into six groups: to f
 
 A module can ask to stay in the brief report whatever its light. [reproducibility_check](mod-reproducibility-check.qmd) does this when it ran at least one script, so that a successful run is not left out and the report does not read as if the code was never checked.
 
+### How much of a table a report shows
+
+A data repository can hold thousands of files, tables with thousands of columns, and survey answers of thousands of characters. Written into a report in full, such tables made reports so large that they could not be turned into a web page within the time the server allows: 16 of 35 PsyArXiv preprints got no report within the server's 15 minutes. Since metacheck 0.4.4.19 and 0.4.4.36, a report therefore shows only part of large tables:
+
+- at most the first **100 rows** and the first **100 columns** of each table;
+- at most the first **300 characters** of each text cell, followed by "…". A cell that holds a link is shown whole;
+- in `data_check`'s previews of the data and descriptive statistics per file, and in `codebook_check`'s documentation of the columns per file, a table of its own for at most **20 files**.
+
+A line under the table says what was left out, for example "*Showing the first 100 of 150 rows. Cells longer than 300 characters are cut (…).*", or "*Showing the first 20 of 1190 files.*". Only the report changes: the module's output (`mo$table` and the other parts of what `module_run()` returns) still holds every row, column, character and file. The brief report's list of things to do, which reads its tables from the report, lists at most 100 rows per table.
+
+You can change these limits with four R options, which are read when the report's tables are made, so set them before you call `report()`:
+
+| Option | Default | What it limits |
+|---|---|---|
+| `metacheck.report_max_rows` | 100 | rows per table |
+| `metacheck.report_max_cols` | 100 | columns per table |
+| `metacheck.report_max_cell_chars` | 300 | characters per text cell |
+| `metacheck.report_max_file_tabs` | 20 | files that get their own table in `data_check` and `codebook_check` |
+
+A value that is not a whole number of at least 1 is ignored, and the default is used. The function `scroll_table()`, which modules use to put a table into a report (see [Creating Modules](creating-modules.qmd)), applies the first three limits. Here it is given a table of 150 rows with long text, under smaller limits:
+
+```{r}
+long_table <- data.frame(id = 1:150, answer = strrep("a", 400))
+options(metacheck.report_max_rows = 5, metacheck.report_max_cell_chars = 20)
+cat(scroll_table(long_table))
+options(metacheck.report_max_rows = NULL, metacheck.report_max_cell_chars = NULL)
+```
+
+To show more of each table in a report of a large deposit, raise the limits before making the report:
+
+```{r}
+#| eval: false
+options(metacheck.report_max_rows = 500, metacheck.report_max_file_tabs = 50)
+report(paper, output_file = "report.html")
+```
+
+A larger limit makes a larger report, which takes longer to build and to open.
+
 ## Checking a folder instead of a paper: `report_repository()`
 
 Everything above starts from a manuscript. Sometimes there is no manuscript: you have a folder of shared files on your own computer — a repository you downloaded, or your own work before you share it — and you want to know what is in it and what could be improved.
