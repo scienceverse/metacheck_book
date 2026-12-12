@@ -1,0 +1,157 @@
+---
+title: "Tortured Phrases"
+vignette: >
+  %\VignetteIndexEntry{Tortured Phrases}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = FALSE, comment = "#>", eval = FALSE)
+library(metacheck)
+```
+
+::: callout-warning
+## New in the development version
+
+The `tortured_phrases` module is new in Metacheck 0.5.2. It is in the development version (`dev`), not yet in a released version, so the code in this chapter is shown with its output but is not run when this manual is built.
+:::
+
+## What it checks
+
+The `tortured_phrases` module lists every sentence that includes words in the **'tortured phrases' database** of the [Problematic Paper Screener](https://dbrech.irit.fr/pls/apex/f?p=9999:5::::::) [@cabanac2021; @cabanac2022]. Tortured phrases are odd replacements of established terms, such as 'preparation data' for 'training data', 'counterfeit consciousness' for 'artificial intelligence', or 'irregular woodland' for 'random forest'. They are typically produced by software that rewrites existing text, word by word, to hide plagiarism, and they are one of the signs that a paper may come from a paper mill. The Problematic Paper Screener, run by Guillaume Cabanac, Cyril Labbé and Alexander Magazinov, keeps a list of more than 8,000 of these phrases, each with the established term it replaces.
+
+Tortured phrases are rare in the literature that Metacheck is mostly used on. We ran the module on 10,076 papers: 4,724 published papers (BMC Oral Health, International Journal of Oral Science, Journal of Sports Science and Medicine, PLOS ONE and Frontiers in Psychology) and 5,352 preprints (from medRxiv, PsyArXiv, SocArXiv, EdArXiv, EcoEvoRxiv, MetaArXiv and SportRxiv). Only 131 papers (1.3%) had any sentence with words in the database, and in 128 of them this was a single phrase that turned out to be an ordinary use of the words. Only 3 papers had 2 different phrases, of which 1 was likely a real case (see [Validation](#validation)). No paper had 5 or more.
+
+We still added the module, in line with our aim to make Metacheck a one-stop shop for automated checks: a check that is useful for some users should be available to everyone, even if it rarely finds anything in most papers. Because it so rarely finds a real problem, the module is **off by default**: it is not one of the modules that `report()` runs, and the web service does not run it unless you ask for it. Editors who receive many submissions that may have been generated or rewritten by software might want to include it. Note, however, that tortured phrases come from older paraphrasing tools; text written by modern large language models will likely not contain many of them.
+
+::: callout-note
+The database is **downloaded from the Problematic Paper Screener the first time the module runs**, and saved on your computer (in `tools::R_user_dir("metacheck", "data")`), so only the first run needs an internet connection. When the Screener cannot be reached, the database is downloaded from a [copy on GitHub](https://github.com/scienceverse/problematic-paper-screener-backup) that is updated every week, and the report says so. The Screener invites everyone to screen texts against its list, but gives no licence to pass the list on, so it does not ship with Metacheck. If both downloads fail, the module reports the traffic light "fail" and does not check the text. See [Updating the database](#updating-the-database).
+:::
+
+## Running the module
+
+::: {.callout-note}
+## Without R
+On [Metacheck's website](https://metacheckserve.metacheck.src.surf-hosted.nl/), this module is not one of the default checks: tick it under *Checks* to run it. The [Docker installation](get-started.qmd#docker-installation) offers the same website on your own computer.
+:::
+
+`demopaper()` contains no tortured phrases:
+
+```{r}
+paper <- demopaper()
+mo <- module_run(paper, "tortured_phrases")
+mo$traffic_light
+mo$summary_text
+```
+
+```
+#> [1] "green"
+#> [1] "No sentences include words in the 'tortured phrases' database."
+```
+
+A paper with several phrases from the database:
+
+```{r}
+paper <- test_paper(c(
+  "We trained a profound learning model on the preparation data.",
+  "A random forest was used.",
+  "The counterfeit consciousness tools were compared, and deep learning won."
+))
+mo <- module_run(paper, "tortured_phrases")
+mo$traffic_light
+mo$summary_text
+mo$table[, c("tortured_phrase", "expected")] |>
+  knitr::kable()
+```
+
+```
+#> [1] "yellow"
+#> [1] "We found 2 sentences that include words in the 'tortured phrases' database."
+```
+
+| tortured_phrase           | expected                |
+|---------------------------|-------------------------|
+| preparation data          | training data           |
+| profound learning         | deep learning           |
+| counterfeit consciousness | artificial intelligence |
+
+The `table` has one row for each phrase in each sentence, with the phrase as the paper writes it (`tortured_phrase`), the established term it replaces (`expected`), and the search query of the Problematic Paper Screener that found it (`fingerprint`), next to the usual columns of a text search, such as the sentence and its section. The report text explains what the database is and what to do:
+
+> We found 2 sentences that include words in the 'tortured phrases' database. These sentences contain 3 different phrases from the database. The database lists odd replacements of established terms, such as 'preparation data' for 'training data', which are typically produced by software that rewrites text to hide plagiarism. Some phrases in the database are also ordinary terms in some fields. Check each sentence, and use the established term where the phrase replaces one.
+
+## Running on many papers
+
+```{r}
+mo <- module_run(psychsci, "tortured_phrases")
+# papers with at least one phrase from the database
+subset(mo$summary_table, tortured_phrases > 0)
+```
+
+The `summary_table` gives, for each paper, the number of *different* phrases from the database (`tortured_phrases`), which is what the traffic light is based on. On the 250 papers of the `psychsci` corpus, this takes about 12 seconds.
+
+## How phrases are matched
+
+The Problematic Paper Screener writes each phrase as a search query. Most are a single phrase, such as `"preparation data"`; some combine phrases, such as `"profound learning" AND "deep learning"` (only counted when the paper also mentions deep learning, so the odd phrase is clearly a replacement), or `"surface highlights" NOT specular` (not counted when the paper mentions specular highlights, an established term in computer graphics). The module reads all of these:
+
+* Phrases are matched as whole words within one sentence, in any letter case. A phrase split over two sentences is not matched ('sample preparation. Data were…' is not 'preparation data').
+* Commas, slashes and brackets must be the same as in the phrase, so 'Material preparation, data collection and analysis were performed by…', a sentence found in many author contribution statements, is not 'preparation data'.
+* A hyphen between the words of a phrase counts as a space ('sign-to-noise' matches 'sign to noise'), but a phrase hyphenated to a word outside it is not matched ('self-regulated learning' is not 'regulated learning').
+* AND, OR and NOT are applied to the whole paper, without the reference list.
+
+```{r}
+module_run(test_paper("Material preparation, data collection and analysis were performed by AB."),
+           "tortured_phrases")$summary_text
+```
+
+```
+#> [1] "No sentences include words in the 'tortured phrases' database."
+```
+
+## Interpreting the result
+
+The traffic light depends on the number of *different* phrases in a paper:
+
+* **green**: no phrase, or 1 phrase. A single phrase is still listed in the table and the report, but it is usually an ordinary use of the words: some phrases in the database are established terms in other fields. 'Feedback processing' is a tortured phrase for 'back propagation' in machine learning, but an ordinary term in research on how people process feedback; 'neural organization' (for 'neural network') and 'picture recognition' (for 'image recognition') are ordinary terms in psychology and neuroscience.
+* **yellow**: 2 to 4 different phrases. Check each sentence.
+* **red**: 5 or more different phrases. The Problematic Paper Screener lists a paper as possibly problematic when it has 5 or more such phrases, or a single phrase it judges obvious; the database does not say which phrases are obvious, so the module uses the first rule only.
+
+```{r}
+module_run(test_paper("The participants received feedback processing training."),
+           "tortured_phrases")$traffic_light
+```
+
+```
+#> [1] "green"
+```
+
+Even several phrases do not prove that a paper was plagiarised or produced by a paper mill. They are a reason to read the text closely, and, for an editor, possibly to ask the authors about it.
+
+## Options
+
+`tortured_phrases` takes only the `paper` argument.
+
+## Validation
+
+We ran the module on 10,076 papers: 4,724 published papers (1,000 each from BMC Oral Health, the Journal of Sports Science and Medicine, PLOS ONE and Frontiers in Psychology, and 724 from the International Journal of Oral Science) and 5,352 preprints (2,330 from medRxiv, 2,314 from PsyArXiv, 240 from SocArXiv, 127 from EcoEvoRxiv, 126 from EdArXiv, 113 from MetaArXiv and 102 from SportRxiv). The PLOS ONE papers were read both from their PDF and from the publisher's XML, which gave exactly the same results.
+
+* 131 papers (1.3%) had at least one sentence with words in the database: 47 of the published papers (1.0%) and 84 of the preprints (1.6%).
+* 128 papers had a single phrase (green). We read all of them: in each, the phrase was an ordinary use of the words, such as 'feedback processing' or 'neural organization'.
+* 3 papers had 2 different phrases (yellow). Only 1 was likely a real case: the PLOS ONE paper [An intelligent algorithm for energy efficiency optimization in software-defined wireless sensor networks for 5G communications](https://doi.org/10.1371/journal.pone.0301078), with 'DDoS assault' (for 'DDoS attack') and 'energy effectiveness' (for 'energy efficiency'). The same paper also writes 'Extreme Mobile Broadband (eMBB)' where the established term is 'enhanced Mobile Broadband', a rewording that is not in the database. The paper has a [comment on PubPeer](https://pubpeer.com/publications/E44CDCDE59F5290A4E43533AFEA520). In the other 2 papers, both preprints, the phrases were ordinary descriptions ('Euclidean separation' with 'Mahalanobis separation'; 'discourse samples' with 'neural organization').
+* No paper had 5 or more different phrases (red).
+
+Before the module took commas, hyphens and brackets into account, 44 more papers were flagged, all by a phrase that ran across punctuation, such as 'Material preparation, data collection'. The module takes about 0.04 seconds per paper.
+
+We have not yet checked how many phrases the module finds in papers that the Problematic Paper Screener has flagged, so we cannot yet say how many real cases it misses.
+
+## Updating the database
+
+The Problematic Paper Screener adds new phrases often. Three functions help you manage the copy on your computer:
+
+```{r}
+pps_tortured() # the database: fingerprint, expected and n_papers
+pps_date()     # the date it was downloaded
+pps_update()   # download the newest version
+```
+
+`pps_tortured()` returns one row per phrase: the search query (`fingerprint`), the established term it replaces (`expected`), and the number of papers in the Dimensions database that matched it on the day of the download (`n_papers`). New tortured phrases can be reported on the [Fingerprints page of the Problematic Paper Screener](https://dbrech.irit.fr/pls/apex/f?p=9999:5::::::).
