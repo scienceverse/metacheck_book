@@ -375,7 +375,7 @@ You can use the helper functions `scroll_table()` to display tables and `collaps
 
 #### Scroll Tables
 
-The function `scroll_table()` generates the R code chunk needed to display a scrollable table in a quarto document, which is how the reports are created. It will include the contents of the table.
+The function `scroll_table()` generates the HTML of a table that can be paged through in a quarto document, which is how the reports are created. It includes the contents of the table. Until Metacheck 0.5.2 it generated an R code chunk that was run when the report was built; it now writes the finished table, so nothing in a table's cells can be run as code. In the static report types (`"simple"`, `"simple_brief"` and `"checklist"`) the same table is shown without paging.
 
 ```{r}
 table <- data.frame(id = 1:10, letter = LETTERS[1:10])

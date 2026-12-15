@@ -42,6 +42,19 @@ mo$table[, c("doi", "text")] |>
   knitr::kable()
 ```
 
+## When the notice was published
+
+A reader of the report should be able to tell a retraction the authors overlooked from one that came after their paper. Since Metacheck 0.5.2, the table therefore gives the nature of each notice (`retractionwatch`: a retraction, a correction, an expression of concern) and its date (`retraction_date`), and the report has a column "Notice date":
+
+```{r}
+mo$table[, c("doi", "retractionwatch", "retraction_date", "notice_after_paper")] |>
+  knitr::kable()
+```
+
+A reference with several notices has one date per nature, separated by ";" in the same order ("Correction;Retraction" with "2004-03-06;2010-02-06"); for several notices of one nature, the earliest date is given.
+
+For a paper with a publication date (`paper$info$published_date`), `notice_after_paper` says whether every notice of a reference is dated after the paper, and the report then says that such a notice could not have been known to the authors. The dates are compared as far as the paper's date goes, so a paper of "2021" and a notice of November 2021 are of the same year. The demo paper has no publication date, so the column is `NA` for it. A paper read from a publisher's XML has its date, and so does a paper converted with GROBID since Metacheck 0.5.2.
+
 ## Running on many papers
 
 ```{r}
@@ -67,6 +80,8 @@ The module matches references against a data frame that ships with Metacheck, wh
 rw_date()     # the date the bundled database was last updated
 rw_update()   # download the newest version from Retraction Watch
 ```
+
+The copy that ships with Metacheck 0.6.0 is that of 9 December 2026: 65,427 documents, of which 2,500 have more than one nature of notice. `retractionwatch()` has three columns: `doi`, `retractionwatch` (the nature of the notices) and `retraction_date`. A copy that you downloaded with `rw_update()` before Metacheck 0.5.2 has no dates and is not used until you run `rw_update()` again.
 
 `rw_update()` downloads the latest Retraction Watch data (>50 MB), summarises it into a compact form (~0.5 MB), deletes the large original, and caches the result so subsequent checks use the fresh data. It downloads the data from the Crossref Labs API, and, when that cannot be reached (Crossref is retiring it), from Crossref's copy on GitLab (https://gitlab.com/crossref/retraction-watch-data). When both fail, it says so. Run it occasionally — or before an important check — to make sure you are not missing recent retractions.
 

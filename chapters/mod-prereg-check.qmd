@@ -70,6 +70,26 @@ t(prereg) |>
   knitr::kable()
 ```
 
+## Projects, Open-Ended Registrations, and what the article says
+
+Three things were added in Metacheck 0.5.2.
+
+**An article that links the project, not the registration.** Authors often link the OSF project a registration was made from ("pre-registered on the Open Science Framework platform (https://osf.io/zgfc6/)"). The registrations made from a linked project are now read like a linked registration, and the report says that the article links the project; in the module's table such a registration has `via_project`. When the sentence with the link says the study was registered and no registration was made from the project, the report says "The article says the study was registered, but the linked OSF page is a project, not a registration; a project can be changed after the fact", and the light is yellow (`project_without_registration` in the summary table).
+
+**Open-Ended Registrations.** The Open-Ended Registration is the OSF's free-text template, which is also used to store a fixed copy of data or materials. It counts as a preregistration only when the article says, without denying it, that the study was preregistered, or when the sentence with the link says it was registered. Otherwise the report names it as an Open-Ended Registration that is not counted (`open_ended_not_counted`). Before, articles that state "the analyses were not preregistered" were reported with a preregistration. The module's table keeps every registration that was read, with the column `counted`. A registration under a dedicated template counts as before.
+
+**What the article itself states.** The summary table says whether the article states that the study was not preregistered (`not_preregistered`, with the sentence in `not_preregistered_statement`) and whether it is a Registered Report (`registered_report`: the article type of a publisher's XML, or the title). The report quotes the statement, also when the article has no link:
+
+```{r}
+mo_not <- module_run(test_paper("The analyses in this study were not preregistered."),
+                     "prereg_check")
+mo_not$summary_table[, c("not_preregistered", "not_preregistered_statement",
+                         "registered_report")] |>
+  knitr::kable()
+```
+
+The OSF is asked once for each linked id, and the answers are kept for the R session; `osf_cache_clear()` removes them.
+
 ## Options and limitations
 
 `prereg_check` takes the `paper` and one option, `cache`. With `cache = TRUE`, an AsPredicted preregistration that was read before is taken from the saved copy instead of being read again; it is `FALSE` by default, like Metacheck's other caches (see [Caching](caching.qmd)).

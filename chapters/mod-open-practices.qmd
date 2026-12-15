@@ -128,12 +128,70 @@ The `summary_table` has these columns:
 |---|---|
 | `data_open`, `code_open`, `materials_open`, `prereg_open` | `TRUE` when a sharing statement of that type was found, or (for data, materials and preregistration) the journal awarded the matching badge |
 | `on_request` | `TRUE` when the paper says data or materials are available on request |
+| `data_sharing`, `code_sharing`, `materials_sharing` | how each is shared: `repository`, `supplement_data`, `on_request` or `supplement` (see [Where a link leads](#where-a-link-leads)) |
+| `supplement_data_file` | whether a data file is among the supplements the publisher's XML lists |
+| `data_statement`, `data_statement_kind`, `data_statement_reason`, `data_on_request` | the article's data availability statement, its kind, whether it gives a reason, and whether the data are available only on request (see [The data availability statement](#the-data-availability-statement)) |
 | `data_statements`, `code_statements`, `materials_statements`, `prereg_statements` | the sentences found, as lists |
 | `badge_data`, `badge_materials`, `badge_prereg` | whether the journal awarded the Open Data, Open Materials or Preregistered badge; `NA` for a paper read from a PDF |
 | `data_source`, `materials_source`, `prereg_source` | where the answer comes from: `text`, `metadata` (the badge), `both`, or `NA` when neither found it |
 | `license`, `license_url`, `license_open` | the article's licence (see below) |
 | `contributions`, `contributions_credit`, `contributions_source` | whether the authors' contributions are declared (see below) |
 | `notice` | for a notice about another article, what kind of notice it is (see [Notices](#notices)) |
+
+## Where a link leads {#where-a-link-leads}
+
+Until Metacheck 0.5.2, any web address in a sentence about availability counted as a repository. The sentence a publisher adds to every article with a supplement ("Supplemental data for this article can be accessed online at https://doi.org/..." followed by the article's own DOI) then counted as openly shared data: for 282 of the 394 "open data" articles of the Journal of Sports Sciences. The module now decides by where a link leads:
+
+- A link that leads to **the article itself** is no repository: an address that holds the article's own DOI (also a supplement stored under that DOI), or one the publisher's XML lists as a supplement.
+- A **repository** is one that is named in the sentence (the module's list of names, or the words "repository" or "archive"), one whose link the link finders of [`repo_check`](mod-repo-check.qmd) recognise, or a Handle (`hdl.handle.net`). So "The underlying data can be found at doi:10.5061/dryad.qd4vd71", which has no web address, counts, and the address of a form to request access, of a survey platform or of a public database does not.
+- A repository **registered at [re3data.org](https://www.re3data.org)** counts too, by its link or by its name: Metacheck carries a list of 1,735 research data repositories that authors can deposit in, and four controlled-access platforms (UK Biobank, All of Us, OpenSAFELY, 23andMe). A name counts only in a sentence that puts the data in the repository or has a reader fetch them there ("deposited in", "are available at", "accession"), outside the references, acknowledgements and funding.
+- Data **in the supplement** count as shared when the sentence names a numbered data file ("S1 Data", "Source data 1", "Dataset S2"), or when the article points to its supplement, says nothing of a request, and the publisher's XML lists a data file among the supplements.
+
+Each sentence in `mo$table` has a `sharing` category: `repository`, `supplement_data`, `on_request` or `supplement`. The summary table gives the answer per paper, in that order of preference, in `data_sharing`, `code_sharing` and `materials_sharing`.
+
+```{r}
+mo_dep <- module_run(test_paper("Sequencing data have been deposited in ClinVar."),
+                     "open_practices")
+mo_dep$summary_table[, c("data_open", "data_sharing")] |>
+  knitr::kable()
+```
+
+In 1,000 publisher XML files, these rules lowered the number of papers with open data from 174 to 152, with open code from 106 to 91, and with open materials from 58 to 39.
+
+## The data availability statement {#the-data-availability-statement}
+
+The data availability statement of an article is the text of a section of that type, or the statement a publisher's XML declares. The module sorts it into one kind, in `data_statement_kind`:
+
+| Kind | Meaning |
+|---|---|
+| `repository` | the data are in a repository |
+| `supplement_data` | the data are a data file of the supplement |
+| `third_party` | the data come from, or are held by, someone else |
+| `on_request` | the data are available on request |
+| `not_shared` | the statement says the data are not shared |
+| `supplement` | the data are in the article or its supplement, without a named data file |
+| `later` | the data will be shared later |
+| `no_data` | the article has no data of its own |
+| `other` | none of these |
+| `none` | the article has no statement |
+
+`data_statement` holds the text of the statement, and `data_statement_reason` says, for the kinds `not_shared` and `third_party`, whether a reason is given. The report quotes the statement and says which kind it is.
+
+When an article has a statement, the statement alone decides whether the data are only on request (`data_on_request`): a sentence elsewhere in the text may be about other data. Data the authors took from others ("we used two datasets (GSE25099, GSE139869) from the GEO database") do not count as the authors' shared data.
+
+## Data available only on request
+
+A paper whose data are available only on request gets a **red** light, and the report says: "Data available upon request is too often not available after some years have passed. Upload the data to a repository, under restriction if need be, so that files are stored and in principle accessible in the future."
+
+```{r}
+mo_req <- module_run(
+  test_paper("The data are available from the corresponding author upon reasonable request."),
+  "open_practices")
+mo_req$traffic_light
+mo_req$summary_text
+```
+
+The light stays yellow when the data are in a repository and something else is on request. A statement that the data are not shared, with or without a reason, and an article without a statement do not change the colour. A sentence that says the opposite ("Individual data are not available on request") is not taken for a request.
 
 ## What the article declares
 
@@ -224,8 +282,8 @@ mo$summary_table$notice
 
 - A **detection** (`data_open`, `code_open`, etc. is `TRUE`) means a sharing statement was found — not that the resource exists or is usable. Confirm with [`repo_check`](mod-repo-check.qmd) where possible, or by following the link yourself.
 - **No detection** means no recognisable statement was found. The paper may genuinely share nothing, or it may share something using wording the module does not match, or the relevant sentence may have been mangled during PDF extraction (garbled URLs such as `osf .io/ideta` are common and can cause both false positives and missed links).
-- An **`on_request`** flag means the paper says data or materials are available *on request*, which is worth noting because such availability is frequently not honoured in practice.
-- For a single paper, the light is `green` when both shared data and shared code were found, and `yellow` otherwise: when only one of them was found, when some sharing is only on request, and also when neither was found. Before metacheck 0.4.4.33 a paper without shared data or code got `red`; it now gets `yellow` until a validation shows that people agree with most of the papers the module would flag (on 149 Meta-Psychology papers, 70 got `red`). For a notice about another article without shared data or code the light is `na`, and for a list of papers it is `info`.
+- An **`on_request`** flag means the paper says data or materials are available *on request*, which is worth noting because such availability is frequently not honoured in practice. When the data are available only on request (`data_on_request`), the light is `red`.
+- For a single paper, the light is `green` when both shared data and shared code were found, `red` when the data are available only on request, and `yellow` otherwise: when only one of them was found, when the data are in a repository and something else is on request, and also when neither was found. Before metacheck 0.4.4.33 a paper without shared data or code got `red`; it now gets `yellow` until a validation shows that people agree with most of the papers the module would flag (on 149 Meta-Psychology papers, 70 got `red`). For a notice about another article without shared data or code the light is `na`, and for a list of papers it is `info`.
 - A **badge** (`badge_data` and the like is `TRUE`) is the journal's own judgement and counts as an open practice. `NA` in the badge columns means the paper was read from a PDF, not that it has no badge.
 
 ## Options

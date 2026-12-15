@@ -10,7 +10,7 @@ regenerated from the package's documentation, so it matches the package's
 exports as of the last time it was regenerated, from metacheck's
 development version.
 
-As of this build, that is **311 functions** across **20 groups**.
+As of this build, that is **323 functions** across **21 groups**.
 
 ## Getting a paper to work with
 
@@ -263,6 +263,70 @@ Deletes the locally cached RDS file for a corpus to free disk space.
 
 **Returns:** `TRUE` invisibly if deleted, `FALSE` if not cached
 
+### `read_bibr_corpus`
+
+*Read papers from a bibr corpus archive*
+
+```r
+read_bibr_corpus(
+path,
+paper_ids = NULL,
+include_images = FALSE,
+deduplicate = TRUE
+)
+```
+
+Reads papers directly from any `bibr` corpus output layout:
+
+- A `bibr batch` output directory (auto-resolving `<out>/tables/` for the
+default Zstd Parquet format or `<out>/shards/` for `--format jsonl-zst`).
+
+- A relational Parquet tables directory (flat `<table>.parquet` or
+chunk-sharded `<table>/part-NNNNN.parquet`), optionally filtering by
+`paper_ids` and re-attaching binary `figure_image` rows when
+`include_images = TRUE`.
+
+- A single-file nested Parquet archive (one row per paper, e.g. from
+`bibr serve` with `?format=parquet`).
+
+- A `.jsonl` or `.jsonl.zst` file or shard directory.
+
+**Returns:** a `paperlist` object
+
+### `list_bibr_corpus`
+
+*List paper IDs in a bibr corpus archive*
+
+```r
+list_bibr_corpus(path)
+```
+
+Returns every distinct `paper_id` stored in a `bibr` corpus directory or
+archive file. For Parquet tables and nested Parquet archives, only the
+`paper_id` column is read.
+
+**Returns:** character vector of distinct `paper_id` values in corpus order
+
+### `write_bibr_jsonl`
+
+*Write papers as a bibr JSONL or JSONL+Zstd corpus archive*
+
+```r
+write_bibr_jsonl(
+paper,
+path,
+schema_version = "13.0",
+compress = NULL,
+shard_size = NULL
+)
+```
+
+Serialises a `paper` or `paperlist` in compact one-paper-per-line NDJSON
+(`.jsonl`) or Zstandard-compressed `.jsonl.zst` format, either as a single
+file or as chunked `part-NNNNN.jsonl.zst` shards matching `bibr batch`.
+
+**Returns:** invisibly, the path (or character vector of shard paths) written
+
 ## Importing papers from PDFs and XML
 
 ### `convert`
@@ -313,23 +377,31 @@ This function uses a GDPR-compliant public grobid server maintained by Eindhoven
 convert_bibr(
 file_path,
 save_path,
-backend = c("auto", "surf", "scivrs", "selfhosted"),
+backend = c("auto", "surf", "scivrs", "selfhosted", "bibr"),
 api_key = NULL,
 api_url = NULL,
 include_figures = FALSE,
 start_page = 1,
 end_page = Inf,
 poll_interval = 2,
-timeout = 600
+timeout = 600,
+max_retries = 5,
+max_retry_wait = 120,
+include_region_meta = NULL,
+enrich_references = NULL,
+ocr_mode = NULL
 )
 ```
 
 Converts document files (PDF, DOC, DOCX) to structured JSON using the bibr
-extraction service. Supports three backends: metacheck's API on SURF
+extraction service. Supports four backends: metacheck's API on SURF
 Research Cloud (`"surf"`), which converts PDF files and needs no API
 key; the Scienceverse platform (`"scivrs"`) which uses a job queue
-with load balancing; and a self-hosted bibr instance (`"selfhosted"`)
-for direct API access.
+with load balancing; a self-hosted bibr instance (`"selfhosted"`) for
+direct synchronous extraction (`POST /papers/extract`); and bibr's
+asynchronous job API (`"bibr"`, `POST /papers/jobs` + status
+polling + `/result`) offered by `bibr serve` and hosted bibr
+gateways.
 
 **Returns:** Path(s) to the saved JSON file(s)
 
@@ -381,6 +453,88 @@ and every value it has; only what it lacks is filled:
 
 **Returns:** the paper or paperlist, with its empty values filled and a
 `complement` table
+
+### `extraction_quality`
+
+*Summarise bibr extraction quality diagnostics*
+
+```r
+extraction_quality(paper)
+```
+
+Reads the `extraction` metadata block of one or more paper objects
+(populated by bibr schema 12.x / 13.x exports) and reports whether extraction
+recorded abstentions, incomplete-extraction signals, or warnings.
+
+**Returns:** a data frame with one row per paper and columns `paper_id`,
+`producer`, `schema_version`, `abstained`,
+`incomplete`, `n_warnings`, and `warnings`
+
+## Exporting a paper's reference list
+
+### `export_references`
+
+*Export paper references to BibTeX, RIS, or CSL-JSON*
+
+```r
+export_references(
+paper,
+format = "auto",
+path = NULL,
+prefer = c("printed", "record"),
+check_note = TRUE
+)
+```
+
+Exports the reference list of a `paper` or `paperlist` in BibTeX, RIS, or
+CSL-JSON format, optionally writing the output to `path`.
+
+**Returns:** character scalar containing the rendered references (invisibly when
+`path` is provided)
+
+### `paper_to_bibtex`
+
+*Export paper references as BibTeX*
+
+```r
+paper_to_bibtex(paper, prefer = c("printed", "record"), check_note = TRUE)
+```
+
+Renders the reference list (`paper$bib`, enriched with v13 `bib_author` and
+optionally `bib_match` / `bib_check`) of a `paper` or `paperlist` as a
+BibTeX string with deterministic, unique cite keys and escaped special
+characters.
+
+**Returns:** a length-1 character string containing the BibTeX entries (or `""`
+when there are no references)
+
+### `paper_to_ris`
+
+*Export paper references as RIS*
+
+```r
+paper_to_ris(paper, prefer = c("printed", "record"), check_note = TRUE)
+```
+
+Renders the reference list of a `paper` or `paperlist` as an RIS string
+suitable for import into Zotero, EndNote, Mendeley, or Covidence.
+
+**Returns:** a length-1 character string containing the RIS records (or `""`
+when there are no references)
+
+### `paper_to_csl_json`
+
+*Export paper references as CSL-JSON*
+
+```r
+paper_to_csl_json(paper, prefer = c("printed", "record"), check_note = TRUE)
+```
+
+Converts the reference list of a `paper` or `paperlist` into a list of
+CSL-JSON item lists (ready for `jsonlite::toJSON(..., auto_unbox = TRUE)`,
+Zotero, Pandoc, or citeproc).
+
+**Returns:** a list of named lists, one per reference
 
 ## Searching and extracting from the text
 
@@ -542,7 +696,7 @@ extract_p_values(paper)
 
 List all p-values in the text, returning the matched text (e.g., 'p = 0.04') and document location in a table.
 
-**Returns:** a table with one row per p-value: the matched text (`text`), its location, the comparison (`p_comp`), the value (`p_value`) and the name after the p (`p_name`, NA for a plain p)
+**Returns:** a table with one row per p-value: the matched text (`text`), its location, where it stands (`place`), the comparison (`p_comp`), the value (`p_value`) and the name after the p (`p_name`, NA for a plain p)
 
 ### `extract_urls`
 
@@ -867,7 +1021,14 @@ improve" as fast as possible.
 *Convert a research folder into a clean, FAIR copy*
 
 ```r
-FAIR_repo(path, output_dir, paper = NULL, overwrite = FALSE, execute = FALSE)
+FAIR_repo(
+path,
+output_dir,
+paper = NULL,
+overwrite = FALSE,
+execute = FALSE,
+psychds = TRUE
+)
 ```
 
 Writes a reorganised copy of a folder of research files (data, code,
@@ -912,7 +1073,7 @@ column = "body"
 
 A helper function for making module reports.
 
-**Returns:** the markdown R chunk to create this table
+**Returns:** a raw HTML markdown block (````{=html}`) rendering this table without R execution
 
 ### `report_table`
 
@@ -1152,13 +1313,13 @@ Takes a DOI, and retrieves information from pubpeer related to post-publication 
 
 ### `FLoRA`
 
-*FORRT Replication Database (FLoRA)*
+*FORRT Library of Reproduction and Replication Attempts (FLoRA)*
 
 ```r
 FLoRA()
 ```
 
-FLoRA database containing DOIs of original studies and replications. Use `FLoRA_date()` to find the date it was downloaded, and `FLoRA_update()` to update it.
+FLoRA database containing DOIs of original studies and replications. Use `FLoRA_date()` to find the date of the FLoRA release it comes from, and `FLoRA_update()` to download the latest release. `FLoRA()` uses that download instead of the built-in data when it was published on the same day or later and has all the built-in columns. The release's version and DOI are in `attr(FLoRA(), "version")` and `attr(FLoRA(), "doi")`.
 
 **Returns:** a data frame
 
@@ -1170,19 +1331,19 @@ FLoRA database containing DOIs of original studies and replications. Use `FLoRA_
 FLoRA_update()
 ```
 
-metacheck comes with a built-in data frame called `FLoRA`. We update it regularly, but you can use this function to download the newest version. The download is >5MB, but this function will summarise the information into a smaller version and delete the original file.
+metacheck comes with a built-in data frame called `FLoRA`. We update it regularly, but you can use this function to download the newest version. It downloads `flora.csv` from the latest FLoRA release on Zenodo ([doi:10.5281/zenodo.24461022](https://doi.org/10.5281/zenodo.24461022)), which is >5MB, summarises the information into a smaller version and deletes the original file.
 
 **Returns:** the path to the data frame (invisibly)
 
 ### `FLoRA_date`
 
-*Get date FLoRA was updated*
+*Get date of the FLoRA release*
 
 ```r
 FLoRA_date()
 ```
 
-**Returns:** the date
+**Returns:** the publication date of the FLoRA release on Zenodo that `FLoRA()` uses
 
 ### `retractionwatch`
 
@@ -1233,6 +1394,40 @@ rw_date()
 ```
 
 **Returns:** the date
+
+### `pps_tortured`
+
+*Tortured phrases from the Problematic Paper Screener*
+
+```r
+pps_tortured()
+```
+
+The fingerprints of tortured phrases that the Problematic Paper Screener (PPS) searches for in the scientific literature. A tortured phrase is an odd replacement of an established term, such as "preparation data" for "training data", typically produced by software that rewrites text to hide plagiarism. metacheck does not include the list: the first time it is needed, it is downloaded from the PPS into `tools::R_user_dir("metacheck", "data")`, or, when the PPS cannot be reached, from a weekly backup copy on GitHub. Use `pps_date()` to find the date it was downloaded, and `pps_update()` to download the latest list.
+
+**Returns:** a data frame
+
+### `pps_update`
+
+*Update the tortured phrases list*
+
+```r
+pps_update()
+```
+
+Downloads the list of tortured phrases from the Problematic Paper Screener (see `pps_tortured()`). This happens by itself the first time the list is needed; the screener adds phrases often, and you can use this function to download the newest list. When the Screener cannot be reached or does not send the list, the list is downloaded from its backup copy on GitHub (<https://github.com/scienceverse/problematic-paper-screener-backup>), which is updated every week. Fingerprints that metacheck cannot read are left out with a warning.
+
+**Returns:** the path to the data frame (invisibly)
+
+### `pps_date`
+
+*Get the date of the tortured phrases list*
+
+```r
+pps_date()
+```
+
+**Returns:** the date the list of tortured phrases that `pps_tortured()` uses was downloaded from the Problematic Paper Screener
 
 ## Preregistration comparison (regcheck)
 
@@ -1341,6 +1536,31 @@ Kills the background process started by `regcheck_start_local()`.
 **Returns:** invisibly NULL
 
 ## Finding and downloading files from repository archives
+
+### `registry_links`
+
+*Find links to, and names of, the repositories registered at re3data*
+
+```r
+registry_links(paper)
+```
+
+The research data repositories registered at re3data.org that metacheck
+does not read with a finder of its own: a link on one of their web
+addresses, or a sentence that names one (its name, or an abbreviation of
+four letters or more written with its capitals), is a deposit in a
+repository. Such a deposit is listed, not read: `repo_check` names the
+repository and says that it cannot check it, and `open_practices` counts
+the sentence as sharing in a repository. The list (see
+`inst/extdata/repo_registry.tsv`) holds repositories that authors can
+deposit in; a repository another finder reads is not on it.
+
+**Returns:** a data frame with a row for each repository a paper links to or
+names: `paper_id`, `href` (the link, or the repository's address when
+only its name is given), `repo_type` ("registry"), `registry_id` (the
+re3data id), `registry_name`, `access` (re3data's data access types,
+"|"-separated), `named` (TRUE when found by name alone), `link` (as the
+paper writes it, NA when named) and `text_id`
 
 ### `osf_links`
 
@@ -3046,12 +3266,16 @@ repos = NULL,
 
 Runs `repo_archive_pack()` for every repository folder of the cache and
 writes one archive folder per repository under `archive_dir`. The cache is
-only read. A repository that already has an archive is skipped, so a run
-that was stopped can be started again.
+only read. A repository that already has an archive is skipped, and one
+whose archive has no list of contents is archived anew, so a run that was
+stopped can be started again. A repository that cannot be archived is
+reported and the run goes on.
 
 **Returns:** a data.frame with one row per repository, invisibly: `repo`,
 `files`, `stored`, `bytes` (all files), `bytes_stored` (the stored files
-as they are in the cache) and `bytes_archive`
+as they are in the cache), `bytes_archive` and `error` (the message of a
+repository that could not be archived, NA for the others; such a
+repository is also warned about and gets no archive folder)
 
 ### `repo_archive_pack`
 
@@ -3062,8 +3286,9 @@ repo_archive_pack(
 repo_dir,
 archive_dir,
 rewrap = c("content", "exact"),
+compression = c("zstd", "xz"),
+level = NULL,
 block_size = 64,
-level = 9,
 tmp_dir = tempdir(),
 metadata = FALSE,
 quiet = FALSE
@@ -3072,7 +3297,7 @@ quiet = FALSE
 
 Writes the files of one repository folder of the downloaded-repository cache
 (see `repo_cache_dir()`) to a compact archive: a list of contents and a few
-files compressed with xz. Images, sound, video, fonts and 3D models are
+files compressed with zstd (or xz). Images, sound, video, fonts and 3D models are
 left out, and so are files a program adds (macOS's `__MACOSX` copies,
 `.DS_Store`, version control; see repo_check) and installed software
 (`node_modules`, `site-packages`, `renv/library` and similar folders);
@@ -3099,10 +3324,11 @@ their original paths, and compares the SHA-256 hash of every restored file
 with the hash of the original recorded in the list of contents.
 
 **Returns:** a data.frame with one row per stored file, invisibly: `path`,
-`form`, `restored` (the file was written) and `identical` -- `TRUE` when
-the restored file is byte for byte the original; for a file of form
-`"gzip-content"` that is not, `content_identical` tells whether its
-content is. `identical` is `NA` with `verify = FALSE`.
+`form`, `restored` (the file was written whole) and `identical` -- `TRUE` when
+the restored file is byte for byte the original; for a file of a form
+that is restored from its content (`"gzip"`, `"gzip-content"`,
+`"mat-content"`, `"tif-content"`) that is not, `content_identical` tells
+whether its content is. `identical` is `NA` with `verify = FALSE`.
 
 ### `repo_file_metadata`
 
@@ -3110,11 +3336,20 @@ content is. `identical` is `NA` with `verify = FALSE`.
 
 ```r
 repo_file_metadata(
-repo_dir,
+repo_dir = NULL,
 output_dir,
 url = NULL,
 contents = NULL,
-quiet = FALSE
+paper = NULL,
+psychds = FALSE,
+quiet = FALSE,
+listing = NULL,
+licence = NULL,
+scales = FALSE,
+parts = NULL,
+checks = TRUE,
+results = NULL,
+name = NULL
 )
 ```
 
@@ -3124,7 +3359,9 @@ where it was downloaded from and its class (data, code, and so on). A data
 table also gets its number of rows and a description of each variable: its
 type, level of measurement, value labels, missing-value codes, summary
 statistics, example values and the label a codebook in the repository
-gives it. The description is small, so it can be kept when a file itself
+gives it. The variables of a spreadsheet with several tables are listed
+with that file, each with its sheet; such a file gets no number of rows,
+as its sheets each have their own. The description is small, so it can be kept when a file itself
 is too large to keep, and it tells what the file was and where to get it.
 
 **Returns:** the path of the file written, invisibly
@@ -4013,13 +4250,21 @@ over from `data_col_type()` (`numeric_values`, `n_coerced`, `is_numeric`,
 
 ### `data_col_stats`
 
-*Summary statistics for a numeric column*
+*Summary statistics for a column*
 
 ```r
-data_col_stats(x_for_stats, x_raw)
+data_col_stats(x_for_stats, x_raw, counts = TRUE)
 ```
 
-**Returns:** a one-row data.frame of statistics.
+The counts and the facts about the values are given for every column; the
+numeric statistics only when `x_for_stats` holds numbers.
+
+**Returns:** a one-row data.frame of statistics: `n`, `n_missing`, `n_unique`,
+the numeric statistics, and the facts `whole` (only whole numbers),
+`all_different` (every value occurs once), `equal_counts` (every value
+occurs equally often), `mode` and `mode_n` (the most frequent value and
+its frequency) and `value_counts` (each value with its frequency, as
+JSON, for a column with at most 20 distinct values).
 
 ### `data_col_type`
 
@@ -4122,7 +4367,10 @@ strips junk rows BELOW a correct header).
 
 **Returns:** a list with `df` (possibly re-headed), `promoted` (1-based count of
 metadata rows removed above the header, 0 = unchanged), and `stripped`
-(character vectors of those removed rows, for reporting).
+(character vectors of those removed rows, for reporting). When a header was
+promoted also `below` (the number of rows of labels left out between the
+header and the data) and `composed` (whether the names were put together
+from more than one row).
 
 ### `data_read_head`
 
@@ -4386,7 +4634,8 @@ repro_install_deps(
 install_deps,
 lib_dir,
 cran_to_main_lib = FALSE,
-deadline = NULL
+deadline = NULL,
+snapshot_date = NULL
 )
 ```
 
@@ -4418,7 +4667,8 @@ install_deps,
 lib_dir,
 image = "rocker/r-ver:latest",
 timeout = 600,
-deposit_pkgs = NULL
+deposit_pkgs = NULL,
+snapshot_date = NULL
 )
 ```
 

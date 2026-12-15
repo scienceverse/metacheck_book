@@ -119,11 +119,15 @@ families <- list(
     "fig_image_view", "figure_files"
   ),
   "Managing collections of papers" = c(
-    "papers_load", "papers_available", "papers_metadata", "papers_remove"
+    "papers_load", "papers_available", "papers_metadata", "papers_remove",
+    "read_bibr_corpus", "list_bibr_corpus", "write_bibr_jsonl"
   ),
   "Importing papers from PDFs and XML" = c(
     "convert", "convert_grobid", "convert_bibr", "grobid_to_bibr",
-    "format_bib_authors", "add_xml"
+    "format_bib_authors", "add_xml", "extraction_quality"
+  ),
+  "Exporting a paper's reference list" = c(
+    "export_references", "paper_to_bibtex", "paper_to_ris", "paper_to_csl_json"
   ),
   "Searching and extracting from the text" = c(
     "search_text", "text_search", "expand_text", "text_expand", "text_peek",
@@ -150,13 +154,15 @@ families <- list(
   ),
   "Databases of comments, replications, retractions" = c(
     "pubpeer_comments", "FLoRA", "FLoRA_update", "FLoRA_date",
-    "retractionwatch", "rw", "rw_update", "rw_date"
+    "retractionwatch", "rw", "rw_update", "rw_date",
+    "pps_tortured", "pps_update", "pps_date"
   ),
   "Preregistration comparison (regcheck)" = c(
     "regcheck_compare", "regcheck_tidy", "regcheck_base_url",
     "regcheck_setup_local", "regcheck_start_local", "regcheck_stop_local"
   ),
   "Finding and downloading files from repository archives" = c(
+    "registry_links",
     "osf_links", "osf_info", "osf_file_download", "osf_type",
     "osf_check_id", "osf_api_check", "osf_delay", "osf_get_all_pages",
     "osf_preprint_list", "osf_pat", "osf_app", "osf_cache_clear",
@@ -326,5 +332,7 @@ for (fam in names(families)) {
 }
 
 out_path <- "chapters/function-reference.qmd"
+# The \\doi{} macro of a help page arrives here unexpanded; write it as a link.
+lines <- gsub('\\(?tools:::Rd_expr_doi\\("([^"]+)"\\)\\)?', "([doi:\\1](https://doi.org/\\1))", lines)
 writeLines(lines, out_path)
 message("Wrote ", out_path, " (", length(lines), " lines).")

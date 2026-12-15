@@ -5,7 +5,7 @@
 <meta name="generator" content="quarto-1.9.37">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta name="description" content="A guide to Metacheck, a module based tool written in R for checking scientific manuscripts and data repositories for best practices using text search, R code, and optional LLM queries.">
-<title>22&nbsp; Exact p-Values – The Metacheck Manual</title>
+<title>23&nbsp; Exact p-Values – The Metacheck Manual</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -111,7 +111,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/mod-power.html">Modules</a></li><li class="breadcrumb-item"><a href="../chapters/mod-stat-p-exact.html"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Exact p-Values</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/mod-power.html">Modules</a></li><li class="breadcrumb-item"><a href="../chapters/mod-stat-p-exact.html"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Exact p-Values</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -197,19 +197,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/compact-archive.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives and File Metadata</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ro-crate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Describing a Repository</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/papers-databases.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Using the Paper Database Corpora</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Using the Paper Database Corpora</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/creating-modules.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Creating Modules</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Creating Modules</span></span></a>
   </div>
 </li>
       </ul>
@@ -226,169 +232,175 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-power.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Power Analysis Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Power Analysis Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-prereg-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Preregistration Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Preregistration Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-reg-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Preregistration Comparison with RegCheck</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Preregistration Comparison with RegCheck</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ethics-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Ethics Approval Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Ethics Approval Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-funding-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Funding Statement</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Funding Statement</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-open-practices.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Open Practices</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Open Practices</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-coi-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Conflict of Interest Statement</span></span></a>
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Conflict of Interest Statement</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-peer-review.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Peer Review</span></span></a>
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Peer Review</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-marginal.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Marginal Significance</span></span></a>
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Marginal Significance</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-tortured-phrases.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Tortured Phrases</span></span></a>
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Tortured Phrases</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-stat-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">StatCheck</span></span></a>
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">StatCheck</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-stat-p-exact.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Exact p-Values</span></span></a>
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Exact p-Values</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-stat-p-nonsig.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Non-Significant p-Values</span></span></a>
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Non-Significant p-Values</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-stat-effect-size.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Effect Sizes</span></span></a>
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Effect Sizes</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-repo-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Repository Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Repository Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-code-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Code Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Code Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-data-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Data Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Data Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-data-validate.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Data Quality Checks</span></span></a>
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Data Quality Checks</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-codebook-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Codebook Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Codebook Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-scale-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Scale Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/importing-exporting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Importing and Exporting JASP, jamovi, and SPSS Viewer Files</span></span></a>
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Importing and Exporting JASP, jamovi, and SPSS Viewer Files</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-reproducibility-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Reproducibility Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Reproducibility Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-consistency.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Reference Consistency</span></span></a>
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Reference Consistency</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-pubpeer.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">PubPeer Comments</span></span></a>
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">PubPeer Comments</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-retraction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Retraction Watch</span></span></a>
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">Retraction Watch</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-replication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">Replication Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Replication Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-accuracy.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">Reference Accuracy</span></span></a>
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Reference Accuracy</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-summary.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Reference Summary</span></span></a>
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Reference Summary</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/creating-a-report.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Creating a Metacheck Report</span></span></a>
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Creating a Metacheck Report</span></span></a>
   </div>
 </li>
       </ul>
@@ -405,13 +417,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/local-files.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Checking Local Files with repo_check and code_check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Checking Local Files with repo_check and code_check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/ollama.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Local AI with Ollama</span></span></a>
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Local AI with Ollama</span></span></a>
   </div>
 </li>
       </ul>
@@ -466,22 +478,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
 <li>
-<a href="#what-it-checks" id="toc-what-it-checks" class="nav-link active" data-scroll-target="#what-it-checks"><span class="header-section-number">22.1</span> What it checks</a>
+<a href="#what-it-checks" id="toc-what-it-checks" class="nav-link active" data-scroll-target="#what-it-checks"><span class="header-section-number">23.1</span> What it checks</a>
   <ul class="collapse">
-<li><a href="#impossible-p-values" id="toc-impossible-p-values" class="nav-link" data-scroll-target="#impossible-p-values"><span class="header-section-number">22.1.1</span> Impossible p-values</a></li>
+<li><a href="#impossible-p-values" id="toc-impossible-p-values" class="nav-link" data-scroll-target="#impossible-p-values"><span class="header-section-number">23.1.1</span> Impossible p-values</a></li>
   </ul>
 </li>
-  <li><a href="#running-the-module" id="toc-running-the-module" class="nav-link" data-scroll-target="#running-the-module"><span class="header-section-number">22.2</span> Running the module</a></li>
-  <li><a href="#running-on-many-papers" id="toc-running-on-many-papers" class="nav-link" data-scroll-target="#running-on-many-papers"><span class="header-section-number">22.3</span> Running on many papers</a></li>
-  <li><a href="#a-clean-example-and-one-with-problems" id="toc-a-clean-example-and-one-with-problems" class="nav-link" data-scroll-target="#a-clean-example-and-one-with-problems"><span class="header-section-number">22.4</span> A clean example and one with problems</a></li>
-  <li><a href="#options" id="toc-options" class="nav-link" data-scroll-target="#options"><span class="header-section-number">22.5</span> Options</a></li>
-  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation"><span class="header-section-number">22.6</span> Validation</a></li>
+  <li><a href="#running-the-module" id="toc-running-the-module" class="nav-link" data-scroll-target="#running-the-module"><span class="header-section-number">23.2</span> Running the module</a></li>
+  <li><a href="#running-on-many-papers" id="toc-running-on-many-papers" class="nav-link" data-scroll-target="#running-on-many-papers"><span class="header-section-number">23.3</span> Running on many papers</a></li>
+  <li><a href="#a-clean-example-and-one-with-problems" id="toc-a-clean-example-and-one-with-problems" class="nav-link" data-scroll-target="#a-clean-example-and-one-with-problems"><span class="header-section-number">23.4</span> A clean example and one with problems</a></li>
+  <li><a href="#options" id="toc-options" class="nav-link" data-scroll-target="#options"><span class="header-section-number">23.5</span> Options</a></li>
+  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation"><span class="header-section-number">23.6</span> Validation</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/mod-stat-p-exact.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/mod-power.html">Modules</a></li><li class="breadcrumb-item"><a href="../chapters/mod-stat-p-exact.html"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Exact p-Values</span></a></li></ol></nav><div class="quarto-title">
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/mod-power.html">Modules</a></li><li class="breadcrumb-item"><a href="../chapters/mod-stat-p-exact.html"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Exact p-Values</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title">
-<span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Exact p-Values</span>
+<span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Exact p-Values</span>
 </h1>
 </div>
 
@@ -496,8 +508,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   
 
 
-</header><section id="what-it-checks" class="level2" data-number="22.1"><h2 data-number="22.1" class="anchored" data-anchor-id="what-it-checks">
-<span class="header-section-number">22.1</span> What it checks</h2>
+</header><section id="what-it-checks" class="level2" data-number="23.1"><h2 data-number="23.1" class="anchored" data-anchor-id="what-it-checks">
+<span class="header-section-number">23.1</span> What it checks</h2>
 <p>The <code>stat_p_exact</code> module flags three kinds of problematic p-values:</p>
 <ul>
 <li>
@@ -510,6 +522,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Each detected value carries an <code>imprecise</code>, a <code>zero</code> and an <code>impossible</code> flag, and each kind turns the traffic light <strong>red</strong>. An impossible value is not also counted as imprecise. When a <code>p = .000</code> or <code>p = 0</code> is found, the report includes its own guidance explaining why exactly-zero p-values should be reported as <code>p &lt; .001</code>. It also says that <code>p = 0</code> can be a model parameter rather than a p-value (such as the order of an ARIMA model), because the rule above cannot always tell them apart: in 15,430 papers, 11 such parameters were reported against 17 real <code>p = 0</code> values. A value written with an exponent is never counted as zero: <code>p &lt; 10 -324</code> is smaller than R can store and becomes 0, but it is not a reported zero.</p>
 <p>Detection is case-insensitive, so an upper-case <code>P = .04</code> is found just as reliably as <code>p = .04</code>.</p>
 <p>The p-values are found by <code>extract_p_values()</code>, which reads the ways papers write very small p-values: scientific notation with or without a decimal point (<code>p &lt; 1e-10</code>, <code>p = 2.4E-08</code>, <code>p = 5 × 10 -8</code>), 10 to a power whose superscript was lost when the PDF was converted to text (<code>p &lt; 10 -15</code>, read as 10⁻¹⁵), and the letters “Â” and “À” that GROBID writes for the multiplication and minus signs in some journals. Since metacheck 0.4.4.3 it also reads a p-value written as a whole number, <code>p = 0</code> or <code>p = 1</code>, but only after “=”, “≈” or “~”, and only in a sentence that reports a test (a test statistic such as <code>t(20) = 0.3</code>, another p-value, or a word such as “Fisher’s exact test” or “did not differ”): otherwise <code>p = 1</code> is often a probability or a model parameter. A p may carry the name of a correction or of a test (<code>pFWE = .006</code>, <code>p adj = .034</code>, <code>p Wilcoxon = .021</code>); the column <code>p_name</code> holds that name, so that a raw and a corrected p-value of the same test can be told apart.</p>
+<p>Since metacheck 0.5.2, <code>extract_p_values()</code> reads four more ways of writing a p-value: the minus of an exponent written as an en dash, an em dash or a superscript minus, and superscript digits in the power (<code>p = 1.5e–5</code>, <code>p &lt; 10–4</code>, <code>P = 2.05 × 10⁻¹⁵¹</code>; SAGE’s XML writes the dash, and such p-values were read as above 1, so they were reported as impossible); a decimal comma after a 0 (<code>p = 0,037</code>); and a whole 0 or 1 followed by a percentage (<code>p = 1, 95% CI</code>). A <code>p ≤ .001</code> is read as <code>p &lt; .001</code>, as in <code>stat_p_nonsig</code>, so it is not called imprecise. A named p-value whose statistic stands in absolute-value bars (<code>|t(68)| &lt; 2, pFDR &gt; .2</code>) is no longer set aside.</p>
+<p><strong>Where a p-value stands.</strong> Since metacheck 0.5.2, <code>extract_p_values()</code> also reads the p-values in the cells of tables: a p-value written out in a cell, and the values of a column whose header names a p-value, with the cell’s own comparison (<code>p &lt; .001</code>). The column <code>place</code> says where each p-value stands: <code>"body"</code>, <code>"figure_caption"</code>, <code>"table_note"</code> or <code>"table_cell"</code>. The three p-value checks (<code>all_p_values</code>, <code>stat_p_exact</code> and <code>stat_p_nonsig</code>) count the p-values in tables and show the place. For a paper read from a publisher’s XML, a table note keeps the label of each footnote, the marker of a significance note (“** p &lt; .01”), so the thresholds of such a note are recognised as a legend; before, the first threshold of a note had no marker and was counted as an imprecise result, in 343 of 1,843 Psychological Science articles. In a table note or a figure caption, “means differ at p &lt; .05” and “significant at p &lt; .05” are legends, not results; in the body the same words report a result against the level and are kept.</p>
 <p>Since metacheck 0.4.4.27, <code>extract_p_values()</code> also reads a p-value with the sides of its test written after the “p”, with or without brackets: <code>p one-sided = .014</code> and <code>p (two-tailed) = .048</code>. Since 0.4.4.5 it reads a raised dot between two digits as a decimal point, as The Lancet and papers in its style write it (<code>p = 0·0079</code>), in every paper of a paper list; the text the function returns shows the dot as “.”.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">extract_p_values</span><span class="op">(</span><span class="fu">test_paper</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
@@ -586,8 +600,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The column <code>not_a_test</code> of the table says why a p-value was left out (<code>"marker"</code>, <code>"threshold"</code>, <code>"legend"</code> or <code>"named"</code>), and is <code>NA</code> for the p-values that were judged.</p>
 <p>Partial eta squared written with its subscript after it (“η² p = .06”, “η²p = .06”, “η 2 p = .10”) is not a p-value either. It used to be read as one, so a large effect such as “η²p = .95” was reported as a non-significant p-value; in 17 corpora (13,706 papers), 2,852 such values are no longer counted as p-values. This also holds for <code>stat_p_nonsig</code> and for <code>extract_p_values()</code>.</p>
 <p>The words that mark a threshold cannot always tell a sentence that sets a threshold from one that reports a result against it. The module therefore sometimes flags false positives when sentences discuss how p-value thresholds were set, and it can miss an imprecise p-value that is reported against a threshold, such as “decreased at the p &lt; .05 significance threshold”. The report says so when it lists imprecise p-values.</p>
-<section id="impossible-p-values" class="level3" data-number="22.1.1"><h3 data-number="22.1.1" class="anchored" data-anchor-id="impossible-p-values">
-<span class="header-section-number">22.1.1</span> Impossible p-values</h3>
+<section id="impossible-p-values" class="level3" data-number="23.1.1"><h3 data-number="23.1.1" class="anchored" data-anchor-id="impossible-p-values">
+<span class="header-section-number">23.1.1</span> Impossible p-values</h3>
 <p>A p-value lies between 0 and 1, so a value below 0 or above 1 cannot be right. Most often the value of the test statistic before it, or its minus sign, was copied into the p-value by mistake (“t(134) = -2.32, p = -.13”, “Z = 3.091, P = 3.091”). The module lists such values in the column <code>impossible</code> of its table, counts them per paper in <code>n_impossible</code> of the <code>summary_table</code>, and gives them a table of their own in the report, with the advice to check the analysis output and report the p-value it gives.</p>
 <p>Two rules keep other numbers out of this list:</p>
 <ul>
@@ -649,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <th style="text-align: right;">n_impossible</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td style="text-align: left;">d8e04670a8a2ae</td>
+<td style="text-align: left;">268d636de3d0ab</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">2</td>
@@ -661,8 +675,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Since metacheck 0.4.4.5, each p-value also has a row of its own in the report’s tables, also when the same p-value is written twice in one sentence (“the indirect effect, p &lt; .01, and the direct effect, p &lt; .01”). Before, such repeats were one row, so the report listed fewer p-values than the <code>summary_table</code> counted.</p>
 <p>Reporting exact p-values is an APA Journal Article Reporting Standard (JARS). It also lets readers include results in p-curve or z-curve meta-analyses and check internal consistency with tools like Statcheck.</p>
 <p>This module is <strong>fully offline</strong>.</p>
-</section></section><section id="running-the-module" class="level2" data-number="22.2"><h2 data-number="22.2" class="anchored" data-anchor-id="running-the-module">
-<span class="header-section-number">22.2</span> Running the module</h2>
+</section></section><section id="running-the-module" class="level2" data-number="23.2"><h2 data-number="23.2" class="anchored" data-anchor-id="running-the-module">
+<span class="header-section-number">23.2</span> Running the module</h2>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -770,8 +784,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-</section><section id="running-on-many-papers" class="level2" data-number="22.3"><h2 data-number="22.3" class="anchored" data-anchor-id="running-on-many-papers">
-<span class="header-section-number">22.3</span> Running on many papers</h2>
+</section><section id="running-on-many-papers" class="level2" data-number="23.3"><h2 data-number="23.3" class="anchored" data-anchor-id="running-on-many-papers">
+<span class="header-section-number">23.3</span> Running on many papers</h2>
 <p>The <code>summary_table</code> reports a per-paper count for each problem type: <code>n_imprecise</code> (imprecise p-values), <code>n_zero</code> (p-values reported as exactly zero) and <code>n_impossible</code> (p-values below 0 or above 1).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span> <span class="op">&lt;-</span> <span class="fu">module_run</span><span class="op">(</span><span class="va">psychsci</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span>, <span class="st">"stat_p_exact"</span><span class="op">)</span></span>
@@ -898,8 +912,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-</section><section id="a-clean-example-and-one-with-problems" class="level2" data-number="22.4"><h2 data-number="22.4" class="anchored" data-anchor-id="a-clean-example-and-one-with-problems">
-<span class="header-section-number">22.4</span> A clean example and one with problems</h2>
+</section><section id="a-clean-example-and-one-with-problems" class="level2" data-number="23.4"><h2 data-number="23.4" class="anchored" data-anchor-id="a-clean-example-and-one-with-problems">
+<span class="header-section-number">23.4</span> A clean example and one with problems</h2>
 <p>A known paper that reports imprecise p-values:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">module_run</span><span class="op">(</span><span class="va">psychsci</span><span class="op">$</span><span class="va">`0956797614560771`</span>, <span class="st">"stat_p_exact"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Exact P-Values: We found 1 imprecise <em>p</em> value out of 4 detected <em>p</em> values.</p>
@@ -909,11 +923,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A paper that reports all p-values exactly returns green:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">module_run</span><span class="op">(</span><span class="va">psychsci</span><span class="op">$</span><span class="va">`0956797616665351`</span>, <span class="st">"stat_p_exact"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Exact P-Values: We found no imprecise <em>p</em> values, <em>p</em>-values of exactly zero or impossible <em>p</em> values out of 8 detected.</p>
-</section><section id="options" class="level2" data-number="22.5"><h2 data-number="22.5" class="anchored" data-anchor-id="options">
-<span class="header-section-number">22.5</span> Options</h2>
+</section><section id="options" class="level2" data-number="23.5"><h2 data-number="23.5" class="anchored" data-anchor-id="options">
+<span class="header-section-number">23.5</span> Options</h2>
 <p><code>stat_p_exact</code> takes only the <code>paper</code> argument.</p>
-</section><section id="validation" class="level2" data-number="22.6"><h2 data-number="22.6" class="anchored" data-anchor-id="validation">
-<span class="header-section-number">22.6</span> Validation</h2>
+</section><section id="validation" class="level2" data-number="23.6"><h2 data-number="23.6" class="anchored" data-anchor-id="validation">
+<span class="header-section-number">23.6</span> Validation</h2>
 <p>The module was validated on 226 Psychological Science papers in which every p-value was coded by hand: 5,019 p-values, 438 of them imprecise (the ground truth, branch <code>stat_p_exact</code> of <a href="https://github.com/scienceverse/validation">scienceverse/validation</a>). Version 0.4.4.3 reported 419 p-values as imprecise, 388 of them correctly (93%), and missed 50 (it found 89%). Of the misses, 13 are starred table notes that the module leaves out on purpose and 11 are p-values it did not find; of the wrong reports, 20 are p-values that are not in the ground truth (such as “ps &lt; .05”) and 6 use ≤ or ≥. Earlier versions did worse on the same papers: 0.0.0.9103 reported 347, of which 269 correctly (78%), and missed 136.</p>
 <p>These figures measure agreement with the hand-coding, not accuracy: the ground truth has known errors in both directions, such as p-values it never collected and table notes coded as results (<a href="https://github.com/scienceverse/validation/issues/48">scienceverse/validation#48</a>).</p>
 
@@ -1319,12 +1333,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   });
   </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
       <a href="../chapters/mod-stat-check.html" class="pagination-link" aria-label="StatCheck">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">StatCheck</span></span>
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">StatCheck</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
       <a href="../chapters/mod-stat-p-nonsig.html" class="pagination-link" aria-label="Non-Significant p-Values">
-        <span class="nav-page-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Non-Significant p-Values</span></span> <i class="bi bi-arrow-right-short"></i>
+        <span class="nav-page-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Non-Significant p-Values</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

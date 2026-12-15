@@ -51,6 +51,29 @@ mo$table[, c("es", "d_coherence", "d_coherence_assumption", "d_coherence_note")]
 
 Two other changes in 0.4.4.35: "eta squared", "partial eta squared" and "omega squared" written in words are read as effect sizes, and a counter written as "t = 1, ..., T" or "t = 1, 2, 3" (without degrees of freedom) is no longer read as a *t*-test.
 
+Since metacheck 0.5.2, the module reads effect sizes that it used to report as missing. In the Journal of Sports Sciences (2024-2026), 107 of the 426 tests reported without an effect size had one written in one of these ways, or were no test:
+
+- **Letters that look like eta.** Partial eta-squared written with a Latin letter that looks like the Greek eta ("ƞ", "Ƞ", "ɳ", which authors or typesetters put in, also in the publisher's XML) is read as eta, and "np2", "n2p", "np²" and "n²p" are partial eta-squared; "n2" alone is the size of a group.
+- **R².** R², and a sentence such as "42% of the variance", is the effect size of an *F*-test (never of a *t*-test in the same sentence). It is checked against the *F*-test of the whole model, *df1* × *F* / (*df1* × *F* + *df2*); `eta_coherence_assumption` is then `r_squared`. Next to an adjusted R² or a change in R² it is not checked, because the *F*-test may test the change.
+- **"partial" and "adjusted" are kept**, so a partial eta-squared is not taken for eta-squared, and an adjusted R² is not checked as R².
+- **A "t" that is not a test.** A "t" with a whole number, without degrees of freedom and in a sentence without a p-value, is a time point or a count ("(t = 0)"), not a test; "t < 1" stays a test.
+- **Thousands separators.** A test value such as "F(1, 473) = 3,193" was read as 3.
+
+An effect size written as "ES =" is not read: an effect size should say what it is.
+
+```{r}
+eta <- test_paper(c(
+  "There was a main effect, F(1, 124) = 6.91, p = .010, ƞp2 = .053.",
+  "The model was significant, F(2, 97) = 10.50, p < .001, R² = .18.",
+  "The effect was large, F(1, 124) = 6.91, p = .010, partial η² = 0.53."
+))
+mo <- module_run(eta, "stat_effect_size")
+mo$table[, c("es", "eta_coherence", "eta_coherence_assumption")] |>
+  knitr::kable()
+```
+
+The third sentence is a real kind of error the module now finds: 0.53 does not fit the test, where 0.053 does.
+
 *F*-tests are a partial exception. Partial η² is fixed by a single assumption-free formula, η²~p~ = (*df1* × *F*) / (*df1* × *F* + *df2*), which for one numerator degree of freedom (`df1 = 1`) becomes *F* / (*F* + *df2*). A `no_match` for partial η² is therefore an unambiguous arithmetic inconsistency rather than a design ambiguity.
 
 ## Running the module

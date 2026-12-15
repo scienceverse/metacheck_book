@@ -21,7 +21,7 @@ The first step to using Metacheck is to read in a manuscript or an article. Meta
 |---|---|---|---|
 | The XML a publisher delivers (JATS, Elsevier, Wiley and others) | `read()` | Exactly: the publisher marks every part of the article, so nothing is guessed. The XML also holds what a PDF does not, such as the funders, the licence and the documents of the peer review | No |
 | A Quarto manuscript, saved as JATS (`format: jats`) | `read()` | Exactly: the authors, the references with all their parts, and the statistics are read as written | No |
-| A Word file (`.docx`) | `read()` | Well, when the references were inserted with a reference manager and the headings are marked (see [Reading a Word file](#reading-a-word-file)) | No |
+| A Word file (`.docx`) | `read()` | Well, when the headings are marked and the references were inserted with a reference manager or typed in APA style (see [Reading a Word file](#reading-a-word-file)) | No |
 | A PDF | `convert()`, then `read()` | With some small errors: the structure is reconstructed from the layout of the pages | Yes: the PDF is sent to GROBID, which returns its structure |
 
 So use the most exact file you have. For a published article, that is the publisher's XML. For your own manuscript, it is the JATS file if you write in Quarto, and otherwise the Word file. Convert a PDF only when you have none of these. Metacheck also reads the files it made earlier: a JSON file saved by `convert()` or `paper_write()`, and a GROBID XML file.
@@ -160,7 +160,7 @@ The text itself is read in the same way as a PDF converted by GROBID: the XML is
 | **SciELO's markup** | SciELO journals before they moved to JATS |
 | **Text from PDF and OCR tools**: Acrobat's "Save as XML", poppler's `pdf2xml`, OCR output with pages and lines | Tools that take the text out of a PDF or a scanned page |
 | **Journals' own formats** | Read by the names of their elements, in English, Spanish, Portuguese and French |
-| **Metadata records**: PubMed's `<ArticleSet>` (the format publishers deposit with PubMed), Crossref deposits, DOAJ records, EndNote XML exports, the ISC's format | These give the title, authors, abstract, keywords and references, but no full text. A file with several articles is read for its first, with a warning |
+| **Metadata records**: PubMed's `<ArticleSet>` (the format publishers deposit with PubMed) and `<PubmedArticleSet>` (a record as PubMed gives it), Crossref deposits, DOAJ records, EndNote XML exports, the ISC's format | These give the title, authors, abstract, keywords and references, but no full text. A file with several articles is read for its first, with a warning |
 
 A PDF that was saved with an `.xml` ending is recognised and converted with GROBID. For the formats without JATS's structure (from Word's XML onwards in the table), Metacheck reads the headings with their level, paragraphs, lists, tables, figures, notes and references, and finds the abstract, keywords and reference list by their headings, in many languages.
 
@@ -242,7 +242,7 @@ ms_jats$bib[, c("bib_type", "authors", "year", "title", "container", "doi")] |>
   knitr::kable()
 ```
 
-From the Word file, the author names are read from the file's properties, and the references only with their year and DOI:
+From the Word file, the author names are read from the file's properties, and the references from their printed text, which is less complete:
 
 ```{r}
 ms_word$author[, c("given", "family", "email", "corresponding", "orcid")] |>
@@ -258,7 +258,7 @@ ms_word$bib[, c("bib_type", "authors", "year", "title", "container", "doi")] |>
 ::: callout-important
 ## Use a reference manager
 
-Insert the references with a reference manager, such as Zotero, Mendeley, EndNote, or Word's own "Manage Sources", and follow APA style for the rest of the manuscript. With a reference manager, Metacheck reads every reference with its authors, title, year, journal and DOI. Without one, it reads each reference from its printed text, which gives only the year and the DOI, and most checks of the references cannot do their work (see [The reference list of a Word file](#the-reference-list-of-a-word-file)).
+Insert the references with a reference manager, such as Zotero, Mendeley, EndNote, Paperpile, Citavi, or Word's own "Manage Sources", and follow APA style for the rest of the manuscript. With a reference manager, Metacheck reads every reference with its authors, title, year, journal and DOI exactly as the manager stored them. Without one, it reads each reference from its printed text, which works for references in the usual form of authors, year, title and source, but is less exact (see [The reference list of a Word file](#the-reference-list-of-a-word-file)).
 :::
 
 The demo paper is also available as a Word file, which was made from a Quarto document:
@@ -311,14 +311,41 @@ bold_paper$section[, c("header", "section_type")] |>
 
 ### The reference list of a Word file
 
-Most researchers insert their references with a citation manager, which stores each reference in the Word file with its fields (authors, title, year, journal, DOI) next to the formatted text. `read()` takes the reference list from these fields, for Zotero, Mendeley (both the older plug-in and Mendeley Cite), EndNote, and Word's own "Manage Sources" feature, so the references have the same columns as those from a publisher's XML. When none of these wrote the file, the reference list is read from its printed text, which gives only each reference's year and DOI. The demo Word file was made by Quarto, which writes its references as plain text:
+Most researchers insert their references with a citation manager, which stores each reference in the Word file with its fields (authors, title, year, journal, DOI) next to the formatted text. `read()` takes the reference list from these fields, for Zotero, Mendeley (both the older plug-in and Mendeley Cite), EndNote, and Word's own "Manage Sources" feature, so the references have the same columns as those from a publisher's XML. Since Metacheck 0.5.2, the data of three more are read: EndNote's newer field (EndNote 21 and later), Paperpile's Word add-in, and Citavi. Citations in footnotes and endnotes are read for every citation manager, so a reference cited only in a note is no longer missing. A file written with Paperpile or Zotero in Google Docs holds no reference data, only links, and is read from its text.
+
+When no citation manager wrote the file, the reference list is read from its printed text. Since Metacheck 0.5.2, each reference under the "References" heading is read with the same parser as the text of a citation manager's bibliography: it gives the authors, year, title, source, volume, issue and pages, and the DOI or another web address at the end. The parser expects the usual order of authors, year in brackets, title and source, as in APA style; a reference in another form may give only its DOI. The demo Word file was made by Quarto, which writes its references as plain text:
 
 ```{r}
 word_paper$bib[, c("bib_id", "doi", "year", "title")] |>
   knitr::kable()
 ```
 
-Without the authors and titles, the checks of the references work only in part. The checks that need only a reference's DOI ([`ref_retraction`](mod-ref-retraction.qmd), [`ref_pubpeer`](mod-ref-pubpeer.qmd) and [`ref_replication`](mod-ref-replication.qmd)) work for the references that print their DOI; a reference without a printed DOI cannot be looked up. [`ref_accuracy`](mod-ref-accuracy.qmd) compares each reference with the record its DOI points to at Crossref, and with no authors or title to compare, it flags every reference it checks. Here we compare the Word file with the PDF of the same paper, after looking up the references at Crossref with `add_bib_match()`:
+Here only the DOIs could be read. A reference list typed in APA style gives more. In this file the citations are found as well:
+
+```{r}
+apa_file <- file.path(tempdir(), "apa_references.docx")
+officer::read_docx() |>
+  officer::body_add_par("Introduction", style = "heading 1") |>
+  officer::body_add_par("Beliefs about willpower were reported to moderate the ego-depletion effect (Job et al., 2010). MacLeod (1991) reviewed the Stroop effect.") |>
+  officer::body_add_par("References", style = "heading 1") |>
+  officer::body_add_par("Job, V., Dweck, C. S., & Walton, G. M. (2010). Ego depletion: Is it all in your head? Psychological Science, 21(11), 1686-1693. https://doi.org/10.1177/0956797610384745") |>
+  officer::body_add_par("MacLeod, C. M. (1991). Half a century of research on the Stroop effect: An integrative review. Psychological Bulletin, 109(2), 163-203.") |>
+  print(target = apa_file)
+
+apa_paper <- read(apa_file)
+apa_paper$bib[, c("bib_id", "authors", "year", "container", "volume", "doi")] |>
+  knitr::kable()
+apa_paper$xref[, c("xref_type", "contents", "target_id")] |>
+  knitr::kable()
+```
+
+**Citations in the text.** The text a citation manager's field shows ("(MacLeod, 1991)") is a cross-reference to the references the field cites, as in a publisher's XML. In a Word file without such fields, the citations are found in the text by the first author's name and the year, in brackets ("(Long & Konkle, 2017; Hortensius et al., 2016)") and in the sentence ("MacLeod (1991)"); the year alone, or a name with another year, is not a citation. Because of this, [`ref_consistency`](mod-ref-consistency.qmd), which compares the citations with the reference list, works for Word files; until Metacheck 0.5.2 it gave yellow for every Word file.
+
+**A list typed next to a citation manager's references.** When the file has a citation manager's data and also a reference list under the "References" heading that the manager does not mark, only the entries the manager does not have are added, so a reference typed by hand is kept and no reference is listed twice.
+
+**Where the reference list ends.** Text placed after the reference list (figure and table captions, table notes, appendices, questionnaire items, author biographies, statements on funding) is no longer taken as references. The list ends at its last entry with a year, "n.d.", "in press", "forthcoming" or a DOI; an entry right after it without a date still belongs to the list when it has the form of a reference, so software and documentation references without a date are kept. This holds for Word files and for the other formats without JATS's structure (web pages, OpenDocument, text from PDF and OCR tools).
+
+When the authors and titles could not be read, the checks of the references work only in part. The checks that need only a reference's DOI ([`ref_retraction`](mod-ref-retraction.qmd), [`ref_pubpeer`](mod-ref-pubpeer.qmd) and [`ref_replication`](mod-ref-replication.qmd)) work for the references that print their DOI; a reference without a printed DOI cannot be looked up. [`ref_accuracy`](mod-ref-accuracy.qmd) compares each reference with the record its DOI points to at Crossref, and with no authors or title to compare, it flags every reference it checks. Here we compare the Word file with the PDF of the same paper, after looking up the references at Crossref with `add_bib_match()`:
 
 ```{r}
 word_checked <- add_bib_match(word_paper)
@@ -416,7 +443,7 @@ A file with an ending other than `.json`, `.xml` or `.docx` (for example `.html`
 
 ### Papers stored in older forms
 
-Metacheck has stored papers in several forms over time. Since version 0.5.1, every paper has the form of bibr's export schema 12 (see [The paper object](#the-paper-object)), whatever file it was read from. A JSON file that Metacheck saved in its older form (a file without a `schema_version`, as `convert()` saved a paper converted with GROBID until version 0.5.1) is brought to the new form when it is read, so you do not have to convert your PDFs again. The JSON files of bibr versions 10.x are no longer read: `read()` skips them with the warning "was saved in an older form of bibr output that metacheck no longer reads", and you have to convert the PDF again with `convert()`.
+Metacheck has stored papers in several forms over time. Since version 0.5.1, every paper has the form of bibr's export schema 12 (see [The paper object](#the-paper-object)), whatever file it was read from. A JSON file that Metacheck saved in its older form (a file without a `schema_version`, as `convert()` saved a paper converted with GROBID until version 0.5.1) is brought to the new form when it is read, so you do not have to convert your PDFs again. The JSON files of bibr versions 10.x are no longer read: `read()` skips them with the warning "was saved in an older form of bibr output that metacheck no longer reads", and you have to convert the PDF again with `convert()`. A paper converted with GROBID since Metacheck 0.5.2 has its publication date (`info$published_date`), which [`ref_retraction`](mod-ref-retraction.qmd) and [`ref_replication`](mod-ref-replication.qmd) use; a paper converted before does not, so convert it again if you want those checks to use the date.
 
 ## Combining two versions of an article: add_xml()
 

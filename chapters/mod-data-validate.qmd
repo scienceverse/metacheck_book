@@ -65,7 +65,7 @@ For every **spreadsheet file** (`.xlsx`, legacy `.xls`, OpenDocument `.ods`/`.fo
 
 Two checks that earlier versions ran are no longer part of `data_check`: **values outside a rating scale**, which has moved to [Codebook Check](mod-codebook-check.qmd), where the data are compared with the range a codebook documents, and **constant columns**, which is switched off. Both are explained below.
 
-It also produces an inventory of **demographic columns**, a **Qualtrics survey metadata** summary, a **careless-responding** screen for survey data, and a **combined distribution figure** of the numeric columns.
+It also produces an inventory of **demographic columns**, a **Qualtrics survey metadata** summary, a **careless-responding** screen for survey data (only with `careless = TRUE`), and a **combined distribution figure** of the numeric columns.
 
 ::: callout-note
 This chapter is offline. We build small folders with deliberately planted problems and check them with `local_path`.
@@ -375,7 +375,11 @@ The substantive question columns are deliberately *not* interpreted here — tha
 
 ## Careless responding
 
-For **survey data**, `data_check` additionally screens for **careless responding** — respondents who straightline (give the same answer to almost every item of a scale). This uses the [`careless`](https://cran.r-project.org/package=careless) package's *longstring* index (the longest run of identical answers), computed per scale block by `.dv_careless_block()`. The package's *intra-individual response variability* (IRV, the standard deviation of a respondent's answers) is computed and reported alongside, but it does not flag anyone.
+::: callout-note
+Since Metacheck 0.5.2 this screen is **off by default**: it took long on large files (a third of a run on three files with 345,000 respondents) and tells little. Turn it on with the argument `careless = TRUE`.
+:::
+
+With `careless = TRUE`, `data_check` screens **survey data** for **careless responding** — respondents who straightline (give the same answer to almost every item of a scale). This uses the [`careless`](https://cran.r-project.org/package=careless) package's *longstring* index (the longest run of identical answers), computed per scale block by `.dv_careless_block()`. The package's *intra-individual response variability* (IRV, the standard deviation of a respondent's answers) is computed and reported alongside, but it does not flag anyone.
 
 Because these indices only make sense on a block of items measured on a common scale, and a finding is only actionable if you can point to *which* respondent, the check runs only on files with at least 30 rows and at least 5 columns, and only when **both** conditions hold:
 
@@ -403,7 +407,8 @@ survey_df <- cbind(participant_id = seq_len(n + 2), items)
 utils::write.csv(survey_df, file.path(survey, "data", "mood.csv"), row.names = FALSE)
 
 mo_car <- module_run(test_paper(), "data_check",
-                     local_path = survey, local_only = TRUE)
+                     local_path = survey, local_only = TRUE,
+                     careless = TRUE)
 mo_car$careless |>
   knitr::kable()
 ```
@@ -423,7 +428,8 @@ The synthetic example above shows the mechanics. To see the check on real resear
 ```{r}
 #| eval: false
 mo <- module_run(test_paper(), "data_check",
-                 local_path = "divine-protection-replication", local_only = TRUE)
+                 local_path = "divine-protection-replication", local_only = TRUE,
+                 careless = TRUE)
 mo$careless[, c("respondent", "scales", "max_longstring", "irv")]
 ```
 
@@ -439,7 +445,8 @@ Respondent 129 answered **all 40 items identically** (`max_longstring = 40`, `IR
 ```{r}
 #| eval: false
 mo <- module_run(test_paper(), "data_check",
-                 local_path = "parents-failure-mindsets", local_only = TRUE)
+                 local_path = "parents-failure-mindsets", local_only = TRUE,
+                 careless = TRUE)
 unique(unlist(strsplit(mo$careless$scales, "; ")))
 ```
 
@@ -473,7 +480,7 @@ Spreadsheet-formatting, space-separated `.csv` and R-workspace (`.rds`) findings
 
 ## Options
 
-Earlier versions had an `outlier_k` argument that set the width of the Tukey fences. It has been removed, because no check uses the fences any more; passing it now stops `module_run()` with an "unused argument" error. The options that remain for these checks are `plot_distributions` and `max_facets`, described under [Distributions in a report](#distributions-in-a-report).
+Earlier versions had an `outlier_k` argument that set the width of the Tukey fences. It has been removed, because no check uses the fences any more; passing it now stops `module_run()` with an "unused argument" error. The options that remain for these checks are `careless` (see [Careless responding](#careless-responding)), and `plot_distributions` and `max_facets`, described under [Distributions in a report](#distributions-in-a-report).
 
 ## What you get back
 
@@ -488,7 +495,7 @@ These are elements of what `data_check` returns. The [Data Check](mod-data-check
 | `$table` | one row per **column** rather than per problem: what each column is, with its facets and summary statistics |
 | `$demographics` | one row per detected demographic column: `source_file`, `column`, `demographic` |
 | `$qualtrics` | one row per detected Qualtrics export: response count, preview/unfinished rows, median time, collection window, PII fields present |
-| `$careless` | one row per flagged respondent (survey data), aggregated across scale blocks |
+| `$careless` | one row per flagged respondent (survey data), aggregated across scale blocks; empty unless `careless = TRUE` |
 | `$previews` | the data frames themselves, as read from each file |
 | `$report` | formatted report with the issue table, the combined distribution figure (when `plot_distributions = TRUE`), Qualtrics summary, spreadsheet-formatting section, and careless-responding section |
 

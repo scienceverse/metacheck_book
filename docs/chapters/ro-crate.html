@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="description" content="A guide to Metacheck, a module based tool written in R for checking scientific manuscripts and data repositories for best practices using text search, R code, and optional LLM queries.">
+<title>9&nbsp; Describing a Repository – The Metacheck Manual</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/papers-databases.html" rel="next">
+<link href="../chapters/compact-archive.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-2ba038287b8416a85275a829d41e9991.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-e86f8a212565eb69fb543cc01c7f280b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+</head>
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/intro.html">Getting Started</a></li><li class="breadcrumb-item"><a href="../chapters/ro-crate.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Describing a Repository</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="https://www.scienceverse.org/metacheck/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="https://www.scienceverse.org/metacheck/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The Metacheck Manual</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/scienceverse/metacheck_book" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Getting Started</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducing Metacheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/get-started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Setting up Metacheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/first-steps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Your First Metacheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/reading-a-paper.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Reading in a Paper</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/text-search.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Text Search</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/llms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Using Large Language Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/caching.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caching and Reuse</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/compact-archive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ro-crate.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Describing a Repository</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/papers-databases.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Using the Paper Database Corpora</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/creating-modules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Creating Modules</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Modules</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Power Analysis Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-prereg-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Preregistration Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-reg-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Preregistration Comparison with RegCheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ethics-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Ethics Approval Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-funding-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Funding Statement</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-open-practices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Open Practices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-coi-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Conflict of Interest Statement</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-peer-review.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Peer Review</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-marginal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Marginal Significance</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-tortured-phrases.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Tortured Phrases</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-stat-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">StatCheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-stat-p-exact.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Exact p-Values</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-stat-p-nonsig.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Non-Significant p-Values</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-stat-effect-size.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Effect Sizes</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-repo-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Repository Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-code-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Code Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-data-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Data Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-data-validate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Data Quality Checks</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-codebook-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Codebook Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-scale-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Scale Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/importing-exporting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Importing and Exporting JASP, jamovi, and SPSS Viewer Files</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-reproducibility-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Reproducibility Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Reference Consistency</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-pubpeer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">PubPeer Comments</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-retraction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">Retraction Watch</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-replication.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Replication Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-accuracy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Reference Accuracy</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Reference Summary</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/creating-a-report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Creating a Metacheck Report</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Using Metacheck Locally</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/local-files.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Checking Local Files with repo_check and code_check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ollama.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Local AI with Ollama</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/archiving-osf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Downloading an OSF Account</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/uploading-to-zenodo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Uploading Files to Zenodo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/repository-tokens.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Getting API Tokens for Other Repositories</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/osf-schemas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">OSF Registration Schemas</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/function-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Function reference</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#describing-a-folder" id="toc-describing-a-folder" class="nav-link active" data-scroll-target="#describing-a-folder"><span class="header-section-number">9.1</span> Describing a folder</a></li>
+  <li>
+<a href="#what-is-described" id="toc-what-is-described" class="nav-link" data-scroll-target="#what-is-described"><span class="header-section-number">9.2</span> What is described</a>
+  <ul class="collapse">
+<li><a href="#the-repository" id="toc-the-repository" class="nav-link" data-scroll-target="#the-repository"><span class="header-section-number">9.2.1</span> The repository</a></li>
+  <li><a href="#every-file" id="toc-every-file" class="nav-link" data-scroll-target="#every-file"><span class="header-section-number">9.2.2</span> Every file</a></li>
+  <li><a href="#every-variable" id="toc-every-variable" class="nav-link" data-scroll-target="#every-variable"><span class="header-section-number">9.2.3</span> Every variable</a></li>
+  <li><a href="#the-standards-used" id="toc-the-standards-used" class="nav-link" data-scroll-target="#the-standards-used"><span class="header-section-number">9.2.4</span> The standards used</a></li>
+  </ul>
+</li>
+  <li><a href="#the-paper-and-the-works-it-cites" id="toc-the-paper-and-the-works-it-cites" class="nav-link" data-scroll-target="#the-paper-and-the-works-it-cites"><span class="header-section-number">9.3</span> The paper and the works it cites</a></li>
+  <li><a href="#where-each-file-can-be-downloaded" id="toc-where-each-file-can-be-downloaded" class="nav-link" data-scroll-target="#where-each-file-can-be-downloaded"><span class="header-section-number">9.4</span> Where each file can be downloaded</a></li>
+  <li><a href="#the-licence" id="toc-the-licence" class="nav-link" data-scroll-target="#the-licence"><span class="header-section-number">9.5</span> The licence</a></li>
+  <li><a href="#scales" id="toc-scales" class="nav-link" data-scroll-target="#scales"><span class="header-section-number">9.6</span> Scales</a></li>
+  <li><a href="#writing-the-description-after-a-report-run" id="toc-writing-the-description-after-a-report-run" class="nav-link" data-scroll-target="#writing-the-description-after-a-report-run"><span class="header-section-number">9.7</span> Writing the description after a report run</a></li>
+  <li><a href="#writing-the-description-again-from-its-parts" id="toc-writing-the-description-again-from-its-parts" class="nav-link" data-scroll-target="#writing-the-description-again-from-its-parts"><span class="header-section-number">9.8</span> Writing the description again from its parts</a></li>
+  <li><a href="#during-a-normal-run" id="toc-during-a-normal-run" class="nav-link" data-scroll-target="#during-a-normal-run"><span class="header-section-number">9.9</span> During a normal run</a></li>
+  <li><a href="#with-a-compact-archive" id="toc-with-a-compact-archive" class="nav-link" data-scroll-target="#with-a-compact-archive"><span class="header-section-number">9.10</span> With a compact archive</a></li>
+  <li><a href="#fair_repo-writes-the-same-file" id="toc-fair_repo-writes-the-same-file" class="nav-link" data-scroll-target="#fair_repo-writes-the-same-file"><span class="header-section-number">9.11</span> <code>FAIR_repo()</code> writes the same file</a></li>
+  <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments"><span class="header-section-number">9.12</span> Arguments</a></li>
+  <li><a href="#limits" id="toc-limits" class="nav-link" data-scroll-target="#limits"><span class="header-section-number">9.13</span> Limits</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/ro-crate.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/intro.html">Getting Started</a></li><li class="breadcrumb-item"><a href="../chapters/ro-crate.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Describing a Repository</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title">
+<span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Describing a Repository</span>
+</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/scienceverse/metacheck">metacheck</a></span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Experimental
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The functions in this chapter are in the development version (<code>dev</code>) of Metacheck, not yet in a released version, and their names and arguments may still change. This chapter describes Metacheck 0.6.0. The code is shown with its output but is not run when this manual is built.</p>
+</div>
+</div>
+<p>When Metacheck checks the data and code of a paper, it learns a lot about them: which files there are, what kind each is, how many rows each data table has, what every column holds, which columns form a questionnaire, and which files could not be downloaded. <code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code> writes all of this to one file, <code>ro-crate-metadata.json</code>, so that it can be kept, searched and read by other programs, also when the files themselves are no longer there.</p>
+<p>The file is an <a href="https://www.researchobject.org/ro-crate/">RO-Crate</a> (version 1.3): a description of a set of research files in JSON-LD, a form of JSON in which every thing described (a file, a variable, a person, a paper) is an entry with an identifier, and entries point to each other by that identifier.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>The short version
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>
+<code>repo_file_metadata(folder, output_dir)</code> describes every file and every variable of a folder.</li>
+<li>Add <code>paper =</code> for the authors, the funding and the works the paper cites; <code>listing =</code> for the address of every file; <code>licence =</code> for the licence of each repository; <code>scales = TRUE</code> for the questionnaires in the data.</li>
+<li>After a report run, <code>results =</code> writes the description from what the checks already found, without reading the data again.</li>
+<li>
+<code>parts =</code> keeps what was found, so the description can be written again in a fraction of a second.</li>
+<li>
+<code><a href="https://www.scienceverse.org/metacheck/reference/FAIR_repo.html">FAIR_repo()</a></code> writes the same file for a reorganised copy of your own folder.</li>
+</ul>
+</div>
+</div>
+<section id="describing-a-folder" class="level2" data-number="9.1"><h2 data-number="9.1" class="anchored" data-anchor-id="describing-a-folder">
+<span class="header-section-number">9.1</span> Describing a folder</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"stroop_metadata"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/demofile.html">demofile</a></span><span class="op">(</span><span class="st">"repo"</span><span class="op">)</span>, <span class="va">out</span>, paper <span class="op">=</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/demopaper.html">demopaper</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>#&gt; checks on the folder: 0.4 s
+#&gt; hashes: 0.0 s
+#&gt; Described 10 files and 8 variables in .../stroop_metadata/ro-crate-metadata.json</code></pre>
+<p>The folder is read as <code><a href="https://www.scienceverse.org/metacheck/reference/report_repository.html">report_repository()</a></code> reads one (see <a href="../chapters/local-files.html">Checking Local Files</a>): <code>repo_check</code>, <code>data_check</code> and <code>codebook_check</code> run on it, and on the unpacked contents of each downloaded archive in it. Nothing is downloaded, and whether a language model is used is decided by <code><a href="https://www.scienceverse.org/metacheck/reference/llm_use.html">llm_use()</a></code>.</p>
+<p>The file is written to <code>output_dir</code>, which may be another folder than the one described, so that a folder the modules read is not changed. It belongs at the top of the repository folder: the paths in it are relative to that folder.</p>
+<p>The file for the demo repository holds these entries:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Kind of entry</th>
+<th>Number</th>
+<th>What it describes</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>Dataset</code></td>
+<td>1</td>
+<td>the repository as a whole</td>
+</tr>
+<tr class="even">
+<td><code>File</code></td>
+<td>10</td>
+<td>each file</td>
+</tr>
+<tr class="odd">
+<td><code>PropertyValue</code></td>
+<td>8</td>
+<td>each variable of the data tables</td>
+</tr>
+<tr class="even">
+<td>
+<code>ScholarlyArticle</code>, <code>Book</code>
+</td>
+<td>5 + 1</td>
+<td>the paper, and each work it cites</td>
+</tr>
+<tr class="odd">
+<td><code>Periodical</code></td>
+<td>4</td>
+<td>the journals of the cited works</td>
+</tr>
+<tr class="even">
+<td>
+<code>Person</code>, <code>Role</code>
+</td>
+<td>3 + 3</td>
+<td>the authors and their CRediT roles</td>
+</tr>
+<tr class="odd">
+<td>
+<code>ResearchProject</code>, <code>CreateAction</code>
+</td>
+<td>1 + 2</td>
+<td>the study design, and how the data were collected and processed</td>
+</tr>
+</tbody>
+</table>
+<p>It is small (21 KB here; up to about 1 MB for a repository with thousands of variables), so it can be kept when a file itself is too large to keep.</p>
+</section><section id="what-is-described" class="level2" data-number="9.2"><h2 data-number="9.2" class="anchored" data-anchor-id="what-is-described">
+<span class="header-section-number">9.2</span> What is described</h2>
+<section id="the-repository" class="level3" data-number="9.2.1"><h3 data-number="9.2.1" class="anchored" data-anchor-id="the-repository">
+<span class="header-section-number">9.2.1</span> The repository</h3>
+<p>The entry for the repository gives its name (the title of the paper, or the name of the folder), the date and the time it was written (<code>datePublished</code>, <code>dateModified</code>), the authors, the licence, the address, and links to every file and every variable.</p>
+<p>Some things Metacheck can rarely find are always written, with the value “unknown”, for the authors to complete: the study design, when and how the data were collected and processed, the CRediT roles when the paper does not give them, and the authors when no paper is given.</p>
+</section><section id="every-file" class="level3" data-number="9.2.2"><h3 data-number="9.2.2" class="anchored" data-anchor-id="every-file">
+<span class="header-section-number">9.2.2</span> Every file</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"data/survey.csv"</span><span class="fu">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@type"</span><span class="fu">:</span> <span class="st">"File"</span><span class="fu">,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"survey.csv"</span><span class="fu">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"encodingFormat"</span><span class="fu">:</span> <span class="st">"text/csv"</span><span class="fu">,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"contentSize"</span><span class="fu">:</span> <span class="st">"8935"</span><span class="fu">,</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"sha256"</span><span class="fu">:</span> <span class="st">"070cd230bbb4be76b9e66a65190a77c3720d83e4508c0296d9c25f5374f94f09"</span><span class="fu">,</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"url"</span><span class="fu">:</span> <span class="st">"https://osf.io/abcde"</span><span class="fu">,</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:dataType"</span><span class="fu">:</span> <span class="st">"data"</span><span class="fu">,</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"caseQuantity"</span><span class="fu">:</span> <span class="dv">200</span><span class="fu">,</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:variableCount"</span><span class="fu">:</span> <span class="dv">14</span><span class="fu">,</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:tableKind"</span><span class="fu">:</span> <span class="st">"one row per unit"</span><span class="fu">,</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:unitVariable"</span><span class="fu">:</span> <span class="st">"id"</span><span class="fu">,</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:rowsPerUnit"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:unitEvidence"</span><span class="fu">:</span> <span class="st">"identifier by its name"</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Every file has its path, name, format, size in bytes, SHA-256 hash and kind (<code>metacheck:dataType</code>: data, code, documentation, and so on). A data table also has its number of rows (<code>caseQuantity</code>), its number of variables, and what a row is:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th><code>metacheck:tableKind</code></th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>one row per unit</code></td>
+<td>a column differs in every row: one participant, one paper, one trial per row</td>
+</tr>
+<tr class="even">
+<td><code>several rows per unit</code></td>
+<td>an identifier repeats: several rows per participant</td>
+</tr>
+<tr class="odd">
+<td><code>one row per combination of units</code></td>
+<td>two or three identifiers together tell the rows apart, such as a participant and an item</td>
+</tr>
+<tr class="even">
+<td><code>few rows</code></td>
+<td>fewer than 30 rows</td>
+</tr>
+<tr class="odd">
+<td><code>no column names</code></td>
+<td>half or more of the column names were made up by the program that read the file: the file has no header row, or is a formatted table of results. Its variables are left out, because their names say nothing; <code>metacheck:columnCount</code> gives their number</td>
+</tr>
+<tr class="even">
+<td><code>unknown</code></td>
+<td>none of the above could be shown</td>
+</tr>
+</tbody>
+</table>
+<p>A spreadsheet with several sheets lists the variables of all its sheets, and each variable names its sheet (<code>metacheck:sheet</code>).</p>
+<p>A data file that could not be read, because reading it was stopped for a lack of memory, has the reason as <code>metacheck:notRead</code>, so that it is not taken for a file without variables.</p>
+</section><section id="every-variable" class="level3" data-number="9.2.3"><h3 data-number="9.2.3" class="anchored" data-anchor-id="every-variable">
+<span class="header-section-number">9.2.3</span> Every variable</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"#variable-8"</span><span class="fu">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@type"</span><span class="fu">:</span> <span class="st">"PropertyValue"</span><span class="fu">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"year"</span><span class="fu">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Year in which the data were collected"</span><span class="fu">,</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:labelSource"</span><span class="fu">:</span> <span class="st">"dataset_description.json | stroop_data_codebook.csv"</span><span class="fu">,</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:codebookVariable"</span><span class="fu">:</span> <span class="st">"year"</span><span class="fu">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"classificationLevel"</span><span class="fu">:</span> <span class="st">"nominal"</span><span class="fu">,</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:levelEvidence"</span><span class="fu">:</span> <span class="st">"two values"</span><span class="fu">,</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:shape"</span><span class="fu">:</span> <span class="st">"two values"</span><span class="fu">,</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:role"</span><span class="fu">:</span> <span class="st">"measure"</span><span class="fu">,</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"minValue"</span><span class="fu">:</span> <span class="dv">2013</span><span class="fu">,</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"maxValue"</span><span class="fu">:</span> <span class="dv">2014</span><span class="fu">,</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"summaryStatistic"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">131</span><span class="fu">,</span> <span class="dt">"n_missing"</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">"n_unique"</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span> <span class="dt">"mode"</span><span class="fu">:</span> <span class="st">"2013"</span><span class="fu">,</span> <span class="dt">"mode_n"</span><span class="fu">:</span> <span class="dv">83</span><span class="fu">,</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"mean"</span><span class="fu">:</span> <span class="fl">2013.3664</span><span class="fu">,</span> <span class="dt">"sd"</span><span class="fu">:</span> <span class="fl">0.4837</span><span class="fu">,</span> <span class="dt">"se"</span><span class="fu">:</span> <span class="fl">0.0423</span><span class="fu">,</span> <span class="dt">"median"</span><span class="fu">:</span> <span class="dv">2013</span><span class="fu">,</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"p25"</span><span class="fu">:</span> <span class="dv">2013</span><span class="fu">,</span> <span class="dt">"p75"</span><span class="fu">:</span> <span class="dv">2014</span><span class="fu">,</span> <span class="dt">"iqr"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">"skewness"</span><span class="fu">:</span> <span class="fl">0.5482</span><span class="fu">,</span> <span class="dt">"kurtosis"</span><span class="fu">:</span> <span class="fl">-1.7124</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"categoryStatistic"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"2013"</span><span class="fu">:</span> <span class="dv">83</span><span class="fu">,</span> <span class="dt">"2014"</span><span class="fu">:</span> <span class="dv">48</span> <span class="fu">},</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:representation"</span><span class="fu">:</span> <span class="st">"numeric"</span><span class="fu">,</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:sourceFile"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"data/stroop_data.csv"</span> <span class="fu">}</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A variable is described in three layers, by how certain each is (see <a href="../chapters/mod-data-check.html">Data Check</a>):</p>
+<ul>
+<li>
+<strong>Facts</strong>: the number of values, missing values and distinct values, the most frequent value, and for numbers the mean and the other statistics (<code>summaryStatistic</code>). A column with at most 20 distinct values also has how often each value occurs (<code>categoryStatistic</code>). The answers of a text column are given in their order where the data show it (<code>metacheck:answerOrder</code> says how the order was found).</li>
+<li>
+<strong>Shape</strong>, derived from the facts alone (<code>metacheck:shape</code>): “two values”, “few whole numbers”, “free text”, “all different”, and so on.</li>
+<li>
+<strong>Interpretation</strong>, only as far as there is evidence: the level of measurement (<code>classificationLevel</code>), with the evidence for it in <code>metacheck:levelEvidence</code>. The level is “unknown” where the values do not decide, as for a few whole numbers that can be a rating, category codes or a count.</li>
+</ul>
+<p>A codebook in the repository adds the label (<code>description</code>), the value labels (<code>codeList</code>), the missing-value codes (<code>missingValue</code>) and the question asked (<code>questionText</code>). A column of numbers that pairs one to one with a text column gets that column’s values as its labels (<code>metacheck:labelsFrom</code>), and a column that equals the mean or the sum of a set of items is marked as their score (<code>metacheck:scoreOf</code>).</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Values of the data are in the file
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The file holds the frequencies of each value for columns with few distinct values, and a few example values for other columns (<code>metacheck:sampleValues</code>). The values of an identifier, of free text and of a column in which every value differs are not copied. Still, treat the description of a dataset with personal data as you treat the dataset.</p>
+</div>
+</div>
+</section><section id="the-standards-used" class="level3" data-number="9.2.4"><h3 data-number="9.2.4" class="anchored" data-anchor-id="the-standards-used">
+<span class="header-section-number">9.2.4</span> The standards used</h3>
+<p>Each field is a <a href="https://schema.org">schema.org</a> property where one exists, as RO-Crate asks, and otherwise a term of <a href="https://docs.ddialliance.org/DDI-Lifecycle/3.3/model/">DDI-Lifecycle 3.3</a>. What neither standard has a name for is written with the prefix <code>metacheck:</code>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Field</th>
+<th>Standard</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>name</code>, <code>encodingFormat</code>, <code>contentSize</code>, <code>sha256</code>, <code>contentUrl</code>, <code>url</code>, <code>license</code>
+</td>
+<td>schema.org</td>
+<td>the file and the repository</td>
+</tr>
+<tr class="even">
+<td>
+<code>variableMeasured</code>, <code>description</code>, <code>minValue</code>, <code>maxValue</code>, <code>unitText</code>, <code>valuePattern</code>
+</td>
+<td>schema.org</td>
+<td>the variables</td>
+</tr>
+<tr class="odd">
+<td>
+<code>citation</code>, <code>author</code>, <code>funder</code>
+</td>
+<td>schema.org</td>
+<td>the paper</td>
+</tr>
+<tr class="even">
+<td><code>caseQuantity</code></td>
+<td>DDI <code>CaseQuantity</code>
+</td>
+<td>number of rows of a data table</td>
+</tr>
+<tr class="odd">
+<td><code>classificationLevel</code></td>
+<td>DDI <code>ClassificationLevel</code>
+</td>
+<td>nominal, ordinal, interval, ratio, continuous; and Metacheck’s own “unknown”, “empty” and “constant”</td>
+</tr>
+<tr class="even">
+<td><code>missingValue</code></td>
+<td>DDI <code>MissingValue</code>
+</td>
+<td>the values that mean “missing”</td>
+</tr>
+<tr class="odd">
+<td><code>summaryStatistic</code></td>
+<td>DDI <code>SummaryStatistic</code>
+</td>
+<td>n, mean, sd, median and so on</td>
+</tr>
+<tr class="even">
+<td><code>categoryStatistic</code></td>
+<td>DDI <code>CategoryStatistic</code>
+</td>
+<td>each value with how often it occurs</td>
+</tr>
+<tr class="odd">
+<td><code>codeList</code></td>
+<td>DDI <code>CodeList</code>
+</td>
+<td>each code with its label</td>
+</tr>
+<tr class="even">
+<td>
+<code>concept</code>, <code>questionText</code>
+</td>
+<td>DDI <code>Concept</code>, <code>QuestionText</code>
+</td>
+<td>what was measured, and the question asked</td>
+</tr>
+<tr class="odd">
+<td><code>metacheck:...</code></td>
+<td>Metacheck</td>
+<td>everything else</td>
+</tr>
+</tbody>
+</table></section></section><section id="the-paper-and-the-works-it-cites" class="level2" data-number="9.3"><h2 data-number="9.3" class="anchored" data-anchor-id="the-paper-and-the-works-it-cites">
+<span class="header-section-number">9.3</span> The paper and the works it cites</h2>
+<p>With <code>paper =</code>, the description gives the paper’s title, its authors with their CRediT roles, the contact and the funding. The paper’s entry also cites each work in its reference list:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"https://doi.org/10.1037/0003-066x.54.6.408"</span><span class="fu">,</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@type"</span><span class="fu">:</span> <span class="st">"ScholarlyArticle"</span><span class="fu">,</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"The origins of sex differences in human behavior: Evolved dispositions versus social roles."</span><span class="fu">,</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"author"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"Eagly, Alice H."</span><span class="ot">,</span> <span class="st">"Wood, Wendy"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"datePublished"</span><span class="fu">:</span> <span class="st">"1999"</span><span class="fu">,</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"isPartOf"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"#journal-american-psychologist"</span> <span class="fu">},</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"pagination"</span><span class="fu">:</span> <span class="st">"408-423"</span><span class="fu">,</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:volume"</span><span class="fu">:</span> <span class="st">"54"</span><span class="fu">,</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:issue"</span><span class="fu">:</span> <span class="st">"6"</span><span class="fu">,</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:referenceSource"</span><span class="fu">:</span> <span class="st">"Crossref"</span><span class="fu">,</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:referenceText"</span><span class="fu">:</span> <span class="st">"Eagly, Alice H., and Wendy Wood. 1999. </span><span class="ch">\"</span><span class="st">The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.</span><span class="ch">\"</span><span class="st"> American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408."</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A work is described as Crossref matched it (when the paper has a <code>bib_match</code> table, see <code><a href="https://www.scienceverse.org/metacheck/reference/add_bib_match.html">add_bib_match()</a></code> in <a href="../chapters/reading-a-paper.html">Reading a Paper</a>), and otherwise as it was read from the paper; <code>metacheck:referenceSource</code> says which. <code>metacheck:referenceText</code> is the reference as the paper prints it, so that either can be checked against it. A work with a DOI has its DOI address as identifier, so it has the same identifier in the description of every study that cites it.</p>
+</section><section id="where-each-file-can-be-downloaded" class="level2" data-number="9.4"><h2 data-number="9.4" class="anchored" data-anchor-id="where-each-file-can-be-downloaded">
+<span class="header-section-number">9.4</span> Where each file can be downloaded</h2>
+<p>A folder on your computer does not say where its files came from. With <code>listing =</code>, the table of files of the repositories the folder was downloaded from, each file gets the address it can be downloaded from (<code>contentUrl</code>), the address of its repository (<code>url</code>) and, when it was unpacked from a downloaded archive, the address of that archive (<code>metacheck:archiveUrl</code>). The table is the one <code>repo_check</code> returns, or any table with the column <code>file_path</code> and one or more of <code>repo_url</code>, <code>file_url</code> and <code>archive_url</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"repo_check"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_cache_dir.html">repo_cache_dir</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">out</span>, paper <span class="op">=</span> <span class="va">paper</span>, listing <span class="op">=</span> <span class="va">rc</span><span class="op">$</span><span class="va">table</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The folder may hold one repository, or one folder per repository, as the cache of downloads does (see <a href="../chapters/caching.html">Caching and Reuse</a>). Without a table, every file gets the address given as <code>url</code>.</p>
+<p>With the list of a repository’s files, the description covers the whole repository, not only what is in the folder:</p>
+<ul>
+<li>a file the repository lists that is not in the folder is described from the list alone (name, size, address, type; no hash), with <code>metacheck:downloaded</code> false and the reason in <code>metacheck:notDownloadedReason</code>: the download failed, the file was too large, it is an archive whose files were unpacked, or it was not downloaded for the checks;</li>
+<li>a file in the folder that the repository’s list does not have, left from an earlier check of a repository that has changed since, gets <code>metacheck:inRepositoryList</code> false.</li>
+</ul></section><section id="the-licence" class="level2" data-number="9.5"><h2 data-number="9.5" class="anchored" data-anchor-id="the-licence">
+<span class="header-section-number">9.5</span> The licence</h2>
+<p>The checks on a folder download nothing, so they cannot know the licence a repository states on its web page. Give it with <code>licence =</code>: one value for the whole folder, or values named by the address of each repository.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="va">folder</span>, <span class="va">out</span>,</span>
+<span>                   licence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"https://osf.io/abcde"</span>          <span class="op">=</span> <span class="st">"cc-by-4.0"</span>,</span>
+<span>                               <span class="st">"https://github.com/user/study"</span> <span class="op">=</span> <span class="st">"MIT"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A repository without a stated licence gets the LICENSE (or LICENCE, COPYING) file at the top of its own folder, when it has one, and “unknown” otherwise. A folder with several repositories gets the licence of each, as a list.</p>
+</section><section id="scales" class="level2" data-number="9.6"><h2 data-number="9.6" class="anchored" data-anchor-id="scales">
+<span class="header-section-number">9.6</span> Scales</h2>
+<p>With <code>scales = TRUE</code>, the questionnaires in the data are described: the sets of columns that are the items of one scale (see <a href="../chapters/mod-scale-check.html">Scale Check</a> for how they are found). This is off by default, because the search for scales is still being validated and takes longer.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="va">repo</span>, <span class="va">out</span>, paper <span class="op">=</span> <span class="va">paper</span>, scales <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html">list.files</a></span><span class="op">(</span><span class="va">out</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>#&gt; [1] "openscales/belong/belong.osd" "openscales/SWLS/SWLS.osd"
+#&gt; [3] "ro-crate-metadata.json"</code></pre>
+<p>Each scale is an entry of the type <code>metacheck:Scale</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"#scale-1"</span><span class="fu">,</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@type"</span><span class="fu">:</span> <span class="st">"metacheck:Scale"</span><span class="fu">,</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"Satisfaction With Life Scale"</span><span class="fu">,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"subjectOf"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"openscales/SWLS/SWLS.osd"</span> <span class="fu">},</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:sourceFile"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"data/survey.csv"</span> <span class="fu">},</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:instrumentCode"</span><span class="fu">:</span> <span class="st">"SWLS"</span><span class="fu">,</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:abbreviation"</span><span class="fu">:</span> <span class="st">"SWLS"</span><span class="fu">,</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:nameSource"</span><span class="fu">:</span> <span class="st">"dictionary"</span><span class="fu">,</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:nameConfidence"</span><span class="fu">:</span> <span class="st">"medium"</span><span class="fu">,</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:numberOfItems"</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:items"</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"#variable-3"</span> <span class="fu">}</span><span class="ot">,</span> <span class="fu">{</span> <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"#variable-4"</span> <span class="fu">}</span><span class="ot">,</span> <span class="st">"..."</span> <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:itemNames"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"SWLS_1"</span><span class="ot">,</span> <span class="st">"SWLS_2"</span><span class="ot">,</span> <span class="st">"SWLS_3"</span><span class="ot">,</span> <span class="st">"SWLS_4"</span><span class="ot">,</span> <span class="st">"SWLS_5"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:responseOptions"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"points"</span><span class="fu">:</span> <span class="dv">7</span><span class="fu">,</span> <span class="dt">"min"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">"max"</span><span class="fu">:</span> <span class="dv">7</span><span class="fu">,</span> <span class="dt">"source"</span><span class="fu">:</span> <span class="st">"observed"</span> <span class="fu">},</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:reliability"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"nComplete"</span><span class="fu">:</span> <span class="dv">200</span><span class="fu">,</span> <span class="dt">"alpha"</span><span class="fu">:</span> <span class="fl">0.856</span><span class="fu">,</span> <span class="dt">"omegaTotal"</span><span class="fu">:</span> <span class="fl">0.857</span><span class="fu">,</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"meanInterItemCorrelation"</span><span class="fu">:</span> <span class="fl">0.543</span><span class="fu">,</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"itemRestCorrelation"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"SWLS_1"</span><span class="fu">:</span> <span class="fl">0.661</span><span class="fu">,</span> <span class="dt">"SWLS_2"</span><span class="fu">:</span> <span class="fl">0.625</span><span class="fu">,</span> <span class="dt">"..."</span><span class="fu">:</span> <span class="st">"..."</span> <span class="fu">}</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:selectionProbability"</span><span class="fu">:</span> <span class="fl">0.696</span><span class="fu">,</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:proposedBy"</span><span class="fu">:</span> <span class="st">"kept, number_any, word_start, same_range"</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>It gives the scale’s name and where the name came from, its items, its answer options, its reliability in that file, the items that are reversed, and the probability the selection rule gave it. Where the authors’ scripts or a stored score column show it, <code>metacheck:scoredAs</code> says whether the items were averaged or summed (“mean”, “sum” or “mean or sum”). A test whose answers are scored correct or incorrect has <code>metacheck:itemScoring</code>.</p>
+<p>The scale is linked from both sides: the data table lists its scales (<code>metacheck:scales</code>) and its columns of rating answers that are in no scale (<code>metacheck:ratingColumnsNotInScale</code>), and each item names its scale (<code>metacheck:inScale</code>).</p>
+<p>Three cases get special treatment:</p>
+<ul>
+<li>A scale found in <strong>several data files</strong> gets one entry per file, each with the reliability in that file.</li>
+<li>A scale found in <strong>copies of one data file</strong> (stored in two folders, or as <code>.sav</code> and <code>.csv</code>) is described once, with the other files as <code>metacheck:sameDataIn</code>.</li>
+<li>A scale answered on <strong>several occasions</strong> has one entry per occasion, each with <code>metacheck:occasion</code> (such as “T1” or “post”), all pointing to the same OpenScales file.</li>
+</ul>
+<p>Each scale’s definition is also written as a file in the <a href="https://github.com/stmueller/OpenScales">OpenScales</a> format (OSD 1.1.0), <code>openscales/&lt;code&gt;/&lt;code&gt;.osd</code>: its items, answer options and scoring, with what Metacheck found under <code>_metacheck</code>. The file is part of the crate, and the scale points to it (<code>subjectOf</code>).</p>
+</section><section id="writing-the-description-after-a-report-run" class="level2" data-number="9.7"><h2 data-number="9.7" class="anchored" data-anchor-id="writing-the-description-after-a-report-run">
+<span class="header-section-number">9.7</span> Writing the description after a report run</h2>
+<p>When <code>repo_check</code>, <code>data_check</code> and <code>codebook_check</code> have already run on a paper, the data files do not have to be read a second time. Give their results as <code>results =</code>: what <code><a href="https://www.scienceverse.org/metacheck/reference/report_module_run.html">report_module_run()</a></code> or <code><a href="https://www.scienceverse.org/metacheck/reference/report.html">report()</a></code> return. <code>repo_dir</code> is then the folder the checks downloaded the files to.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/report_module_run.html">report_module_run</a></span><span class="op">(</span></span>
+<span>  <span class="va">paper</span>,</span>
+<span>  modules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"repo_check"</span>, <span class="st">"data_check"</span>, <span class="st">"code_check"</span>,</span>
+<span>              <span class="st">"codebook_check"</span>, <span class="st">"scale_check"</span><span class="op">)</span>,</span>
+<span>  args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>codebook_check <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>extract_scales <span class="op">=</span> <span class="cn">TRUE</span>, scale_report <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_cache_dir.html">repo_cache_dir</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">out</span>, results <span class="op">=</span> <span class="va">res</span>, paper <span class="op">=</span> <span class="va">paper</span>,</span>
+<span>                   name <span class="op">=</span> <span class="st">"Survey on belonging"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Run the checks in this order: the scale search of <code>codebook_check</code> reads the authors’ scripts from the places <code>code_check</code> recorded. The scales are described when <code>codebook_check</code> ran with <code>extract_scales = TRUE</code>; the list of files of <code>repo_check</code> is used as <code>listing</code> unless you give another. <code>name =</code> gives the description its name when the folder’s name says nothing, as for a folder of downloads.</p>
+<p>On six PsyArXiv preprints, writing the description from the results took 0.4 to 0.8 seconds, instead of 4 to 7 seconds for a new check of the folder, and the files and variables described were the same.</p>
+<p>Only such a run knows what was missing from the downloads, so the description then also says:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>metacheck:repositoriesIncomplete</code></td>
+<td>the repositories whose list of files is incomplete</td>
+</tr>
+<tr class="even">
+<td><code>metacheck:filesNotDownloaded</code></td>
+<td>the files that were listed but not downloaded, each with the reason</td>
+</tr>
+<tr class="odd">
+<td><code>metacheck:checksFailed</code></td>
+<td>the checks that stopped with an error or ran out of time, so that what they would have described is not taken to be absent</td>
+</tr>
+</tbody>
+</table></section><section id="writing-the-description-again-from-its-parts" class="level2" data-number="9.8"><h2 data-number="9.8" class="anchored" data-anchor-id="writing-the-description-again-from-its-parts">
+<span class="header-section-number">9.8</span> Writing the description again from its parts</h2>
+<p>Reading every data file takes most of the time. With <code>parts =</code>, the path of an <code>.rds</code> file, what was found is kept: what each of the three checks found, the list of files with their hashes, and what is known from elsewhere (the address, the table of files, the licences, the paper). Each part is kept with the version of Metacheck that made it and the time.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="va">repo</span>, <span class="va">out</span>, paper <span class="op">=</span> <span class="va">paper</span>, parts <span class="op">=</span> <span class="st">"crate-parts.rds"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># later, without the repository's files:</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span>output_dir <span class="op">=</span> <span class="va">out</span>, paper <span class="op">=</span> <span class="va">newer_paper</span>,</span>
+<span>                   parts <span class="op">=</span> <span class="st">"crate-parts.rds"</span>, checks <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>With <code>checks = FALSE</code>, no check runs and no file of the repository is read, so <code>repo_dir</code> is not needed. <code>url</code>, <code>listing</code>, <code>licence</code> and <code>paper</code> replace what the file holds when they are given. A change to the paper’s references, the licences or the addresses of the files then takes a fraction of a second (0.04 seconds for the survey example above).</p>
+<p>The scales are found from the data itself, so a change to how they are found still needs the checks, and the files.</p>
+</section><section id="during-a-normal-run" class="level2" data-number="9.9"><h2 data-number="9.9" class="anchored" data-anchor-id="during-a-normal-run">
+<span class="header-section-number">9.9</span> During a normal run</h2>
+<p>You do not have to call anything to get a description for the repositories the modules read from the web. When <code>repo_check</code>, <code>data_check</code> or <code>codebook_check</code> run with <code>cache = TRUE</code>, each repository gets a folder in <code>.metacheck_metadata/</code>, next to the other caches, holding <code>ro-crate-metadata.json</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ops</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"data_check"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/metadata_cache_dir.html">metadata_cache_dir</a></span><span class="op">(</span><span class="op">)</span>     <span class="co"># where the descriptions are</span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/metacheck_cache_info.html">metacheck_cache_info</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># lists this cache with the others</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Each module adds its part: <code>repo_check</code> the list of files and the licence, <code>data_check</code> the variables, <code>codebook_check</code> their labels. The description is written from what the modules have just found, so it costs no second reading of the data. A file that is in the cache of downloaded files gets its hash and is marked as stored; a file that was listed but not downloaded is described from the server’s list and marked as not stored.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># never write the descriptions</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>    <span class="co"># write them also without cache = TRUE</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata.dir <span class="op">=</span> <span class="st">"D:/metacheck_metadata"</span><span class="op">)</span>   <span class="co"># another place</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Two things to know: <code>codebook_check</code> adds its labels only in the same R session as the <code>repo_check</code> or <code>data_check</code> run for that repository, and a folder checked from your own computer (<code>local_path</code>) gets no description here; use <code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code> for that.</p>
+</section><section id="with-a-compact-archive" class="level2" data-number="9.10"><h2 data-number="9.10" class="anchored" data-anchor-id="with-a-compact-archive">
+<span class="header-section-number">9.10</span> With a compact archive</h2>
+<p><code>repo_archive_pack(..., metadata = TRUE)</code> and <code>repo_cache_archive(..., metadata = TRUE)</code> write the description into the folder of a compact archive (see <a href="../chapters/compact-archive.html">Compact Archives</a>). Each file is then marked as stored in the archive or not (<code>metacheck:stored</code>), with the reason, and a file that was inside a downloaded archive is described too. To do the same by hand, give <code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code> the list of contents that <code><a href="https://www.scienceverse.org/metacheck/reference/repo_archive_pack.html">repo_archive_pack()</a></code> returns, as <code>contents =</code>.</p>
+</section><section id="fair_repo-writes-the-same-file" class="level2" data-number="9.11"><h2 data-number="9.11" class="anchored" data-anchor-id="fair_repo-writes-the-same-file">
+<span class="header-section-number">9.11</span> <code>FAIR_repo()</code> writes the same file</h2>
+<p><code><a href="https://www.scienceverse.org/metacheck/reference/FAIR_repo.html">FAIR_repo()</a></code> writes a reorganised copy of your own folder (see <a href="../chapters/local-files.html">Checking Local Files</a>). Its <code>ro-crate-metadata.json</code> is built by the same code, so it describes files, variables, the paper and the cited works in the same way. The two differ in what else they know:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th></th>
+<th><code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code></th>
+<th><code><a href="https://www.scienceverse.org/metacheck/reference/FAIR_repo.html">FAIR_repo()</a></code></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Describes</td>
+<td>the folder as it is</td>
+<td>a reorganised copy</td>
+</tr>
+<tr class="even">
+<td>Adds</td>
+<td>whether a compact archive stores each file; what was not downloaded</td>
+<td>the software the code needs, which files each script reads and writes, the studies, the files left out of the copy</td>
+</tr>
+<tr class="odd">
+<td>Psych-DS file</td>
+<td>only with <code>psychds = TRUE</code>
+</td>
+<td>by default</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>psychds = TRUE</code>, the variables are also written to a <a href="https://psych-ds.github.io/">Psych-DS</a> <code>dataset_description.json</code>, with the names Psych-DS uses. The two files cannot be one: a Psych-DS file may only use the names of schema.org, and the RO-Crate uses those of DDI. A <code>dataset_description.json</code> that the folder already has is completed, not replaced: everything its authors wrote stays as they wrote it, and the fields and variables they left out are added.</p>
+</section><section id="arguments" class="level2" data-number="9.12"><h2 data-number="9.12" class="anchored" data-anchor-id="arguments">
+<span class="header-section-number">9.12</span> Arguments</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>repo_dir</code></td>
+<td></td>
+<td>the folder to describe; not needed with <code>checks = FALSE</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>output_dir</code></td>
+<td></td>
+<td>the folder to write <code>ro-crate-metadata.json</code> to</td>
+</tr>
+<tr class="odd">
+<td><code>url</code></td>
+<td><code>NULL</code></td>
+<td>the address the repository was downloaded from</td>
+</tr>
+<tr class="even">
+<td><code>contents</code></td>
+<td><code>NULL</code></td>
+<td>the list of contents of a compact archive of the same folder</td>
+</tr>
+<tr class="odd">
+<td><code>paper</code></td>
+<td><code>NULL</code></td>
+<td>the paper the files belong to</td>
+</tr>
+<tr class="even">
+<td><code>psychds</code></td>
+<td><code>FALSE</code></td>
+<td>also write a Psych-DS <code>dataset_description.json</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>listing</code></td>
+<td><code>NULL</code></td>
+<td>the table of files of the repositories, for the address of each file</td>
+</tr>
+<tr class="even">
+<td><code>licence</code></td>
+<td><code>NULL</code></td>
+<td>the licence the repositories state</td>
+</tr>
+<tr class="odd">
+<td><code>scales</code></td>
+<td><code>FALSE</code></td>
+<td>find and describe the scales in the data</td>
+</tr>
+<tr class="even">
+<td><code>parts</code></td>
+<td><code>NULL</code></td>
+<td>an <code>.rds</code> file to keep the parts of the description in</td>
+</tr>
+<tr class="odd">
+<td><code>checks</code></td>
+<td><code>TRUE</code></td>
+<td>with <code>FALSE</code>, write the description from <code>parts</code> without reading a file</td>
+</tr>
+<tr class="even">
+<td><code>results</code></td>
+<td><code>NULL</code></td>
+<td>the results of checks that already ran on the paper</td>
+</tr>
+<tr class="odd">
+<td><code>name</code></td>
+<td>folder name</td>
+<td>the name of the repository in the description</td>
+</tr>
+<tr class="even">
+<td><code>quiet</code></td>
+<td><code>FALSE</code></td>
+<td>with <code>FALSE</code>, each step is reported with its time</td>
+</tr>
+</tbody>
+</table></section><section id="limits" class="level2" data-number="9.13"><h2 data-number="9.13" class="anchored" data-anchor-id="limits">
+<span class="header-section-number">9.13</span> Limits</h2>
+<ul>
+<li>The summary statistics of a variable are one block under the DDI term, with Metacheck’s own names for the statistics.</li>
+<li>The scales are found by a search that has not been validated; see <a href="../chapters/mod-scale-check.html#validation">Scale Check</a>.</li>
+<li>A description written before Metacheck 0.6.0 that holds scales is not read by this version: write it again.</li>
+<li>A file whose path has a space, or another character an identifier cannot hold, is named by its percent-encoded path.</li>
+</ul>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/scienceverse\.github\.io\/metacheck_book\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="../chapters/compact-archive.html" class="pagination-link" aria-label="Compact Archives">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/papers-databases.html" class="pagination-link" aria-label="Using the Paper Database Corpora">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Using the Paper Database Corpora</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Built with <a href="https://quarto.org">Quarto</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/ro-crate.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://www.scienceverse.org/metacheck/">Metacheck package</a></p>
+</div>
+  </div>
+</footer>
+
+
+</body></html>

@@ -185,6 +185,24 @@ cat(mo_share$summary_text)
 
 In 18,708 papers from 19 sets of papers, 48 had such links (53 links), about half of them to the authors' own data, code or materials.
 
+A link to a file-sharing service that stands only in the reference list, such as a Google Doc cited as a source, gives no warning, unless a sentence that cites that reference says that data or code are available there.
+
+### Repositories we recognise but cannot read
+
+There are thousands of research data repositories, and `repo_check` can list the files of only some of them. Since Metacheck 0.5.2 it also recognises a deposit in a repository registered at [re3data.org](https://www.re3data.org), by its link or by its name. Metacheck carries a list of 1,735 such repositories (the data providers that authors can deposit in and that have not closed, without the repositories it reads itself, trial registries, and sites whose links mean something else, such as GitHub), and four controlled-access platforms that re3data does not register (UK Biobank, All of Us, OpenSAFELY, 23andMe).
+
+`registry_links()` finds a link on a repository's site, and a sentence that names a repository. A name counts only in a sentence, outside the references, acknowledgements and funding, that puts the data in the repository or has a reader fetch them there ("deposited in", "are available at", "accession"); "cells were obtained from ATCC" is use of what a repository holds, not a deposit. A name of several words counts whatever its capitals; a one-word abbreviation must have four characters or more and its capitals ("ClinVar").
+
+```{r}
+paper_reg <- test_paper("Sequencing data have been deposited in ClinVar under accession SCV000123456.")
+registry_links(paper_reg)[, c("registry_name", "access", "named")] |>
+  knitr::kable()
+mo_reg <- module_run(paper_reg, "repo_check")
+cat(mo_reg$summary_text)
+```
+
+The report lists these deposits in a section "Repositories we recognise but cannot read", with the repository's name, whether it was linked or named, and whether its data are open or under controlled access (then with the advice to say how readers apply). Nothing is downloaded, and they do not change the traffic light. A paper whose only repository is one of these is no longer reported as a paper without links to repositories. [`open_practices`](mod-open-practices.qmd) counts such a sentence as sharing in a repository.
+
 ### Deposits that are listed but not checked
 
 Three sources hold deposits whose files `repo_check` does not check. It reads each deposit's record, to decide whose deposit it is (see [Whose deposit is each link?](#whose-deposit-is-each-link)), lists the authors' own in a section of the report, and counts them in the summary table:
@@ -640,7 +658,7 @@ When any such files are found, the summary text says how many were left out and 
 
 ## Whose deposit is each link?
 
-A link to a repository is not always the paper's own shared data or code. Papers also link to data they reused, to software written by others, to their authors' earlier work, and to preprints. `repo_check` therefore says, for every link, whose deposit it is. It uses six labels, in three groups:
+A link to a repository is not always the paper's own shared data or code. Papers also link to data they reused, to software written by others, to their authors' earlier work, and to preprints. `repo_check` therefore says, for every link, whose deposit it is. It uses seven labels, in three groups:
 
 | Label | Group | Meaning | In the report |
 |---|---|---|---|
@@ -650,6 +668,7 @@ A link to a repository is not always the paper's own shared data or code. Papers
 | `others_data` | others | data made by other people, reused here | others' data |
 | `others_code` | others | code or software made by other people | others' code |
 | `not_data` | not a deposit | a publication, such as a preprint, an article or a manuscript, or a link that leads to no deposit | a publication, not a deposit |
+| `preregistration` | not a deposit | a preregistration or study protocol through which no data or code file was reached (see [Preregistrations and protocols](#preregistrations-and-protocols)) | listed under "Preregistrations and protocols" |
 
 ### How it is decided
 
@@ -669,6 +688,19 @@ A few of the rules in more detail:
 - **A repository named after the paper.** A GitHub or GitLab repository whose name (the whole name, its first part, or the account's name) is a word of the paper's title is the paper's own. This is common for software papers.
 - **The last change, not the creation.** The age of the authors' own repository is judged by its last change (GitHub's last push, the OSF's date of change; `dep_updated` in `$ownership`), not by when it was made: a GitHub repository made in 2012 and changed until 2016 can hold the code of a 2017 paper.
 - **ICPSR, CRAN and the sequence archives** have rules of their own, described [above](#deposits-that-are-listed-but-not-checked).
+
+### Preregistrations and protocols
+
+Until Metacheck 0.5.2, an OSF link of the paper's own was checked as its repository whatever it was, so a closed or empty preregistration made the light yellow, and its form was counted among the paper's files: of 1,994 PsyArXiv preprints, 297 had such a link, and for 66 it was the paper's only own link.
+
+Such a link now gets the label `preregistration` when no data or code file was reached through it, and
+
+- it is a registration under a preregistration template, or
+- the sentence that links it calls it a preregistration, registration or protocol, and names no data, code or materials.
+
+The report lists these links under "Preregistrations and protocols", and they are set aside like other deposits that are not the paper's own; when they are all the paper links, the light is "na". A registration through which data or code were reached stays a deposit, whatever its template. So does an Open-Ended Registration, which is also used to keep a fixed copy of files, unless the sentence calls it a preregistration. The project a registration was made from is not set aside when the paper also links it as its own deposit. The column `osf_template` of `$ownership` gives the template of an OSF registration. The preregistration itself is read by [`prereg_check`](mod-prereg-check.qmd).
+
+`osf_links()` now keeps a preprint's whole address ("osf.io/preprints/psyarxiv/x7k2m") and leaves out the OSF's own pages (its pages for preprints, registries, institutions, meetings and search), which are no deposit.
 
 ### Deposits cited in the reference list
 

@@ -146,6 +146,10 @@ This module incorporates code from [rtransparent](https://github.com/serghiou/rt
 
 Under the hood, `funding_check` does not match a single keyword. It runs roughly three dozen separate regular-expression patterns over the sentences of the paper and flags a funding statement if **any** of them matches. The patterns are built from interchangeable word lists, so each one tolerates a wide range of phrasings rather than a fixed string. The families of patterns are:
 
+**The section under a funding heading.** Since Metacheck 0.5.2, the statement under a heading that names funding is read together with its heading ("Funding None.", "Funding Not applicable.", "FUNDING INFORMATION National Science Foundation, Award ID 1528526"), because the words about funding are often only in the heading, which is not part of the sentences. A heading written with spaces between its letters ("F U N D I N G") is recognised. Under a heading that also names another statement ("Conflict of Interest and Funding", "Acknowledgements and funding"), the first paragraph counts only when it names money or says that there is nothing to state, so "The authors declare no conflict of interest." alone is not a funding statement.
+
+**The statement the article declares.** The funding statement a publisher's XML declares is used when the search finds nothing; `funding_source` is then "metadata", and "both" when the text also has a statement.
+
 **Section and statement headings.** Lines that look like a dedicated heading — *Funding*, *Funding source(s)*, *Source(s) of funding*, *Funding statement*, *Financial support*, *Financial disclosure*, *Grant support*, *Grant sponsorship*, and the combined *Funding and conflict of interest* — as well as a *Disclosure* or *Declaration* heading immediately followed by a line that mentions funds, a grant, or financial support.
 
 **"This work was funded by …" sentences.** The most common form: a subject (*This/These/The/Our* + *work/study/research/project/trial/program/analysis/protocol/cohort/collaboration*), a linking verb (*is/are/was/were/has been*), a funding verb (*funded/financed/supported/sponsored/resourced/aided*), and an agent (*by/from/under*). Variants cover *"funded by [a grant/fellowship/award/scholarship/stipend/bursary]"* and *"funded by [a foundation/institute/university/ministry/council/agency/NIH/NSF/HHMI/…]"*.
@@ -158,7 +162,13 @@ Under the hood, `funding_check` does not match a single keyword. It runs roughly
 
 **Non-English forms.** A few specific patterns for other languages, for example the French *"Cette étude a été financée par …"*.
 
-**"No funding" statements also count.** Because declaring the *absence* of funding is itself a funding statement, negative forms are matched too: *no funding was received*, *no financial support*, *no sources of funding*, *the authors received no funding for this research*, and similar.
+**"No funding" statements also count.** Because declaring the *absence* of funding is itself a funding statement, negative forms are matched too: *no funding was received*, *no financial support*, *no sources of funding*, *the authors received no funding for this research*, and similar. Since Metacheck 0.5.2 this includes the standard wordings of publishers in which the verb comes before "no" or that say "not": the ICMJE wording used by BMJ, Elsevier and Taylor & Francis (*received no specific grant from any funding agency*, *did not receive any specific grant*), MDPI's *received no external funding*, Springer Nature's *did not receive support from any organization*, *was not funded*, *without external funding*, *no funding to disclose*, *There is no funding*, and *have not received any funding*.
+
+**More wordings of funding** were added in the same version: thanks for funding or financial support, *acknowledges support from*, the funder as the subject (*The Council supported this research*), *made possible by a grant from*, *Funding was provided by*, the sentence on the role of the funder (*The funders had no role in study design, ...*), Springer Nature's *Open access funding provided by*, and Wiley's *Grant/Award Number:*. Thanks for "support" alone, and "Social support was provided by peers", are not found.
+
+**Lists of author roles are not statements.** "Funding acquisition" in a list of author roles (CRediT) is not a funding statement; a sentence with a statement next to the roles is still found.
+
+On 5,750 papers (up to 200 of each of 29 collections), these changes raised the number of papers with a statement from 4,662 to 4,881: 259 gained one, of which 257 were read and are statements, and 40 lost theirs, all of which had only a list of author roles.
 
 Finally, the module applies a few **filters to reduce false positives** — for example removing sentences that merely say information about funding is *not* available, and, when nothing else matches, taking a closer look at the Acknowledgements section (between the acknowledgements heading and the reference list) for funding or project-number mentions that the main patterns missed.
 
@@ -166,11 +176,11 @@ The practical implication is the one noted under [Interpreting the result](#inte
 
 ## A looser search: `overinclusive = TRUE` {#looser-search}
 
-The argument `overinclusive` (default `FALSE`) makes the sentence search looser. It trades precision for recall: instead of roughly three dozen targeted patterns, it looks for any sentence that contains **both** a funding-related word (*funder, funded, funding, financed, support*) **and** a study-related word (a much longer, looser list: *work, study, studies, research, manuscript, collaboration, paper, article, project, program, grant, award, fellowship, scholarship, stipend, none, author, declare, thank, acknowledge*) — favouring sentences from a funding, annex, or acknowledgement section when there is more than one match per paper.
+The argument `overinclusive` (default `FALSE`) makes the sentence search looser. It trades precision for recall: instead of roughly three dozen targeted patterns, it looks for any sentence that contains **both** a funding-related word (*funder, funded, funding, financed*, or "support" with a giver or money: *supported by, support from, financial support, sponsored by*) **and** a study-related word (a much longer, looser list: *work, study, studies, research, manuscript, collaboration, paper, article, project, program, grant, award, fellowship, scholarship, stipend, none, author, declare, thank, acknowledge*) — favouring sentences from a funding, annex, or acknowledgement section when there is more than one match per paper.
 
 ```{r}
 #| results: asis
 module_run(funded, "funding_check", overinclusive = TRUE)
 ```
 
-The declared funders of a publisher's XML, the search for a funding section, and the rule for notices work as in the normal search. Use the looser search when missing a real funding statement is more costly than reading through a few false positives — for example when screening a large corpus for subsequent manual review, rather than reporting a single paper's result as final. Until metacheck 0.5.2, this search was a separate module, `funding_check_oi`, which no longer exists.
+The declared funders of a publisher's XML, the search for a funding section, and the rule for notices work as in the normal search. Use the looser search when missing a real funding statement is more costly than reading through a few false positives — for example when screening a large corpus for subsequent manual review, rather than reporting a single paper's result as final. Until metacheck 0.5.2, this search was a separate module, `funding_check_oi`, which no longer exists. In that version the word "support" alone stopped counting as a word for funding ("Three studies provide support for our interpretation"), and the looser search now also returns every sentence the normal search finds, so it never finds less.

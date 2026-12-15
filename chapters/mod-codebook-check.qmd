@@ -255,59 +255,39 @@ See the [LLMs](llms.qmd) chapter for model configuration.
 
 ## Identifying psychometric scales
 
-With `extract_scales = TRUE`, `codebook_check` also tries to recognise the **psychometric scales** (and behavioural tasks) in the data. This part of the module is experimental and has not been validated, so it is switched off by default. It looks for blocks of Likert-type items — runs of adjacent integer columns (3–11 response options) that share a variable-name prefix, five items or more — and works out which published instrument each block is (PANAS, the Rosenberg Self-Esteem Scale, and so on). Without a language model, a block is named when its variable-name prefix matches an instrument in Metacheck's scale dictionary. With an LLM enabled, the model is also asked to name each block from the paper's text and the item wording from the codebook, and, as a last resort, to describe what an unnamed block measures.
+With `extract_scales = TRUE`, `codebook_check` also looks for the **psychometric scales** in the data: the sets of columns that are the items of one questionnaire. This part of the module is experimental and has not been validated, so it is switched off by default.
 
-Each identified scale is recorded in two new columns of the `$table`:
-
-- **`scale`** — the instrument name (e.g. `"PANAS"`), for every item column of the block;
-- **`scale_confidence`** — `high`, `medium`, or `low` (low-confidence and unrecognised blocks are left blank rather than guessed).
-
-The report gains a **Scales** section listing what was found. When a block *looks* like a scale but could not be named, the module says so and gives concrete advice — because a scale that a language model cannot identify is usually one a human reader will struggle with too:
-
-- name variables consistently after the instrument (`panas_1 … panas_10`) rather than `Q1`, `V3`, or `item5`;
-- document the item wording in a codebook or embedded value labels — the item text is what identifies a scale;
-- state the scale name and reference, the response options, and any reverse-coded items.
-
-With `extract_scales = FALSE` (the default), the `scale` and `scale_confidence` columns are still present but empty, and the report has no Scales section. With `extract_scales = TRUE` but no LLM, the report notes that naming scales from the manuscript needs an LLM, while the dictionary still names instruments whose abbreviation matches a known scale.
-
-### How scales are recorded (and why)
-
-No metadata standard metacheck writes to has a first-class "scale" concept. [Psych-DS](https://psych-ds.github.io/) describes each variable in isolation, and schema.org — its foundation — has no property for grouping variables into a construct. The closest existing concept is DDI Codebook's variable group with `type="analysis"` ("variables combined into the same index"), but that is a separate XML format psychologists rarely use.
-
-Rather than invent a proprietary field or emit a second file, metacheck extends the Psych-DS metadata **in place**:
-
-- the scale **name** goes in schema.org's own [`measurementTechnique`](https://schema.org/measurementTechnique) property — its intended use is exactly to name the instrument a variable was measured with;
-- the **grouping** (which variables belong to the scale, and the confidence) goes in a namespaced `metacheck:scale` / `metacheck:scales` extension, since schema.org has no native grouping and Psych-DS tolerates namespaced JSON-LD.
-
-`convert_psychds()` and `convert_codebook()` will both emit these, so the scale information travels with the converted dataset; neither is available yet. When the identified names are available to `data_check`, the [data-quality checks](mod-data-validate.qmd) reuse them, labelling their careless-responding findings with the real scale (e.g. "PANAS") instead of a bare column prefix; usually they are not, because `codebook_check` runs after `data_check` (see [Codebook labels](mod-data-validate.qmd#codebook-labels)).
+How the scales are found and named, what authors can do so that their scales are found, and how well this works are described in the chapter [Scale Check](mod-scale-check.qmd). The module `scale_check` reports the scales; `codebook_check` does the search. In short: sets of columns are proposed from the column names, the answers, the labels of a codebook, the authors' scripts and stored score columns; a selection rule keeps the likely scales; and a kept set is named from Metacheck's list of instruments, from the abbreviations the paper defines, or from the words its column names begin with. None of this needs a language model.
 
 ```{r}
 #| eval: false
-# extract_scales = TRUE switches scale identification on; the LLM is optional
-# and adds naming from the paper's text
-llm_use(TRUE)
-llm_model("groq/openai/gpt-oss-20b")
-cc <- module_run(test_paper(), "codebook_check",
+cc <- module_run(paper, "codebook_check",
                  local_path = repo, local_only = TRUE,
                  extract_scales = TRUE)
 
-# the identified scales, one row per (column, scale)
-unique(cc$table[!is.na(cc$table$scale), c("column_name", "scale", "scale_confidence")])
+# the item columns of the named scales
+unique(cc$table[!is.na(cc$table$scale),
+                c("column_name", "scale", "scale_confidence", "scale_source")])
 ```
 
-### OpenScales OSD export and provenance
+For the item columns of a named scale, the `$table` gives the name of the scale (`scale`), the confidence in that name (`scale_confidence`: `high`, `medium` or `low`) and where the name came from (`scale_source`, see [Scale Check](mod-scale-check.qmd#interpreting-the-result)). With `extract_scales = FALSE` (the default), these columns are present but empty, and the report has no section on scales.
 
-Beyond the two `$table` columns, `codebook_check` also assembles a ready-to-write **OpenScales OSD** object for each named scale, returned in `$scales_osd`. `convert_psychds()` is designed to write these out as `scales/<code>.osd` files in the converted dataset, but is not yet available. The `code` is a readable slug from the scale name (PANAS → `positive_and_negative_affect_schedule`) or, for an unnamed block, its column prefix.
+Four arguments control the search:
 
-Each OSD records **where the scale identification came from**, at one of four honestly-labelled trust levels — this matters because a scale identified from a curated dictionary is far more reliable than one a language model inferred from item wording:
+| Argument | Default | Meaning |
+|---|---|---|
+| `extract_scales` | `FALSE` | look for scales |
+| `scale_method` | `"rule"` | `"rule"` chooses the sets of columns with the selection rule; `"groups"` gives the earlier result, from the groups of column names alone |
+| `scale_report` | `TRUE` | with `FALSE`, the sections on scales are left out of this module's report, so that they are reported once when `scale_check` runs after it |
+| `llm_scale_names` | `FALSE` | let a language model name the scales that are still without a name, also when `llm_use()` is `FALSE`; the default can be set with `options(metacheck.llm.scale_names = TRUE)` |
 
-| `scale_source` | Meaning |
-|---|---|
-| `matched` | matched a known instrument in Metacheck's scale dictionary (OpenScales-derived or curated) |
-| `task_matched` | matched a known *task* (rather than a self-report scale) in the same dictionary |
-| `manuscript` | a real instrument named in the paper, but not in the registry |
-| `self_generated` | an LLM-inferred construct label — **not** a recognised named instrument |
-| `unnamed_block` | a coherent same-prefix rating block, detected but not named |
+`codebook_check` also warns about a data file with five or more columns of rating answers that are in no scale (`$scale_unassigned`), and suggests naming each item with the abbreviation of its scale and its number, or adding a codebook.
+
+When the names of the scales are available to `data_check`, the [data-quality checks](mod-data-validate.qmd) use them, labelling their findings with the scale (such as "PANAS") instead of the start of a column name; usually they are not, because `codebook_check` runs after `data_check` (see [Codebook labels](mod-data-validate.qmd#codebook-labels)).
+
+### OpenScales records
+
+Each scale is also returned as a record in the [OpenScales](https://github.com/stmueller/OpenScales) format (OSD 1.1.0), in `$scales_osd` (see [Scale Check](mod-scale-check.qmd#openscales-records)). `repo_file_metadata(scales = TRUE)` writes each record as a file, `openscales/<code>/<code>.osd`, and describes the scales in the RO-Crate of the repository (see [Describing a Repository](ro-crate.qmd#scales)).
 
 Data files with embedded scale metadata are handled too: a **JASP** (`.jasp`) or **jamovi** (`.omv`) file carries haven-style value labels just like a `.sav`, so `codebook_check` harvests those labels directly, and their bundled analyses are recovered separately (see the JASP/jamovi handling in [Data Check](mod-data-check.qmd)).
 
@@ -322,6 +302,7 @@ Data files with embedded scale metadata are handled too: a **JASP** (`.jasp`) or
 | `$codebook_vars` | the variable definitions found in the codebook(s) |
 | `$scale_violations` | one row per column holding values its codebook does not list (the check for values outside a rating scale, see [Data Quality Checks](mod-data-validate.qmd)) |
 | `$scales_osd` | the identified scales in OpenScales OSD form (only with `extract_scales = TRUE`) |
+| `$scale_groups`, `$scale_groups_dropped`, `$scale_unassigned` | the sets of columns kept as scales, the sets proposed and rejected, and per data file the rating columns in no scale (only with `extract_scales = TRUE`) |
 | `$report` | formatted report of documented vs. undocumented columns, plus identified scales and improvement advice |
 
 ## Related

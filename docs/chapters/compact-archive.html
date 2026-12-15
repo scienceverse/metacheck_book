@@ -5,7 +5,7 @@
 <meta name="generator" content="quarto-1.9.37">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta name="description" content="A guide to Metacheck, a module based tool written in R for checking scientific manuscripts and data repositories for best practices using text search, R code, and optional LLM queries.">
-<title>8&nbsp; Compact Archives and File Metadata – The Metacheck Manual</title>
+<title>8&nbsp; Compact Archives – The Metacheck Manual</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -65,7 +65,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../chapters/papers-databases.html" rel="next">
+<link href="../chapters/ro-crate.html" rel="next">
 <link href="../chapters/caching.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -111,7 +111,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/intro.html">Getting Started</a></li><li class="breadcrumb-item"><a href="../chapters/compact-archive.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives and File Metadata</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/intro.html">Getting Started</a></li><li class="breadcrumb-item"><a href="../chapters/compact-archive.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -197,19 +197,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/compact-archive.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives and File Metadata</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ro-crate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Describing a Repository</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/papers-databases.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Using the Paper Database Corpora</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Using the Paper Database Corpora</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/creating-modules.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Creating Modules</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Creating Modules</span></span></a>
   </div>
 </li>
       </ul>
@@ -226,169 +232,175 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-power.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Power Analysis Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Power Analysis Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-prereg-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Preregistration Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Preregistration Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-reg-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Preregistration Comparison with RegCheck</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Preregistration Comparison with RegCheck</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ethics-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Ethics Approval Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Ethics Approval Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-funding-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Funding Statement</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Funding Statement</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-open-practices.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Open Practices</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Open Practices</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-coi-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Conflict of Interest Statement</span></span></a>
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Conflict of Interest Statement</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-peer-review.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Peer Review</span></span></a>
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Peer Review</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-marginal.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Marginal Significance</span></span></a>
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Marginal Significance</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-tortured-phrases.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Tortured Phrases</span></span></a>
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Tortured Phrases</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-stat-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">StatCheck</span></span></a>
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">StatCheck</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-stat-p-exact.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Exact p-Values</span></span></a>
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Exact p-Values</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-stat-p-nonsig.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Non-Significant p-Values</span></span></a>
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Non-Significant p-Values</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-stat-effect-size.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Effect Sizes</span></span></a>
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Effect Sizes</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-repo-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Repository Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Repository Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-code-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Code Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Code Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-data-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Data Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Data Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-data-validate.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Data Quality Checks</span></span></a>
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Data Quality Checks</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-codebook-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Codebook Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Codebook Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-scale-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Scale Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/importing-exporting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Importing and Exporting JASP, jamovi, and SPSS Viewer Files</span></span></a>
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Importing and Exporting JASP, jamovi, and SPSS Viewer Files</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-reproducibility-check.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Reproducibility Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Reproducibility Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-consistency.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Reference Consistency</span></span></a>
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Reference Consistency</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-pubpeer.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">PubPeer Comments</span></span></a>
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">PubPeer Comments</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-retraction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Retraction Watch</span></span></a>
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">Retraction Watch</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-replication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">Replication Check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Replication Check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-accuracy.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">Reference Accuracy</span></span></a>
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Reference Accuracy</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/mod-ref-summary.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Reference Summary</span></span></a>
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Reference Summary</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/creating-a-report.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Creating a Metacheck Report</span></span></a>
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Creating a Metacheck Report</span></span></a>
   </div>
 </li>
       </ul>
@@ -405,13 +417,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/local-files.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Checking Local Files with repo_check and code_check</span></span></a>
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Checking Local Files with repo_check and code_check</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/ollama.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Local AI with Ollama</span></span></a>
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Local AI with Ollama</span></span></a>
   </div>
 </li>
       </ul>
@@ -468,18 +480,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="#installing" id="toc-installing" class="nav-link active" data-scroll-target="#installing"><span class="header-section-number">8.1</span> Installing</a></li>
   <li><a href="#what-a-compact-archive-keeps" id="toc-what-a-compact-archive-keeps" class="nav-link" data-scroll-target="#what-a-compact-archive-keeps"><span class="header-section-number">8.2</span> What a compact archive keeps</a></li>
   <li><a href="#how-the-files-are-stored" id="toc-how-the-files-are-stored" class="nav-link" data-scroll-target="#how-the-files-are-stored"><span class="header-section-number">8.3</span> How the files are stored</a></li>
-  <li><a href="#compressing-a-cache" id="toc-compressing-a-cache" class="nav-link" data-scroll-target="#compressing-a-cache"><span class="header-section-number">8.4</span> Compressing a cache</a></li>
-  <li><a href="#restoring-a-repository" id="toc-restoring-a-repository" class="nav-link" data-scroll-target="#restoring-a-repository"><span class="header-section-number">8.5</span> Restoring a repository</a></li>
-  <li><a href="#the-file-metadata-record" id="toc-the-file-metadata-record" class="nav-link" data-scroll-target="#the-file-metadata-record"><span class="header-section-number">8.6</span> The file metadata record</a></li>
-  <li><a href="#metadata-during-a-normal-run" id="toc-metadata-during-a-normal-run" class="nav-link" data-scroll-target="#metadata-during-a-normal-run"><span class="header-section-number">8.7</span> Metadata during a normal run</a></li>
+  <li><a href="#compression" id="toc-compression" class="nav-link" data-scroll-target="#compression"><span class="header-section-number">8.4</span> Compression</a></li>
+  <li><a href="#compressing-a-cache" id="toc-compressing-a-cache" class="nav-link" data-scroll-target="#compressing-a-cache"><span class="header-section-number">8.5</span> Compressing a cache</a></li>
+  <li><a href="#restoring-a-repository" id="toc-restoring-a-repository" class="nav-link" data-scroll-target="#restoring-a-repository"><span class="header-section-number">8.6</span> Restoring a repository</a></li>
+  <li><a href="#the-file-metadata-record" id="toc-the-file-metadata-record" class="nav-link" data-scroll-target="#the-file-metadata-record"><span class="header-section-number">8.7</span> The file metadata record</a></li>
   <li><a href="#running-it-on-another-computer" id="toc-running-it-on-another-computer" class="nav-link" data-scroll-target="#running-it-on-another-computer"><span class="header-section-number">8.8</span> Running it on another computer</a></li>
   <li><a href="#limits" id="toc-limits" class="nav-link" data-scroll-target="#limits"><span class="header-section-number">8.9</span> Limits</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/compact-archive.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/intro.html">Getting Started</a></li><li class="breadcrumb-item"><a href="../chapters/compact-archive.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives and File Metadata</span></a></li></ol></nav><div class="quarto-title">
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/intro.html">Getting Started</a></li><li class="breadcrumb-item"><a href="../chapters/compact-archive.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title">
-<span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives and File Metadata</span>
+<span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives</span>
 </h1>
 </div>
 
@@ -514,7 +526,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>This chapter describes two things that work together:</p>
 <ul>
 <li>a <strong>compact archive</strong>: a much smaller copy of a repository’s data and code, from which the files can be restored;</li>
-<li>a <strong>file metadata record</strong>: a small description of every file and of every variable in the data tables, which can be kept even when a file itself is not.</li>
+<li>a <strong>file metadata record</strong>: a small description of every file and of every variable in the data tables, which can be kept even when a file itself is not. It has a chapter of its own: <a href="../chapters/ro-crate.html">Describing a Repository</a>.</li>
 </ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -532,8 +544,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>
 <code><a href="https://www.scienceverse.org/metacheck/reference/repo_archive_unpack.html">repo_archive_unpack()</a></code> restores a repository from its compact archive and checks every file.</li>
 <li>
-<code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code> writes <code>ro-crate-metadata.json</code>, a description of every file and variable in a repository folder. <code>repo_cache_archive(..., metadata = TRUE)</code> writes it beside each archive.</li>
-<li>When <code>repo_check</code>, <code>data_check</code> or <code>codebook_check</code> run with <code>cache = TRUE</code>, the same description is written automatically to <code>.metacheck_metadata/</code>.</li>
+<code>repo_cache_archive(..., metadata = TRUE)</code> writes <code>ro-crate-metadata.json</code>, a description of every file and variable, beside each archive (see <a href="../chapters/ro-crate.html">Describing a Repository</a>).</li>
 </ul>
 </div>
 </div>
@@ -543,11 +554,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># the development version (see Installing the development version in Setting up Metacheck)</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html">pkg_install</a></span><span class="op">(</span><span class="st">"scienceverse/metacheck@dev"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># optional packages: without them the files they handle are stored as they are</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="st">"sf"</span><span class="op">)</span>       <span class="co"># map grids (.tif) stored without their inner compression</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="st">"archive"</span><span class="op">)</span>  <span class="co"># .7z and .rar files</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="co"># optional packages</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="st">"archive"</span><span class="op">)</span>  <span class="co"># zstd compression, and .7z and .rar files; version 1.1.14 or later</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="st">"sf"</span><span class="op">)</span>       <span class="co"># map grids (.tif) stored without their inner compression</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Everything else uses base R only, so an archive can be made and restored on any computer with R.</p>
+<p>The archive package must be version 1.1.14 or later: earlier versions cut a binary file off at a certain byte when writing an archive on Windows, without a warning. When CRAN’s Windows version for your R is older, install the package from source. Without the archive package, the files are compressed with xz, which base R has, so an archive can be made and restored on any computer with R, only more slowly (see <a href="#compression">Compression</a>).</p>
 </section><section id="what-a-compact-archive-keeps" class="level2" data-number="8.2"><h2 data-number="8.2" class="anchored" data-anchor-id="what-a-compact-archive-keeps">
 <span class="header-section-number">8.2</span> What a compact archive keeps</h2>
 <p>A compact archive holds the files a reproducibility check can use, and nothing else.</p>
@@ -570,21 +581,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>yes, they are data</td>
 </tr>
 <tr class="odd">
-<td>Pictures, sound and video</td>
+<td>Pictures, sound, video, fonts and 3D models</td>
 <td>no</td>
 </tr>
 <tr class="even">
+<td>Files a program adds (macOS’s <code>__MACOSX</code> copies, <code>.DS_Store</code>, version control)</td>
+<td>no</td>
+</tr>
+<tr class="odd">
+<td>Installed software (<code>node_modules</code>, <code>site-packages</code>, <code>renv/library</code> and similar folders)</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<td>Settings files and compiled programs that the code may need to run</td>
+<td>yes</td>
+</tr>
+<tr class="odd">
 <td>
 <code>.tif</code> files without coordinates (pictures)</td>
 <td>no</td>
 </tr>
-<tr class="odd">
-<td>Study materials (stimuli, software)</td>
-<td>no</td>
-</tr>
 <tr class="even">
 <td>A downloaded archive (<code>.zip</code>, <code>.tar</code>, <code>.tar.gz</code>)</td>
-<td>no: it is unpacked and its files are stored instead</td>
+<td>no: it is unpacked and its files are stored instead, also an archive inside an archive. Only an archive that cannot be unpacked is stored whole, with the reason</td>
 </tr>
 <tr class="odd">
 <td>A <code>.7z</code> or <code>.rar</code> file</td>
@@ -592,8 +611,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The class of a file is decided by <code><a href="https://www.scienceverse.org/metacheck/reference/data_classify_files.html">data_classify_files()</a></code>, the same function the modules use. No data or code file is left out, and the list of contents (see below) names every file that was not stored together with the reason.</p>
-<p>A <code>.7z</code> or <code>.rar</code> file is already compressed about as strongly as the archive itself, so unpacking one to compress it again costs much time for little gain. It is unpacked only when the list of names inside it shows pictures, sound, video, materials or <code>.tif</code> files. If the <code>archive</code> package cannot read such a file to its end, the file is stored whole, so nothing is lost.</p>
+<p>From a <code>.zip</code>, only the members that may be stored, or that must be opened to decide (an archive inside the archive, a <code>.tif</code>), are unpacked; the others are listed with the size the zip records. The class of a file is decided by <code><a href="https://www.scienceverse.org/metacheck/reference/data_classify_files.html">data_classify_files()</a></code>, the same function the modules use. No data or code file is left out, and the list of contents (see below) names every file that was not stored together with the reason.</p>
+<p>A <code>.7z</code> or <code>.rar</code> file is already compressed about as strongly as the archive itself, so unpacking one to compress it again costs much time for little gain. It is unpacked only when the list of names inside it shows files that are not stored, or <code>.tif</code> files. If the <code>archive</code> package cannot read such a file to its end, the file is stored whole, so nothing is lost.</p>
 </section><section id="how-the-files-are-stored" class="level2" data-number="8.3"><h2 data-number="8.3" class="anchored" data-anchor-id="how-the-files-are-stored">
 <span class="header-section-number">8.3</span> How the files are stored</h2>
 <p>An archive of one repository is a folder with</p>
@@ -601,11 +620,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>
 <code>contents.tsv</code>: one row per file of the repository, with its path, size, SHA-256 hash and class, whether it is stored, and where;</li>
 <li>
-<code>block_0001.xz</code>, <code>block_0002.xz</code>, …: the stored files, written one after another and compressed together with xz, so that small and similar files share one compression stream;</li>
+<code>block_0001.zst</code>, <code>block_0002.zst</code>, … (or <code>.xz</code>): the stored files, written one after another and compressed together, so that small and similar files share one compression stream;</li>
 <li>
-<code>ro-crate-metadata.json</code> (optional): the file metadata record described below.</li>
+<code>ro-crate-metadata.json</code> (optional): the file metadata record (see <a href="../chapters/ro-crate.html">Describing a Repository</a>).</li>
 </ul>
-<p>Many data files are already compressed inside, which leaves little for xz to gain. Such a file is stored with its content decompressed, and compressed again when it is restored. The column <code>form</code> of <code>contents.tsv</code> records how each file was stored:</p>
+<p>Many data files are already compressed inside, which leaves little to gain. Such a file is stored with its content decompressed, and compressed again when it is restored. The column <code>form</code> of <code>contents.tsv</code> records how each file was stored:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -647,8 +666,60 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>For the forms ending in <code>-content</code>, the restored file is not byte for byte the original, but its content is: a hash of the content is recorded when the file is stored and checked again when it is restored. Use <code>rewrap = "exact"</code> to store every file so that it is restored byte for byte, at the cost of a larger archive.</p>
-</section><section id="compressing-a-cache" class="level2" data-number="8.4"><h2 data-number="8.4" class="anchored" data-anchor-id="compressing-a-cache">
-<span class="header-section-number">8.4</span> Compressing a cache</h2>
+</section><section id="compression" class="level2" data-number="8.4"><h2 data-number="8.4" class="anchored" data-anchor-id="compression">
+<span class="header-section-number">8.4</span> Compression</h2>
+<p>The blocks are compressed with <a href="https://facebook.github.io/zstd/">zstd</a> by default, through the archive package, on every processor core. <code>compression = "xz"</code> uses xz through base R instead. The extension of the blocks (<code>.zst</code> or <code>.xz</code>) says which was used, so an archive written with either is restored without your saying which.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Setting</th>
+<th>Packing speed</th>
+<th>Size of the archive</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>compression = "zstd"</code>, <code>level = 3</code> (default)</td>
+<td>60 to 170 MB per second</td>
+<td>1 to 26 percent larger than xz at level 9 on text and mixed repositories; up to twice as large on binary numeric files (SPSS, Stata, EEG)</td>
+</tr>
+<tr class="even">
+<td>
+<code>compression = "zstd"</code>, <code>level = 9</code>
+</td>
+<td>15 to 70 MB per second</td>
+<td>about a tenth smaller than zstd at level 3</td>
+</tr>
+<tr class="odd">
+<td>
+<code>compression = "zstd"</code>, <code>level = 19</code>
+</td>
+<td>as slow as xz at level 9</td>
+<td>about the size of xz at level 9</td>
+</tr>
+<tr class="even">
+<td>
+<code>compression = "xz"</code>, <code>level = 3</code> (default for xz)</td>
+<td>3 to 20 MB per second</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>
+<code>compression = "xz"</code>, <code>level = 9</code>
+</td>
+<td>1 to 2 MB per second, on one core</td>
+<td>the smallest</td>
+</tr>
+</tbody>
+</table>
+<p>Restoring from zstd is 3 to 7 times faster than from xz. When the archive package is not installed, or is older than 1.1.14, and you did not ask for a compression, xz is used and a message says so; <code>compression = "zstd"</code> by name then stops.</p>
+<p>With <code>quiet = FALSE</code> (the default), the size and speed of each block is reported as it is written, so a slow run shows early.</p>
+</section><section id="compressing-a-cache" class="level2" data-number="8.5"><h2 data-number="8.5" class="anchored" data-anchor-id="compressing-a-cache">
+<span class="header-section-number">8.5</span> Compressing a cache</h2>
 <p><code><a href="https://www.scienceverse.org/metacheck/reference/repo_cache_archive.html">repo_cache_archive()</a></code> makes one archive folder per repository of a cache:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.create</a></span><span class="op">(</span><span class="st">"D:/metacheck_archive_tmp"</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># tmp_dir must exist</span></span>
@@ -661,144 +732,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="op">)</span></span>
 <span><span class="va">res</span>   <span class="co"># one row per repository: files, files stored, bytes, bytes in the archive</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The cache itself is only read; nothing in it is changed or removed. A repository whose archive is already finished is skipped, so a run that was stopped can be started again with the same call. Use <code>repos</code> to name the repositories to do, by the names of their folders in the cache.</p>
+<p>The cache itself is only read; nothing in it is changed or removed. A repository whose archive is already finished is skipped, so a run that was stopped can be started again with the same call; a repository whose archive was left unfinished is archived anew. A repository that fails gives a warning and the reason in the column <code>error</code>, and the others are still archived. Use <code>repos</code> to name the repositories to do, by the names of their folders in the cache.</p>
 <p>One repository is compressed with <code><a href="https://www.scienceverse.org/metacheck/reference/repo_archive_pack.html">repo_archive_pack()</a></code>, which takes the same options:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_archive_pack.html">repo_archive_pack</a></span><span class="op">(</span><span class="st">"E:/.metacheck_repo_cache/osf.io_zrbq5"</span>,</span>
 <span>                       <span class="st">"D:/metacheck_archive/osf.io_zrbq5"</span><span class="op">)</span></span>
 <span><span class="va">x</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"path"</span>, <span class="st">"size"</span>, <span class="st">"keep"</span>, <span class="st">"reason"</span>, <span class="st">"form"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="restoring-a-repository" class="level2" data-number="8.5"><h2 data-number="8.5" class="anchored" data-anchor-id="restoring-a-repository">
-<span class="header-section-number">8.5</span> Restoring a repository</h2>
+</section><section id="restoring-a-repository" class="level2" data-number="8.6"><h2 data-number="8.6" class="anchored" data-anchor-id="restoring-a-repository">
+<span class="header-section-number">8.6</span> Restoring a repository</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_archive_unpack.html">repo_archive_unpack</a></span><span class="op">(</span><span class="st">"D:/metacheck_archive/osf.io_zrbq5"</span>,</span>
 <span>                           <span class="st">"D:/restored/osf.io_zrbq5"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">restored</span>, <span class="va">res</span><span class="op">$</span><span class="va">identical</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Every restored file is checked. <code>identical</code> is <code>TRUE</code> when the file has the SHA-256 hash of the original; <code>content_identical</code> is <code>TRUE</code> for a file stored in a <code>-content</code> form whose content has the recorded hash. Files unpacked from a downloaded archive are restored at <code>&lt;archive name&gt;.contents/&lt;file&gt;</code>, where the modules also unpack an archive in the cache.</p>
-</section><section id="the-file-metadata-record" class="level2" data-number="8.6"><h2 data-number="8.6" class="anchored" data-anchor-id="the-file-metadata-record">
-<span class="header-section-number">8.6</span> The file metadata record</h2>
-<p><code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code> writes <code>ro-crate-metadata.json</code>, an <a href="https://www.researchobject.org/ro-crate/">RO-Crate</a> (version 1.3) that describes a repository folder:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/demofile.html">demofile</a></span><span class="op">(</span><span class="st">"repo"</span><span class="op">)</span>, output_dir <span class="op">=</span> <span class="st">"stroop_metadata"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>For <strong>every file</strong> it records the path, name, format, size in bytes, SHA-256 hash, the address it was downloaded from when known, and its class (data, code, and so on). For <strong>every data table</strong> it also records the number of rows and, per variable, its name, level of measurement, value labels, missing-value codes, summary statistics, example values and the label a codebook in the repository gives it.</p>
-<p>The record is small (26 KB to 939 KB for the three repositories tried), so it can be kept when a file itself is too large to keep, and it then tells what the file was and where to get it.</p>
-<p>The folder is read as <code><a href="https://www.scienceverse.org/metacheck/reference/report_repository.html">report_repository()</a></code> reads one: <code>repo_check</code>, <code>data_check</code> and <code>codebook_check</code> run on it, nothing is downloaded, and whether a language model is used is decided by <code><a href="https://www.scienceverse.org/metacheck/reference/llm_use.html">llm_use()</a></code>. A variable is therefore described in the same way as in the metadata <code><a href="https://www.scienceverse.org/metacheck/reference/FAIR_repo.html">FAIR_repo()</a></code> writes.</p>
-<p>Each field is a <a href="https://schema.org">schema.org</a> property where one exists, as RO-Crate asks, and otherwise a term of <a href="https://docs.ddialliance.org/DDI-Lifecycle/3.3/model/">DDI-Lifecycle 3.3</a>:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead><tr class="header">
-<th>Field</th>
-<th>Standard</th>
-<th>Meaning</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>
-<code>name</code>, <code>encodingFormat</code>, <code>contentSize</code>, <code>sha256</code>, <code>contentUrl</code>
-</td>
-<td>schema.org</td>
-<td>the file</td>
-</tr>
-<tr class="even">
-<td>
-<code>variableMeasured</code>, <code>description</code>, <code>minValue</code>, <code>maxValue</code>, <code>unitText</code>, <code>valuePattern</code>
-</td>
-<td>schema.org</td>
-<td>the variables</td>
-</tr>
-<tr class="odd">
-<td><code>caseQuantity</code></td>
-<td>DDI <code>CaseQuantity</code>
-</td>
-<td>number of rows of a data table</td>
-</tr>
-<tr class="even">
-<td><code>classificationLevel</code></td>
-<td>DDI <code>ClassificationLevel</code>
-</td>
-<td>nominal, ordinal, interval or ratio</td>
-</tr>
-<tr class="odd">
-<td><code>missingValue</code></td>
-<td>DDI <code>MissingValue</code>
-</td>
-<td>the values that mean “missing”</td>
-</tr>
-<tr class="even">
-<td><code>summaryStatistic</code></td>
-<td>DDI <code>SummaryStatistic</code>
-</td>
-<td>n, mean, sd, median and so on</td>
-</tr>
-<tr class="odd">
-<td><code>codeList</code></td>
-<td>DDI <code>CodeList</code>
-</td>
-<td>each code with its label</td>
-</tr>
-<tr class="even">
-<td>
-<code>concept</code>, <code>questionText</code>
-</td>
-<td>DDI <code>Concept</code>, <code>QuestionText</code>
-</td>
-<td>what was measured, and the question asked</td>
-</tr>
-<tr class="odd">
-<td>
-<code>metacheck:dataType</code>, <code>metacheck:stored</code>, <code>metacheck:sampleValues</code>, …</td>
-<td>Metacheck</td>
-<td>what neither standard has a name for</td>
-</tr>
-</tbody>
-</table>
-<p>One variable looks like this:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"#variable-8"</span><span class="fu">,</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@type"</span><span class="fu">:</span> <span class="st">"PropertyValue"</span><span class="fu">,</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"year"</span><span class="fu">,</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Year in which the data were collected"</span><span class="fu">,</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:labelSource"</span><span class="fu">:</span> <span class="st">"stroop_data_codebook.csv"</span><span class="fu">,</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"classificationLevel"</span><span class="fu">:</span> <span class="st">"nominal"</span><span class="fu">,</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"summaryStatistic"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">131</span><span class="fu">,</span> <span class="dt">"n_missing"</span><span class="fu">:</span> <span class="dv">0</span> <span class="fu">},</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:sampleValues"</span><span class="fu">:</span> <span class="st">"2013 | 2013 | 2013 | 2013 | 2013"</span><span class="fu">,</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:sourceFile"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"data/stroop_data.csv"</span> <span class="fu">}</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Example values are real data
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The record holds a few values of each variable, also for variables that hold personal data. Treat the record of a dataset with personal data as you treat the dataset.</p>
-</div>
-</div>
-<p>With <code>repo_archive_pack(..., metadata = TRUE)</code> or <code>repo_cache_archive(..., metadata = TRUE)</code> the record is written into the archive folder, and each file is marked as stored in the archive or not (<code>metacheck:stored</code>), with the reason. It is off by default because it reads every data file, which takes time for a large repository.</p>
-</section><section id="metadata-during-a-normal-run" class="level2" data-number="8.7"><h2 data-number="8.7" class="anchored" data-anchor-id="metadata-during-a-normal-run">
-<span class="header-section-number">8.7</span> Metadata during a normal run</h2>
-<p>You do not have to call anything to get the record for repositories the modules read from the web. When <code>repo_check</code>, <code>data_check</code> or <code>codebook_check</code> run with <code>cache = TRUE</code>, each repository gets a folder in <code>.metacheck_metadata/</code>, next to the other caches, holding <code>ro-crate-metadata.json</code>:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ops</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"data_check"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/metadata_cache_dir.html">metadata_cache_dir</a></span><span class="op">(</span><span class="op">)</span>     <span class="co"># where the records are</span></span>
-<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/metacheck_cache_info.html">metacheck_cache_info</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># lists this cache with the others</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Each module adds its part to the same record: <code>repo_check</code> the list of files and the licence, <code>data_check</code> the variables, <code>codebook_check</code> their labels. The record is written from what the modules have just found, so it costs no second reading of the data. A file that is in the cache of downloaded files gets its hash and is marked as stored; a file that was listed but not downloaded is described from the server’s list and marked as not stored.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># never write the records</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>    <span class="co"># write them also without cache = TRUE</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata.dir <span class="op">=</span> <span class="st">"D:/metacheck_metadata"</span><span class="op">)</span>   <span class="co"># another place</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Two things to know: <code>codebook_check</code> adds its labels only in the same R session as the <code>repo_check</code> or <code>data_check</code> run for that repository, and a folder checked from your own computer (<code>local_path</code>) gets no record here; use <code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code> for that.</p>
+<p>Every restored file is checked. <code>identical</code> is <code>TRUE</code> when the file has the SHA-256 hash of the original; <code>content_identical</code> is <code>TRUE</code> for a file stored in a <code>-content</code> form whose content has the recorded hash. Files unpacked from a downloaded archive are restored at <code>&lt;archive name&gt;.contents/&lt;file&gt;</code>, where the modules also unpack an archive in the cache. Every file is restored from the place in its block that the list of contents records, so a file that cannot be written (a name the system does not allow) does not affect the files after it, and a path that would lead outside the folder you restore to stops the restore.</p>
+</section><section id="the-file-metadata-record" class="level2" data-number="8.7"><h2 data-number="8.7" class="anchored" data-anchor-id="the-file-metadata-record">
+<span class="header-section-number">8.7</span> The file metadata record</h2>
+<p>With <code>repo_archive_pack(..., metadata = TRUE)</code> or <code>repo_cache_archive(..., metadata = TRUE)</code>, a description of every file and of every variable in the data tables, <code>ro-crate-metadata.json</code>, is written into the archive folder, and each file is marked as stored in the archive or not (<code>metacheck:stored</code>), with the reason. It is off by default because it reads every data file, which takes time for a large repository. What the description holds, and the other ways to write it, are explained in <a href="../chapters/ro-crate.html">Describing a Repository</a>.</p>
 </section><section id="running-it-on-another-computer" class="level2" data-number="8.8"><h2 data-number="8.8" class="anchored" data-anchor-id="running-it-on-another-computer">
 <span class="header-section-number">8.8</span> Running it on another computer</h2>
 <p>To compress a cache and describe its files on another computer:</p>
@@ -809,7 +760,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ol>
 <p><code><a href="https://www.scienceverse.org/metacheck/reference/repo_cache_archive.html">repo_cache_archive()</a></code> works on one repository at a time. To use several processor cores, give each R process its own share of the repositories:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">cache</span> <span class="op">&lt;-</span> <span class="st">"E:/.metacheck_repo_cache"</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">cache</span> <span class="op">&lt;-</span> <span class="st">"E:/.metacheck_repo_cache"</span></span>
 <span><span class="va">out</span>   <span class="op">&lt;-</span> <span class="st">"D:/metacheck_archive"</span></span>
 <span><span class="va">repos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/basename.html">basename</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html">list.dirs</a></span><span class="op">(</span><span class="va">cache</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"_tmp"</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -828,7 +779,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>What to expect, from a trial on a computer with 20 processor threads and 32 GB of memory:</p>
 <ul>
 <li>
-<strong>Time.</strong> Compressing 7 GB of cache took about 4 hours of processor time, and restoring it about 1 hour. Describing the data tables comes on top of that (7 to 220 seconds per repository in three trials).</li>
+<strong>Time.</strong> With xz at level 9, the default at the time of the trial, compressing 7 GB of cache took about 4 hours of processor time, and restoring it about 1 hour. With zstd at level 3, now the default, packing is 40 to 150 times faster. Describing the data tables comes on top of that (7 to 220 seconds per repository in three trials).</li>
 <li>
 <strong>Memory.</strong> Three processes side by side finished every repository; six ran out of memory on large repositories.</li>
 <li>
@@ -841,7 +792,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>A <code>.rar</code> file the <code>archive</code> package cannot read to its end, and any <code>.7z</code> or <code>.rar</code> file when that package is not installed, is stored whole, including any pictures inside it.</li>
 <li>A restored map grid is compressed with the same method as the original, but not to the same bytes; without the <code>sf</code> package it is restored without compression, as a valid <code>.tif</code> that takes more space.</li>
 <li>Restoring a <code>gzip</code> file byte for byte depends on the version of the compression library in R; a difference is found by the check on restoring.</li>
-<li>The metadata record gives the summary statistics of a variable as one block under the DDI term, with Metacheck’s names for the statistics.</li>
 </ul>
 
 
@@ -1250,8 +1200,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../chapters/papers-databases.html" class="pagination-link" aria-label="Using the Paper Database Corpora">
-        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Using the Paper Database Corpora</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../chapters/ro-crate.html" class="pagination-link" aria-label="Describing a Repository">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Describing a Repository</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

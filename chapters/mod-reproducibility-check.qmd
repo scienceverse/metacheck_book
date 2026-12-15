@@ -28,12 +28,12 @@ Both papers analyse the same classroom data from Daniël Lakens's introduction t
 
 ## Running the code locally, or using our server on SURF
 
-The reproducibility check runs code that other people wrote. That is not without risk. A script can delete files, read files that have nothing to do with the project, or send information over the internet, by accident or on purpose. By default, `execute = TRUE` runs each script in a separate R process on your own computer. This prevents a script that crashes from taking your own R session down with it, but the script can still reach every file on your computer, and the internet. That is fine for the two repositories in this chapter, which we made ourselves, but not for code from a repository you have not created, as a bad actor might insert problematic code.
+The reproducibility check runs code that other people wrote. That is not without risk. A script can delete files, read files that have nothing to do with the project, or send information over the internet, by accident or on purpose. For that reason, since Metacheck 0.5.2 `execute = TRUE` runs each script in Docker by default (`sandbox = "docker"`). When Docker is not installed or not running, the check stops with a message that says so; it never runs the code on your own computer instead. You can choose to do that yourself with `sandbox = "process"`, which runs each script in a separate R process on your own computer. This prevents a script that crashes from taking your own R session down with it, but the script can still reach every file on your computer, and the internet, and Metacheck gives a warning that says so. That is fine for the two repositories in this chapter, which we made ourselves, but not for code from a repository you have not created, as a bad actor might insert problematic code.
 
-For such code, add `sandbox = "docker"`. [Docker](https://www.docker.com/) is a program that runs software in a *container*: a closed environment on your computer, separated from the rest of the system. Metacheck runs every script in its own container, and has set up these containers so that the code can do as little harm as possible:
+[Docker](https://www.docker.com/) is a program that runs software in a *container*: a closed environment on your computer, separated from the rest of the system. Metacheck runs every script in its own container, and has set up these containers so that the code can do as little harm as possible:
 
 - The container has no internet connection while the code runs, unless you allow it with `internet = TRUE` (see [Scripts that download their data](#internet)). Only the step before it, which installs the packages the code needs, is connected to the internet, and in that step none of the paper's own code runs.
-- The code runs on a copy of the repository's files, in a temporary folder. That folder, and the folder of packages installed for this paper, which is removed after the check, are the only places it can write to, and the files on the rest of your computer are not visible inside the container.
+- The code runs on a copy of the repository's files, in a temporary folder. That folder is the only place it can write to, and the files on the rest of your computer are not visible inside the container. The packages installed for this paper can be read but not changed while the code runs.
 - The code runs as an ordinary user without administrator rights, cannot obtain extra rights, and can start only a limited number of processes.
 - Each script is stopped after a time limit, 10 minutes by default.
 
@@ -77,12 +77,13 @@ bad_paper <- read("../converted/bad_paper.json")
 
 Both papers link to their repository. The [repo_check](mod-repo-check.qmd) module in Metacheck supports over 270 data repositories, and can automatically download files from these repositories.
 
-Running the module is a single line. By default, `reproducibility_check` only inspects the code without running it. `execute = TRUE` is needed to actually run the full computational reproducibility check:
+Running the module is a single line. By default, `reproducibility_check` only inspects the code without running it. `execute = TRUE` is needed to actually run the full computational reproducibility check. Because we made these two repositories ourselves, we run their code directly on our own computer, with `sandbox = "process"`; leave that argument out to run the code in Docker:
 
 ```{r}
 #| message: false
 #| warning: false
-mo_good <- module_run(paper, "reproducibility_check", execute = TRUE)
+mo_good <- module_run(paper, "reproducibility_check",
+                      execute = TRUE, sandbox = "process")
 mo_good$traffic_light
 ```
 
@@ -124,7 +125,8 @@ Now let's see what the module returns if we run it on the bad paper:
 ```{r}
 #| message: false
 #| warning: false
-mo_bad <- module_run(bad_paper, "reproducibility_check", execute = TRUE)
+mo_bad <- module_run(bad_paper, "reproducibility_check",
+                     execute = TRUE, sandbox = "process")
 mo_bad$traffic_light
 ```
 
@@ -418,24 +420,26 @@ Set `execute = TRUE` to actually run the paper's code. A second argument, `sandb
 
 ```{r}
 #| eval: false
-# on this machine, in an isolated subprocess (the default)
-mo <- module_run(paper, "reproducibility_check",
-                 execute = TRUE, sandbox = "process",
-                 install_missing = TRUE, timeout = 600)
-
-# inside a locked-down Docker container
+# inside a locked-down Docker container (the default)
 mo <- module_run(paper, "reproducibility_check",
                  execute = TRUE, sandbox = "docker",
                  install_missing = TRUE, timeout = 600)
+
+# on this machine, in an isolated subprocess
+mo <- module_run(paper, "reproducibility_check",
+                 execute = TRUE, sandbox = "process",
+                 install_missing = TRUE, timeout = 600)
 ```
+
+Until Metacheck 0.5.2, `"process"` was the default. Now the code never runs on your own computer unless you ask for it: without Docker, `execute = TRUE` stops with the message "Install/start Docker, or pass sandbox = \"process\" explicitly to run scripts directly on this machine without filesystem/network isolation", and with `sandbox = "process"` the module warns, once per run, that the code is not isolated.
 
 The two options carry genuinely different risk, and the difference is worth understanding precisely rather than taking on faith:
 
-| | `sandbox = "process"` (default) | `sandbox = "docker"` |
+| | `sandbox = "process"` | `sandbox = "docker"` (default) |
 |---|---|---|
 | Mechanism | a subprocess on your machine: a `callr` R process for an R script, a `python` process for a Python script | a `docker run` container |
 | Isolates a crash? | Yes | Yes |
-| Isolates the filesystem? | **No** — the code can read, write, or delete anywhere your R session can | **Yes** — `--read-only`, with only the throwaway sandbox directory, the paper's own package library and `/tmp` writable |
+| Isolates the filesystem? | **No** — the code can read, write, or delete anywhere your R session can | **Yes** — `--read-only`, with only the throwaway sandbox directory and `/tmp` writable; the paper's own package library can only be read |
 | Isolates the network? | **No** — the code can reach the internet freely | **Yes** — `--network none` during the run phase, unless you set `internet = TRUE` |
 | Runs as | your own user account | a non-root user inside the container: on Windows and macOS user 1000; on Linux the user running R (user 1000 when R runs as root) |
 | Requires | the `callr` package (only when the paper has R code); for Python code, the `processx` package and a Python interpreter (`python`, or else `python3`) | Docker installed and running, plus the `processx` package |
@@ -447,12 +451,12 @@ The two options carry genuinely different risk, and the difference is worth unde
 --network none --read-only --tmpfs /tmp:exec
 --user <uid:gid> --cap-drop ALL
 --security-opt no-new-privileges --pids-limit 512 --ulimit core=1
--v <sandbox>:/sandbox -v <library>:/rlib                       (R)
--v <sandbox>:/sandbox -v <library>:/pylib
+-v <sandbox>:/sandbox -v <library>:/rlib:ro                    (R)
+-v <sandbox>:/sandbox -v <library>:/pylib:ro
    -e PYTHONPATH=<the repository's own module folders>:/pylib     (Python)
 ```
 
-Network is fully disabled (`--network none` is left out only when you set `internet = TRUE`), the filesystem is read-only outside the mounted sandbox (with only `/tmp`, the sandbox itself, and the library of packages installed for this paper writable), the container runs as a non-root user, all Linux capabilities are dropped, privilege escalation is blocked, the number of processes the container can start is limited, and R cannot write a crash file (on Windows, each R crash in a container wrote a file of about 2.5 GB). Programs in `/tmp` may run, because code that is compiled while a script runs, such as an `rstan` model or `Rcpp::sourceCpp()`, is loaded from there. The library is writable because some packages keep data in their own folder; it belongs to this paper only and is removed after the check. It is kept in a Docker volume rather than in a folder of your computer, because a Windows drive does not tell file names apart by case, and an exFAT drive refuses Linux file permissions; the volume is named after the sandbox and removed with it. The option `options(metacheck.docker_lib_volume = FALSE)` keeps the library in a folder of your computer instead.
+Network is fully disabled (`--network none` is left out only when you set `internet = TRUE`), the filesystem is read-only outside the mounted sandbox (with only `/tmp` and the sandbox itself writable), the container runs as a non-root user, all Linux capabilities are dropped, privilege escalation is blocked, the number of processes the container can start is limited, and R cannot write a crash file (on Windows, each R crash in a container wrote a file of about 2.5 GB). Programs in `/tmp` may run, because code that is compiled while a script runs, such as an `rstan` model or `Rcpp::sourceCpp()`, is loaded from there. The library of packages installed for this paper can be written to while the packages are installed and checked, but only read while the paper's scripts run (`:ro`), so a script cannot change a package that a later script loads. A package that downloads files into its own folder while it runs therefore fails; such a package needs the internet anyway, which is off by default. The library belongs to this paper only and is removed after the check. It is kept in a Docker volume rather than in a folder of your computer, because a Windows drive does not tell file names apart by case, and an exFAT drive refuses Linux file permissions; the volume is named after the sandbox and removed with it. The option `options(metacheck.docker_lib_volume = FALSE)` keeps the library in a folder of your computer instead.
 
 The user the containers run as (`<uid:gid>` above) depends on the computer. Docker Desktop on Windows and macOS shares folders with a container without asking who owns them, so there the containers run as user 1000. On Linux only a folder's owner may write in it, so the containers run as the user running R; otherwise, on a computer where R runs as another user (such as a server, or GitHub's Linux machine), installing packages stopped with "Permission denied". When R runs as root, the containers still run as user 1000, not as root, and the folders they write in are opened to that user; symbolic links are left alone, so a link in a deposit cannot open a folder outside it. `options(metacheck.docker_user = "uid:gid")` chooses the user. Before checking any of this, call `repro_docker_available()` to confirm Docker is installed and its daemon is actually running — `reproducibility_check()` calls this for you and stops with a clear message if it is not, rather than failing partway through a batch of papers with a cryptic error. When Docker is slow to answer, because other containers are busy, it asks again, waiting up to 30 and then 60 seconds, and when Docker still does not answer, the message says so instead of saying that Docker is not running. A script whose container never started, or that Docker lost while it ran, gets the outcome `docker_failed`, which says nothing about the script.
 
@@ -480,6 +484,12 @@ The first time you think through what `sandbox = "docker"` needs to do to run a 
 To avoid that, Docker containers under `sandbox = "docker"` default to a **pre-built image**, `ghcr.io/scienceverse/metacheck_r_large:latest`, rather than a bare R installation. That image already has R, Quarto, JAGS, Java, the GDAL/GEOS/PROJ libraries for geographic data, and the roughly 750 most common packages a real corpus of psychology-science papers' code actually uses — found by scanning thousands of real `.R`/`.Rmd`/`.qmd` files for their `library()`/`require()` calls and pre-installing everything that showed up often enough to be worth the build cost. When a paper's dependencies are already in that list — which, for an ordinary `tidyverse`-and-`lme4`-shaped analysis, they usually are — the install phase does almost nothing, because `requireNamespace()` already finds the package. Only genuinely uncommon or paper-specific dependencies still need a real, from-source install. A smaller variant, `metacheck_r_small` (about 390 packages, each seen in at least three files of that scan, without the geographic libraries), is also published, but `reproducibility_check()` has no argument to choose it. Python code runs in a separate image, `ghcr.io/scienceverse/metacheck_py_small:latest` by default — see [Python code](#python-code).
 
 When a package is not in the image, the install looks for it in this order: CRAN; in Docker only, the deposit itself, when the deposit holds the source of the package (a folder whose `DESCRIPTION` file names it, or a file `<package>_<version>.tar.gz`, the highest version when there are several), as it often does for the paper's own package; Bioconductor; the latest version in the CRAN Archive (for a package CRAN has removed, such as `rgdal`, `rgeos` and `maptools`, which compile when the image has the GDAL and GEOS header files); and then, in Docker only, a table of known places (such as `rethinking` on GitHub or `INLA`'s own repository), R-Forge (which has `countreg`, `gradientForest` and `extendedForest`, found nowhere else), and R-universe's search for that exact name. A package that could not be installed is reported with the reason from the install's own output. When the code loads a package that is on neither CRAN nor Bioconductor and does not say where it comes from, the report says so. Only the packages of the files that are run are installed, not those of a package's own code or tests, or of a tool the authors copied into the repository. While it installs, the module shows the package, the count, the time so far and an estimate of the time left.
+
+Many R packages need libraries of the operating system to be installed: `tesseract` needs libtesseract, `sf` needs GDAL, `git2r` needs libgit2. Before the install, the module compares the Ubuntu packages that Posit's list of system requirements names for the R packages to install with what the image has. When any is missing, an image with them is built from the run's image and used for the install, the check that each package loads, and the run, and then removed (unless `keep_sandbox = TRUE`). A package that is not on CRAN, such as a Bioconductor package, is left out of the question to Posit's list, so that the other packages still get their libraries. When the image is not Ubuntu, the list cannot be read, or building an image is not allowed on the computer, the run goes on with the image as it is. An install that fails because a library of the operating system is missing is reported as `system_library`.
+
+When the time limit of the install ends it before a package was looked for on Bioconductor, in the CRAN Archive and elsewhere, the package's row says so, instead of reading as if it had been looked for everywhere.
+
+A script that uses `reticulate` to run Python from R uses the Python of the image, when the image has one (it is added when `reticulate` is installed for the paper); a script's own `use_python()` still wins.
 
 The container's home folder cannot be written to, so R's cache, configuration and data folders are placed in `/tmp`. This lets a script run `renv::restore()`, which needs to write its cache. `rmarkdown::render()` finds the Pandoc program that Quarto bundles in the image, through the `RSTUDIO_PANDOC` environment variable.
 
@@ -542,7 +552,11 @@ mo <- module_run(paper, "reproducibility_check",
                  recorded_versions = TRUE)
 ```
 
-This works under both `sandbox` settings, and also when you did not set `install_missing` (see [Options](#options)). Only the packages the scripts load are installed at their recorded version; a loaded package the record does not list gets its current version, and the packages these depend on, and those that come with R, are not at their recorded versions. The R version is not changed, so an old package may not install, or may behave differently; a warning and the report say so. After installing, the module checks in a new R process that each package loads: an old version next to current packages can keep one from loading, as a current `ggplot2` next to a recorded `scales` did. A recorded version that cannot be installed, or that keeps a package from loading, is replaced by the current one, and the report names it. `$recorded_versions` holds which recorded versions the run used.
+Every package is then installed from the copy of CRAN that Posit's package manager keeps of one date: three days after the newest recorded version was published, moved forward by at most a week until the copy holds every recorded version. A recorded version comes ready built from that copy, and the packages the record does not list, and the packages these depend on, are of the same date. The report says the date.
+
+After the install, the module checks the requirements the installed packages make of each other. When a package the record does not list needs a listed package newer than its recorded version, it is moved to the newest older version that accepts the recorded one; a recorded version is never raised, and what is left unmet is reported ("xfun 0.52 is recorded, but knitr needs xfun >= 0.54"). Such a conflict counts as a problem with the packages, not as an error in the code.
+
+This works under both `sandbox` settings, and also when you did not set `install_missing` (see [Options](#options)). Only the packages the scripts load are installed at their recorded version; a loaded package the record does not list gets its current version, and the packages these depend on, and those that come with R, are not at their recorded versions. The R version is not changed, so an old package may not install, or may behave differently; a warning and the report say so. After installing, the module checks in a new R process that each package loads: an old version next to current packages can keep one from loading, as a current `ggplot2` next to a recorded `scales` did. A recorded version that cannot be installed, or that keeps a package from loading, is replaced by the current one, and the report names it, with the compiler's own lines when the version did not build ("does not build on R 4.6.1: ..."). When two or more recorded versions do not build, the report suggests `docker_use_declared_version = TRUE`, which uses the R version the paper declares. `$recorded_versions` holds which recorded versions the run used.
 
 `recorded_versions = FALSE` is the default, because on 16 repositories this took about 2.7 times as long, and no failing script started working. When scripts fail and the repository records versions, the report, the summary and the checklist recommend a new run with `recorded_versions = TRUE`. Recorded versions are not used when several papers run as one; run the papers one at a time, or in [batch mode](#batch-mode).
 
@@ -633,7 +647,7 @@ writeLines(c("# analyse the scores",
              "print(t.test(d$x))"), file.path(zip_folder, "analysis.R"))
 
 mo_zip <- module_run(NULL, "reproducibility_check", local_path = zip_folder,
-                     execute = TRUE, keep_sandbox = TRUE)
+                     execute = TRUE, sandbox = "process", keep_sandbox = TRUE)
 mo_zip$run_results[, c("file_name", "outcome", "checked")]
 list.files(mo_zip$sandbox, recursive = TRUE)
 ```
@@ -762,7 +776,7 @@ writeLines(c("def f():", "    return 1"), file.path(groups_folder, "pkg", "helpe
 writeLines(c("from .helpers import f", "print(f())"), file.path(groups_folder, "pkg", "main.py"))
 
 mo_groups <- module_run(NULL, "reproducibility_check", local_path = groups_folder,
-                        execute = TRUE, timeout = 10)
+                        execute = TRUE, sandbox = "process", timeout = 10)
 mo_groups$traffic_light
 mo_groups$run_results[, c("file_name", "outcome", "reason", "checked")]
 ```
@@ -1130,7 +1144,7 @@ cat(guidance[start:(start + 4)], sep = "\n")
 | Argument | Default | Effect |
 |---|---|---|
 | `execute` | `FALSE` | run the paper's code; off by default |
-| `sandbox` | `"process"` | `"process"` runs each R script in an isolated `callr` subprocess and each Python script in a `python` subprocess (isolates a crash only); `"docker"` runs inside a locked-down container (isolates filesystem and network too) |
+| `sandbox` | `"docker"` | `"docker"` runs inside a locked-down container (isolates filesystem and network), and stops when Docker is not running; `"process"` runs each R script in an isolated `callr` subprocess and each Python script in a `python` subprocess on your own computer (isolates a crash only), with a warning |
 | `docker_use_declared_version` | `FALSE` | when `sandbox = "docker"`, use the paper's own declared R version (slower, from-scratch install) instead of the fast pre-built `metacheck_r_large` image; R code only |
 | `install_missing` | `NULL` | `TRUE` installs declared dependencies into a throwaway library before running (Python packages with `pip`, see [Running the code](#running-the-code-what-happens-during-execution)); `FALSE` installs nothing; `NULL` installs nothing, except the R packages the scripts load when `recorded_versions = TRUE` and the repository records their versions |
 | `recorded_versions` | `FALSE` | install the R packages the scripts load at the versions the repository records — see [Recorded package versions](#recorded-versions) |
@@ -1165,7 +1179,7 @@ Honest limits worth keeping in mind:
 - Each Python script runs in its own process, so a script written to run after another one in the same Python session fails on the names that other script defines; there is no corrective re-run for a `NameError` in Python. Python dependencies come only from `import` lines, so a package imported under a name other than its `pip` name is installed correctly only when that name is in the module's built-in list.
 - The output parser handles the common R output shapes (one-line tests like `t.test`; fixed-width tables like `summary(lm)` and `aov`), printed Python results such as scipy's, and JASP/jamovi/SPSS-Viewer/Mplus/notebook result tables. Unusual or bespoke output may parse incompletely; statistics with no STATO class are kept under their own header rather than semantically typed.
 - Extracted values inherit the **display precision** the software reported (`p = "< .001"` is a threshold, `t = 2.77` is rounded), so matching is precision-aware rather than exact — it compares what was *reported*, which is what you want for a reproducibility check.
-- `sandbox = "process"` genuinely does run downloaded code on your own machine with your own user's filesystem and network access. If you are not confident in a paper's code, use `sandbox = "docker"` instead — the two are not equivalent safety-wise, only equivalent in what they check.
+- `sandbox = "process"` genuinely does run downloaded code on your own machine with your own user's filesystem and network access. If you are not confident in a paper's code, keep the default, `sandbox = "docker"` — the two are not equivalent safety-wise, only equivalent in what they check.
 - The pre-built R Docker image is built for one specific R version at a time; if a paper's own declared version matters to you specifically (not just "some recent R"), use `docker_use_declared_version = TRUE` and accept the slower, from-scratch install.
 
 ## Open for feedback

@@ -192,7 +192,7 @@ The facets are:
 | Facet | Values | What it captures (DDI analogue) |
 |---|---|---|
 | `representation` | `numeric`, `text`, `datetime`, `code`, `empty` | how the value is stored (RepresentedVariable representation) |
-| `measurement_level` | `nominal`, `ordinal`, `interval`, `ratio` | the Stevens level (DDI `@classificationLevel`) |
+| `measurement_level` | `nominal`, `ordinal`, `interval`, `ratio`, `continuous`, `unknown`, `empty`, `constant` | the level of measurement, only as far as there is evidence (DDI `@classificationLevel`; see [Facts, shape and interpretation](#facts-shape-and-interpretation)) |
 | `concept` | `reaction_time`, `accuracy`, `age`, `gender`, `race`, `likert`, `condition`, `id`, `date`, `timestamp`, … | what the column *measures* (DDI Variable → Concept) |
 | `role` | `identifier`, `measure`, `condition`, `timestamp` | how it functions in the dataset (DDI VariableRole) |
 | `unit` | `seconds`, `milliseconds`, `years`, … | the unit of measure (DDI UnitType) |
@@ -227,6 +227,39 @@ Concepts detected by rules keep the whole rule-based path fully offline and dete
 The old single `col_type` field has been replaced by these facets. If you have code that read `mo$table$col_type`, read the relevant facet instead — most often `representation` (numeric vs text) or `concept`.
 :::
 
+### Facts, shape and interpretation
+
+Earlier versions called every column of numbers that no rule recognised "ratio", so a 1 to 7 rating, a 0/1 code and a count all read as ratio. Since Metacheck 0.5.2, a column is described in three layers, by how certain each is:
+
+1. **Facts**, for every column: the number of values, missing values and distinct values, whether all numbers are whole (`whole`), whether every value differs (`all_different`), whether every value occurs equally often (`equal_counts`), the most frequent value and how often it occurs (`mode`, `mode_n`), and, for a column with at most 20 distinct values, how often each value occurs (`value_counts`, as JSON). The values of an identifier, of free text and of a column in which every value differs are not copied.
+2. **Shape** (`shape`), derived from the facts alone: "empty", "constant", "date or time", "too few values" (fewer than 30), "all different", "free text", "two values", "few categories", "many categories", "few whole numbers", "signed numbers", "whole numbers", "zero to one" or "non-negative numbers".
+3. **Interpretation**, only as far as there is evidence, which `level_source` names. `measurement_level` is never empty. It is "continuous" (interval or ratio, not known which) for numbers with decimals or many values, "ratio" only for a recognised concept such as age or a reaction time, "interval" for a date, "empty" or "constant" for a column without values or with one value, and "unknown" where the values do not decide, as for a few whole numbers that can be a rating, category codes or a count.
+
+For a small survey with an identifier, an age, rating items and a condition, this gives:
+
+| column_name | shape             | measurement_level | level_source                       |
+|-------------|-------------------|-------------------|------------------------------------|
+| id          | all different     | nominal           | identifier                         |
+| age         | whole numbers     | ratio             | concept                            |
+| SWLS_1      | few whole numbers | ordinal           | numbered items with the same range |
+| condition   | two values        | nominal           | concept                            |
+
+A column of a few whole numbers is "ordinal" when it is one of the numbered items of a name stem (`SWLS_1` to `SWLS_5`), or one of at least four neighbouring columns with the same lowest (0 or 1) and highest value. `role` is "design" for a column in which every value occurs equally often, at least four times each (a condition, block or trial).
+
+### What the columns of a table show about each other
+
+Some things about a column can only be seen next to the other columns of its table:
+
+- **Codes with their labels.** A column of numbers whose every value goes with exactly one value of a text column (three or more values, 30 or more rows) holds codes for categories. It is "nominal", and `labels_from` names the text column.
+- **Scores.** A column that equals the mean or the sum of a set of numbered items in at least 95% of the rows is a score: `score_of` names the items, and its concept is `scale_score`.
+- **Recoded copies.** `copy_of` names the column that a column is a recoded copy of, such as a reversed item.
+- **Ordered text.** A text column whose values are ranges of numbers ("18-29", "30-39") or answer words of one series ("strongly disagree" to "strongly agree", "never" to "always") is "ordinal" instead of "nominal" (`ordered_text`). The answers of a text column are counted in their order where the data show it, in any language: from the codes of a number column that pairs with it, from numbers in the answers ("1 = nooit"), from the codes a codebook gives, from the answer words Metacheck knows, or from ranges of numbers. `answer_order` says which.
+- **Batteries of items.** Columns of one table with the same set of 3 to 10 answers are a battery (`answer_set`): an order found for one holds for all.
+- **What a row is.** `table_kind` is "one row per unit" when an identifier, or a text column, differs in every row; "several rows per unit" when an identifier repeats; "one row per combination of units" when two or three identifiers together tell the rows apart; "few rows" below 30 rows; and otherwise "unknown". `unit_column`, `rows_per_unit` and `unit_evidence` give the identifier, the number of rows for each unit, and the evidence.
+- **Tables without column names.** When half or more of a table's names were made up by the program that read it ("...4", "V2"), `table_kind` is "no column names": the file has no header row, or is a formatted table of results. Its columns are not described as variables elsewhere, because their names say nothing.
+
+All of this is found from the data alone, and written into the description of a repository (see [Describing a Repository](ro-crate.qmd)).
+
 ### Demographic detection: `data_check_demographic()`
 
 The three demographic concepts — **age, gender/sex, race/ethnicity** — are detected by the exported helper `data_check_demographic()`, which is the single rule reused by `data_col_concept()` (here), by the facet model, and by the demographic inventory. It requires the column **name and values to agree**: an `age` column is only tagged when its name looks like age *and* its values fall in a plausible human range, so a `condition` column coded `1`/`2` is never mistaken for gender.
@@ -240,7 +273,7 @@ data_check_demographic("condition", c(1, 2, 1, 2))        # NA: values don't agr
 
 ## Summary statistics: `data_col_stats()`
 
-Alongside the facets, `data_col_stats()` computes a one-row block of statistics for each column: `n`, `n_missing`, `n_unique`, `mean`, `sd`, `se`, `median`, `min`, `max`, `range`, `p25`, `p75`, `iqr`, `skewness`, and `kurtosis`. Non-numeric or empty columns return `n`/`n_missing`/`n_unique` with the numeric statistics as `NA`. These feed the report's *Descriptives Overview* (one table per source file) and are carried into the Psych-DS `variableMeasured` block. The data-quality checks do not use them; they read the values themselves.
+Alongside the facets, `data_col_stats()` computes a one-row block of statistics for each column: `n`, `n_missing`, `n_unique`, `mean`, `sd`, `se`, `median`, `min`, `max`, `range`, `p25`, `p75`, `iqr`, `skewness`, and `kurtosis`. It also gives the facts described above (`whole`, `all_different`, `equal_counts`, `mode`, `mode_n` and `value_counts`). Non-numeric or empty columns return these counts with the numeric statistics as `NA`. These feed the report's *Descriptives Overview* (one table per source file) and are carried into the Psych-DS `variableMeasured` block. The data-quality checks do not use them; they read the values themselves.
 
 ## Study groups
 
@@ -287,6 +320,12 @@ mo_unnamed$structure[, c("file_name", "group")] |>
 - **Value labels in an older encoding**: Stata files of version 13 and earlier store their variable and value labels in their own encoding, and since metacheck 0.4.4.18 these labels are repaired before they are read, as the column values already were.
 - **Old Excel `.xls` files** are first opened in a separate R process, because some of them (for example an old Mac Excel file) make `readxl` stop the whole R process. Such a file is reported as unreadable and the rest of the check goes on.
 - **UTF-16 text files**, such as E-Prime and other Windows exports, are read in that encoding.
+- **The header row** is looked for when the first row is not it. A title or an empty row above the header is skipped, also above a table of text. A header of two rows, with group labels over merged cells and below them names that repeat ("M", "SD", "M", "SD"), is read from the second row, with the group label before each repeated name ("Easy: M", "Hard: M"). A row of labels between the header and the data, such as question texts or units, is left out of the data.
+- **A header with more fields than the rows**, as PsychoPy writes (a header with every column of the experiment, and rows that end before the last columns), is kept; such a file used to lose its column names.
+- **A table written with row names** by R's `write.table()`, whose header has one field fewer than every row, is read with its header, and its first column is named `row_names`.
+- **A text file that holds JSON** (a `.txt`, `.csv`, `.tsv` or `.dat` file that starts with `[{` or `{"`, such as a jsPsych result saved as `.txt`) is not read as a table.
+- **`dataset_description.json`** (Psych-DS, BIDS) is documentation of the whole collection, not a data file.
+- **JASP files** saved by JASP 0.17 or later are read with the answers themselves in ordinal and nominal columns; earlier versions of Metacheck returned JASP's internal label numbers for such columns.
 - **Invalid UTF-8** bytes (a Latin-1/Windows-1252 export) are re-interpreted as Latin-1 rather than failing (`.utf8_repair_df()`), and the per-column repair count is recorded in a `utf8_repaired` attribute so the mixed encoding can be reported.
 
 Two kinds of files that once stopped the whole check are now read. An `.rds` or `.RData` file with a labelled text column made by the haven package, such as PISA's three-digit country codes, needs haven to be turned into text; `readRDS()` and `load()` do not load it, so the reader now loads haven when a column is labelled. A `.tar` archive made on a Mac holds binary records of each file's extended attributes; these records are skipped, and only each file's path and size are read.
@@ -369,9 +408,11 @@ A key found turns the traffic light red. The report gives, for each key, the fil
 | `$summary_text` | plain-text bulleted summary: keys found, files classified, columns extracted, study groups, and any held-back files |
 | `$summary_table` | per-paper counts (`data_file_n`, `column_n`, `empty_col_n`, `key_n`, `files_failed`, plus wide per-representation counts) |
 | `$keys` | one row per place a key was found: `file`, `line` (or `row` for a data table, 0 for its column names), `key` (a number for each different key), `rule` (the type of key) and `shown` (its first characters) |
-| `$table` | one row per column, with the facets, `sample_values`, `utf8_repaired`, `needs_package`, and summary statistics |
+| `$table` | one row per column, with the facets, `sample_values`, `utf8_repaired`, `needs_package`, the summary statistics, and the facts, shape and relations described under [Column facets](#column-facets) (`shape`, `level_source`, `value_counts`, `labels_from`, `score_of`, `copy_of`, `table_kind`, `unit_column`, ...) |
 | `$structure` | one row per file, with `data_type`, `data_format`, `group`, `tabular_usable` / `non_tabular_reason`, and `source_file` (see below) |
 | `$previews` | the data frames that were read, within `max_previews_size` |
+| `$memory_stopped` | the files whose reading was stopped for a lack of memory (see [Large files](#large-files)) |
+| `$download_failed`, `$download_oversize` | the files that were listed but not downloaded, because the download failed or the file was too large |
 | `$previews_partial` | the tables kept with their first 1000 rows only, with `n_rows` and `kept_rows` (see [max_previews_size](#how-much-data-is-kept-in-memory-max_previews_size)) |
 | `$count_refused` | repositories refused for their number of files (`max_files_per_repo`), with `n_files` |
 | `$doc_sheets` | sheets of notes or a codebook beside the data in a spreadsheet, which `codebook_check` reads as a codebook |
@@ -475,6 +516,20 @@ sapply(mo_mem$previews, nrow)
 mo_mem$table[mo_mem$table$column_name == "rt", c("source_file", "column_name", "n", "mean")] |>
   knitr::kable()
 ```
+
+### Large files
+
+Some formats can only be read whole, and reading them takes far more memory than the file's size: readxl needs about 12 times the size of the XML of an `.xlsx` sheet, and four 42 MB spreadsheets of one OSF project took `data_check` more than 12 GB. Since Metacheck 0.5.2, a large file can no longer take all of a computer's memory, and every row is still read:
+
+- An `.xlsx`, `.ods` or `.fods` sheet whose XML is larger than 25 MB (option `metacheck.xlsx_max_sheet_mb`) is read in blocks of rows, and the table is put together as if it had been read whole: the same rows, columns, names and column types.
+- A data file of 50 MB or more (option `metacheck.memory_guard_mb`) is read in a separate R process, and so is every `.RData` or `.rda` workspace. While it reads, the free memory is watched. The reading is stopped when less than the reserve is left free (option `metacheck.memory_reserve_gb`; by default 10% of the memory, at least 2 GB but at most a quarter of it) and that process itself uses 1 GB or more (option `metacheck.memory_guard_min_gb`), so that a small file is not stopped because other programs have filled the memory. The memory is the computer's or, when lower, the limit of the Docker container R runs in.
+- A file whose reading was stopped is named in the report, with the memory the reading had taken and the memory left. It is listed in `$memory_stopped`, and `not_read_reason` in `$structure` gives the reason.
+
+`data_check` reads each data file once, with all its sheets.
+
+### Describing the files only: `describe_only`
+
+With `describe_only = TRUE`, `data_check` returns the files and their columns (`$table`, `$structure`, `$previews`, `$doc_sheets`) without the report, the search for keys and the data-quality checks, which read every file again. `repo_file_metadata()` uses this (see [Describing a Repository](ro-crate.qmd)). The default, `FALSE`, runs the whole module.
 
 ### Skipping asset types, and peeking inside zips
 
