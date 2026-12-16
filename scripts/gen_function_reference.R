@@ -122,6 +122,9 @@ families <- list(
     "papers_load", "papers_available", "papers_metadata", "papers_remove",
     "read_bibr_corpus", "list_bibr_corpus", "write_bibr_jsonl"
   ),
+  "Searching the Scienceverse Database" = c(
+    "scienceverse_search", "scienceverse_table", "scienceverse_sql"
+  ),
   "Importing papers from PDFs and XML" = c(
     "convert", "convert_grobid", "convert_bibr", "grobid_to_bibr",
     "format_bib_authors", "add_xml", "extraction_quality"

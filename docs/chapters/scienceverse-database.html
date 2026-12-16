@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="description" content="A guide to Metacheck, a module based tool written in R for checking scientific manuscripts and data repositories for best practices using text search, R code, and optional LLM queries.">
+<title>11&nbsp; Searching the Scienceverse Database – The Metacheck Manual</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/creating-modules.html" rel="next">
+<link href="../chapters/papers-databases.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-2ba038287b8416a85275a829d41e9991.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-e86f8a212565eb69fb543cc01c7f280b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+</head>
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/intro.html">Getting Started</a></li><li class="breadcrumb-item"><a href="../chapters/scienceverse-database.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Searching the Scienceverse Database</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="https://www.scienceverse.org/metacheck/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="https://www.scienceverse.org/metacheck/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The Metacheck Manual</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/scienceverse/metacheck_book" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Getting Started</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducing Metacheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/get-started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Setting up Metacheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/first-steps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Your First Metacheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/reading-a-paper.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Reading in a Paper</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/text-search.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Text Search</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/llms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Using Large Language Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/caching.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caching and Reuse</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/compact-archive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Compact Archives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ro-crate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Describing a Repository</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/papers-databases.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Using the Paper Database Corpora</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/scienceverse-database.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Searching the Scienceverse Database</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/creating-modules.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Creating Modules</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Modules</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Power Analysis Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-prereg-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Preregistration Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-reg-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Preregistration Comparison with RegCheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ethics-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Ethics Approval Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-funding-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Funding Statement</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-open-practices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Open Practices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-coi-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Conflict of Interest Statement</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-peer-review.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Peer Review</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-marginal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Marginal Significance</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-tortured-phrases.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Tortured Phrases</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-stat-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">StatCheck</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-stat-p-exact.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Exact p-Values</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-stat-p-nonsig.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Non-Significant p-Values</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-stat-effect-size.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Effect Sizes</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-repo-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Repository Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-code-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Code Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-data-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Data Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-data-validate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Data Quality Checks</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-codebook-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Codebook Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-scale-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Scale Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/importing-exporting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Importing and Exporting JASP, jamovi, and SPSS Viewer Files</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-reproducibility-check.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Reproducibility Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">Reference Consistency</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-pubpeer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">PubPeer Comments</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-retraction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Retraction Watch</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-replication.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Replication Check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-accuracy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Reference Accuracy</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/mod-ref-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Reference Summary</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/creating-a-report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Creating a Metacheck Report</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Using Metacheck Locally</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/local-files.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Checking Local Files with repo_check and code_check</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ollama.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Local AI with Ollama</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/archiving-osf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Downloading an OSF Account</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/uploading-to-zenodo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Uploading Files to Zenodo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/repository-tokens.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Getting API Tokens for Other Repositories</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/osf-schemas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">OSF Registration Schemas</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/function-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Function reference</span></span></a>
+  </div>
+</li>
+      </ul>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#what-the-database-holds" id="toc-what-the-database-holds" class="nav-link active" data-scroll-target="#what-the-database-holds"><span class="header-section-number">11.1</span> What the database holds</a></li>
+  <li>
+<a href="#searching-from-r" id="toc-searching-from-r" class="nav-link" data-scroll-target="#searching-from-r"><span class="header-section-number">11.2</span> Searching from R</a>
+  <ul class="collapse">
+<li><a href="#search-by-words" id="toc-search-by-words" class="nav-link" data-scroll-target="#search-by-words"><span class="header-section-number">11.2.1</span> Search by words</a></li>
+  <li><a href="#rows-of-a-table" id="toc-rows-of-a-table" class="nav-link" data-scroll-target="#rows-of-a-table"><span class="header-section-number">11.2.2</span> Rows of a table</a></li>
+  <li><a href="#any-query-in-sql" id="toc-any-query-in-sql" class="nav-link" data-scroll-target="#any-query-in-sql"><span class="header-section-number">11.2.3</span> Any query in SQL</a></li>
+  </ul>
+</li>
+  <li><a href="#searching-from-other-programs" id="toc-searching-from-other-programs" class="nav-link" data-scroll-target="#searching-from-other-programs"><span class="header-section-number">11.3</span> Searching from other programs</a></li>
+  <li><a href="#searching-from-an-ai-assistant" id="toc-searching-from-an-ai-assistant" class="nav-link" data-scroll-target="#searching-from-an-ai-assistant"><span class="header-section-number">11.4</span> Searching from an AI assistant</a></li>
+  <li><a href="#limits" id="toc-limits" class="nav-link" data-scroll-target="#limits"><span class="header-section-number">11.5</span> Limits</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/scienceverse-database.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/intro.html">Getting Started</a></li><li class="breadcrumb-item"><a href="../chapters/scienceverse-database.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Searching the Scienceverse Database</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title">
+<span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Searching the Scienceverse Database</span>
+</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/scienceverse/metacheck">metacheck</a></span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <a href="https://www.scienceverse.org/scienceverse-database/">Scienceverse Database</a> holds what Metacheck found in the open data repositories of preprints and ResearchBox studies: the studies, their data and code files, the variables in each data file, the scales (sets of items that measure one thing), the text of the code files, and the works the papers cite. It can be searched in three ways, all through the same search API on Metacheck’s SURF server:</p>
+<ul>
+<li>from R, with the Metacheck functions <code><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_search.html">scienceverse_search()</a></code>, <code><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_table.html">scienceverse_table()</a></code> and <code><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_sql.html">scienceverse_sql()</a></code>;</li>
+<li>from any other program, or a web browser, at <a href="https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/" class="uri">https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/</a>;</li>
+<li>from an AI assistant that can use MCP servers (the Model Context Protocol), at <a href="https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/-/mcp" class="uri">https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/-/mcp</a>.</li>
+</ul>
+<p>The API only reads: nobody can change the database through it.</p>
+<section id="what-the-database-holds" class="level2" data-number="11.1"><h2 data-number="11.1" class="anchored" data-anchor-id="what-the-database-holds">
+<span class="header-section-number">11.1</span> What the database holds</h2>
+<p>The database is one SQLite file, rebuilt from the <a href="https://github.com/scienceverse/scienceverse-database">scienceverse-database</a> repository each time its website is rebuilt. The table <code>meta</code> says when the copy on the server was built and how many rows each table has:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_sql.html">scienceverse_sql</a></span><span class="op">(</span><span class="st">"select key, value from meta"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                      key                                                 value</span></span>
+<span><span class="co">#&gt; 1                  built                                  2026-12-15 23:53 UTC</span></span>
+<span><span class="co">#&gt; 2         schema_version                                                     1</span></span>
+<span><span class="co">#&gt; 3                   site   https://www.scienceverse.org/scienceverse-database/</span></span>
+<span><span class="co">#&gt; 4                 source https://github.com/scienceverse/scienceverse-database</span></span>
+<span><span class="co">#&gt; 5           rows_studies                                                  2795</span></span>
+<span><span class="co">#&gt; 6             rows_files                                                673185</span></span>
+<span><span class="co">#&gt; 7         rows_variables                                               2515270</span></span>
+<span><span class="co">#&gt; 8            rows_scales                                                  6901</span></span>
+<span><span class="co">#&gt; 9        rows_code_files                                                 66040</span></span>
+<span><span class="co">#&gt; 10       rows_code_texts                                                 50796</span></span>
+<span><span class="co">#&gt; 11            rows_works                                                 86409</span></span>
+<span><span class="co">#&gt; 12 rows_study_references                                                107657</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The main tables are:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Table</th>
+<th>One row per</th>
+<th>Joined to the study by</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>studies</code></td>
+<td>study (a preprint or a ResearchBox study)</td>
+<td><code>study_id</code></td>
+</tr>
+<tr class="even">
+<td><code>authors</code></td>
+<td>author of a study</td>
+<td><code>study_id</code></td>
+</tr>
+<tr class="odd">
+<td><code>files</code></td>
+<td>file in the study’s repository</td>
+<td><code>study_id</code></td>
+</tr>
+<tr class="even">
+<td><code>variables</code></td>
+<td>column of a data file</td>
+<td>
+<code>study_id</code>, <code>file_id</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>scales</code></td>
+<td>scale found in a data file</td>
+<td>
+<code>study_id</code>, <code>file_id</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>scale_items</code></td>
+<td>item of a scale</td>
+<td><code>scale_id</code></td>
+</tr>
+<tr class="odd">
+<td><code>code_files</code></td>
+<td>code file</td>
+<td><code>study_id</code></td>
+</tr>
+<tr class="even">
+<td><code>code_texts</code></td>
+<td>text of a code file (once for identical files)</td>
+<td>
+<code>sha256</code> of <code>code_files</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>study_references</code></td>
+<td>work a study’s paper cites</td>
+<td>
+<code>study_id</code>, <code>work_id</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>works</code></td>
+<td>cited work, with the number of studies that cite it</td>
+<td><code>work_id</code></td>
+</tr>
+</tbody>
+</table>
+<p>The columns of every table are listed on the API’s front page, and are described in the database’s <a href="https://github.com/scienceverse/scienceverse-database/blob/main/scripts/build_api_db.py">scripts/build_api_db.py</a>.</p>
+</section><section id="searching-from-r" class="level2" data-number="11.2"><h2 data-number="11.2" class="anchored" data-anchor-id="searching-from-r">
+<span class="header-section-number">11.2</span> Searching from R</h2>
+<section id="search-by-words" class="level3" data-number="11.2.1"><h3 data-number="11.2.1" class="anchored" data-anchor-id="search-by-words">
+<span class="header-section-number">11.2.1</span> Search by words</h3>
+<p><code><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_search.html">scienceverse_search()</a></code> finds the variables, scales, studies, code files or references that contain every word of <code>q</code>, in any order, best matches first. Each result comes with the study it belongs to.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">rses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_search.html">scienceverse_search</a></span><span class="op">(</span><span class="st">"rosenberg self-esteem"</span>, <span class="st">"scales"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">rses</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 4</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">rses</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"n_items"</span>, <span class="st">"alpha"</span>, <span class="st">"study_id"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                          name n_items alpha          study_id</span></span>
+<span><span class="co">#&gt; 1 Rosenberg Self-Esteem Scale      10 0.832 psyarxiv-4p2mw_v2</span></span>
+<span><span class="co">#&gt; 2 Rosenberg Self-Esteem Scale      10 0.911 psyarxiv-ek8pg_v2</span></span>
+<span><span class="co">#&gt; 3 Rosenberg Self-Esteem Scale      10 0.880 psyarxiv-6esfm_v2</span></span>
+<span><span class="co">#&gt; 4 Rosenberg Self-Esteem Scale      10 0.894 psyarxiv-6esfm_v2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>What each kind of result is searched by:</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th><code>what</code></th>
+<th>Searched in</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>"variables"</code></td>
+<td>name, label, question and value codes</td>
+</tr>
+<tr class="even">
+<td><code>"scales"</code></td>
+<td>name, instrument, code, abbreviation, items and answers</td>
+</tr>
+<tr class="odd">
+<td><code>"studies"</code></td>
+<td>title, authors, keywords, description and DOI</td>
+</tr>
+<tr class="even">
+<td><code>"code"</code></td>
+<td>the text of the code files</td>
+</tr>
+<tr class="odd">
+<td><code>"references"</code></td>
+<td>the cited works’ title, authors, journal and DOI</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">lmer</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_search.html">scienceverse_search</a></span><span class="op">(</span><span class="st">"lmer glmer"</span>, <span class="st">"code"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">lmer</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"path"</span>, <span class="st">"language"</span>, <span class="st">"study_id"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                                                                                               path</span></span>
+<span><span class="co">#&gt; 1                                                                     ResearchBox 150/ Code/Study 1.(file id 17).r</span></span>
+<span><span class="co">#&gt; 2                                                                osf.io_bzc8q/Analysis Code/(G)LMManalysisCode.Rmd</span></span>
+<span><span class="co">#&gt; 3                                 osf.io_7nqpc_registrations/Study 2 Data and R Script/Study 2 LMER R Script OSF.R</span></span>
+<span><span class="co">#&gt; 4 osf.io_7nqpc_registrations/Better Alibi Generation Study 1/Study 1 Data and R Script/Study 1 LMER R Script OSF.R</span></span>
+<span><span class="co">#&gt; 5                                                                           osf.io_zbkf2/Study2/Rcode_RetProcess.r</span></span>
+<span><span class="co">#&gt; 6                                                                          ResearchBox 282/ Code/memory_analysis.R</span></span>
+<span><span class="co">#&gt;     language          study_id</span></span>
+<span><span class="co">#&gt; 1          R   researchbox-150</span></span>
+<span><span class="co">#&gt; 2 R Markdown psyarxiv-cmg9n_v1</span></span>
+<span><span class="co">#&gt; 3          R psyarxiv-85ytm_v2</span></span>
+<span><span class="co">#&gt; 4          R psyarxiv-85ytm_v2</span></span>
+<span><span class="co">#&gt; 5          R psyarxiv-wcvuk_v3</span></span>
+<span><span class="co">#&gt; 6          R   researchbox-282</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A search gives at most 1000 results; a warning says when there are more. Use more words to narrow the search, or one of the two functions below.</p>
+</section><section id="rows-of-a-table" class="level3" data-number="11.2.2"><h3 data-number="11.2.2" class="anchored" data-anchor-id="rows-of-a-table">
+<span class="header-section-number">11.2.2</span> Rows of a table</h3>
+<p><code><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_table.html">scienceverse_table()</a></code> gives all rows of one table that match the filters. Each filter is a column name and a value:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_table.html">scienceverse_table</a></span><span class="op">(</span><span class="st">"scales"</span>, study_id <span class="op">=</span> <span class="st">"psyarxiv-egra2_v3"</span><span class="op">)</span></span>
+<span><span class="va">scales</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"n_items"</span>, <span class="st">"alpha"</span>, <span class="st">"data_file"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                                    name n_items alpha</span></span>
+<span><span class="co">#&gt; 1 State-Trait Anxiety Inventory: Before      20 0.916</span></span>
+<span><span class="co">#&gt; 2 State-Trait Anxiety Inventory: Before      20 0.928</span></span>
+<span><span class="co">#&gt; 3           fear of negative evaluation      12 0.916</span></span>
+<span><span class="co">#&gt; 4  Stoic Attitudes and Behaviours Scale       7 0.706</span></span>
+<span><span class="co">#&gt; 5                                  &lt;NA&gt;      40 0.883</span></span>
+<span><span class="co">#&gt; 6                                  &lt;NA&gt;      40 0.895</span></span>
+<span><span class="co">#&gt;                                                 data_file</span></span>
+<span><span class="co">#&gt; 1 osf.io_d3ex4/Study Data/Lab_SelfReport_deidentified.csv</span></span>
+<span><span class="co">#&gt; 2 osf.io_d3ex4/Study Data/Lab_SelfReport_deidentified.csv</span></span>
+<span><span class="co">#&gt; 3     osf.io_d3ex4/Study Data/SurveyData_deidentified.csv</span></span>
+<span><span class="co">#&gt; 4     osf.io_d3ex4/Study Data/SurveyData_deidentified.csv</span></span>
+<span><span class="co">#&gt; 5     osf.io_d3ex4/Study Data/SurveyData_deidentified.csv</span></span>
+<span><span class="co">#&gt; 6     osf.io_d3ex4/Study Data/SurveyData_deidentified.csv</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A column name can end in an operation: <code>__gt</code>, <code>__gte</code>, <code>__lt</code> and <code>__lte</code> (greater or smaller than), <code>__not</code>, <code>__contains</code>, <code>__startswith</code>, <code>__isnull = 1</code>, and <code>__in = "a,b"</code> (one of these values). The tables with a search index (<code>studies</code>, <code>variables</code>, <code>scales</code>, <code>works</code> and <code>code_texts</code>) can also be searched by words with <code>search</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_table.html">scienceverse_table</a></span><span class="op">(</span><span class="st">"scales"</span>, n_items__gte <span class="op">=</span> <span class="fl">20</span>, search <span class="op">=</span> <span class="st">"anxiety"</span><span class="op">)</span></span>
+<span><span class="va">long</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"n_items"</span>, <span class="st">"study_id"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                                                      name n_items</span></span>
+<span><span class="co">#&gt; 1                   State-Trait Anxiety Inventory: Before      20</span></span>
+<span><span class="co">#&gt; 2                   State-Trait Anxiety Inventory: Before      20</span></span>
+<span><span class="co">#&gt; 3                           State-Trait Anxiety Inventory      20</span></span>
+<span><span class="co">#&gt; 4                  Depression, Anxiety, and Stress Scales      21</span></span>
+<span><span class="co">#&gt; 5 State-Trait Inventory for Cognitive and Somatic Anxiety      21</span></span>
+<span><span class="co">#&gt;            study_id</span></span>
+<span><span class="co">#&gt; 1 psyarxiv-egra2_v3</span></span>
+<span><span class="co">#&gt; 2 psyarxiv-egra2_v3</span></span>
+<span><span class="co">#&gt; 3 psyarxiv-q8r2b_v2</span></span>
+<span><span class="co">#&gt; 4 psyarxiv-vey6t_v1</span></span>
+<span><span class="co">#&gt; 5 psyarxiv-z5p5x_v1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_table.html">scienceverse_table()</a></code> asks for 1000 rows at a time and stops at <code>max_rows</code> (10000 by default), with a warning when more rows match. A misspelled column name gives an error instead of an empty table.</p>
+</section><section id="any-query-in-sql" class="level3" data-number="11.2.3"><h3 data-number="11.2.3" class="anchored" data-anchor-id="any-query-in-sql">
+<span class="header-section-number">11.2.3</span> Any query in SQL</h3>
+<p><code><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_sql.html">scienceverse_sql()</a></code> runs one SQLite query. Values are best passed as parameters, written <code>:name</code> in the query and given in <code>params</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_sql.html">scienceverse_sql</a></span><span class="op">(</span><span class="st">"select source, count(*) as n from studies group by source"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        source    n</span></span>
+<span><span class="co">#&gt; 1  ecoevorxiv   50</span></span>
+<span><span class="co">#&gt; 2     edarxiv   17</span></span>
+<span><span class="co">#&gt; 3     medrxiv  692</span></span>
+<span><span class="co">#&gt; 4   metaarxiv   66</span></span>
+<span><span class="co">#&gt; 5    psyarxiv 1021</span></span>
+<span><span class="co">#&gt; 6 researchbox  872</span></span>
+<span><span class="co">#&gt; 7    socarxiv   47</span></span>
+<span><span class="co">#&gt; 8   sportrxiv   30</span></span>
+<span></span>
+<span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_sql.html">scienceverse_sql</a></span><span class="op">(</span></span>
+<span>  <span class="st">"select name, n_items, alpha from scales where study_id = :study"</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>study <span class="op">=</span> <span class="st">"psyarxiv-egra2_v3"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                    name n_items alpha</span></span>
+<span><span class="co">#&gt; 1 State-Trait Anxiety Inventory: Before      20 0.916</span></span>
+<span><span class="co">#&gt; 2 State-Trait Anxiety Inventory: Before      20 0.928</span></span>
+<span><span class="co">#&gt; 3           fear of negative evaluation      12 0.916</span></span>
+<span><span class="co">#&gt; 4  Stoic Attitudes and Behaviours Scale       7 0.706</span></span>
+<span><span class="co">#&gt; 5                                  &lt;NA&gt;      40 0.883</span></span>
+<span><span class="co">#&gt; 6                                  &lt;NA&gt;      40 0.895</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The full-text indexes are the tables <code>studies_fts</code>, <code>variables_fts</code>, <code>scales_fts</code>, <code>works_fts</code> and <code>code_texts_fts</code> (<a href="https://www.sqlite.org/fts5.html">SQLite FTS5</a>). This query lists the instruments most often found, with the number of studies they were found in:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/scienceverse_sql.html">scienceverse_sql</a></span><span class="op">(</span></span>
+<span>  <span class="st">"select instrument, count(distinct study_id) as studies</span></span>
+<span><span class="st">   from scales where instrument is not null</span></span>
+<span><span class="st">   group by instrument order by studies desc limit 10"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                   instrument studies</span></span>
+<span><span class="co">#&gt; 1            Problem Gambling Severity Index       7</span></span>
+<span><span class="co">#&gt; 2                         Big Five Inventory       6</span></span>
+<span><span class="co">#&gt; 3               Patient Health Questionnaire       6</span></span>
+<span><span class="co">#&gt; 4               Satisfaction With Life Scale       6</span></span>
+<span><span class="co">#&gt; 5  Alcohol Use Disorders Identification Test       4</span></span>
+<span><span class="co">#&gt; 6              State-Trait Anxiety Inventory       4</span></span>
+<span><span class="co">#&gt; 7                    artificial intelligence       4</span></span>
+<span><span class="co">#&gt; 8                  Cognitive Reflection Test       3</span></span>
+<span><span class="co">#&gt; 9           Emotion Regulation Questionnaire       3</span></span>
+<span><span class="co">#&gt; 10               Rosenberg Self-Esteem Scale       3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A query gives at most 1000 rows, with a warning when there were more: use <code>limit</code> and <code>offset</code> to get the rest in parts.</p>
+</section></section><section id="searching-from-other-programs" class="level2" data-number="11.3"><h2 data-number="11.3" class="anchored" data-anchor-id="searching-from-other-programs">
+<span class="header-section-number">11.3</span> Searching from other programs</h2>
+<p>Every search is a web address that answers in JSON, so any program that can read a web page can use the API. The address of each table and search starts with <a href="https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/scienceverse/" class="uri">https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/scienceverse/</a>. Add <code>_shape=objects</code> to get each row as a set of named values. Without <code>.json</code>, the same addresses show the results as a web page, where the searches can be tried in a browser.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>What</th>
+<th>Address after <code>.../scienceverse-api/scienceverse/</code>
+</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Search by words</td>
+<td>
+<code>search_scales.json?q=rosenberg+self-esteem&amp;_shape=objects</code> (also <code>search_variables</code>, <code>search_studies</code>, <code>search_code</code>, <code>search_references</code>)</td>
+</tr>
+<tr class="even">
+<td>Rows of a table</td>
+<td><code>scales.json?study_id=psyarxiv-egra2_v3&amp;_shape=objects</code></td>
+</tr>
+<tr class="odd">
+<td>Filter with an operation</td>
+<td><code>variables.json?n__gt=1000&amp;_shape=objects</code></td>
+</tr>
+<tr class="even">
+<td>SQL</td>
+<td><code>-/query.json?sql=select+source,count(*)+as+n+from+studies+group+by+source&amp;_shape=objects</code></td>
+</tr>
+</tbody>
+</table>
+<p>A table gives 100 rows at a time (at most 1000 with <code>_size=1000</code>). When there are more, the answer has <code>next_url</code>, the address of the next part. A search or SQL query has <code>"truncated": true</code> when it gave 1000 rows and there were more.</p>
+<p>For example, from Python:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>api <span class="op">=</span> <span class="st">"https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/scienceverse"</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> requests.get(<span class="ss">f"</span><span class="sc">{</span>api<span class="sc">}</span><span class="ss">/search_scales.json"</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                 params<span class="op">=</span>{<span class="st">"q"</span>: <span class="st">"rosenberg self-esteem"</span>, <span class="st">"_shape"</span>: <span class="st">"objects"</span>})</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row <span class="kw">in</span> r.json()[<span class="st">"rows"</span>][:<span class="dv">5</span>]:</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(row[<span class="st">"name"</span>], row[<span class="st">"n_items"</span>], row[<span class="st">"study_id"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>and from the command line:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="st">"https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/scienceverse/-/query.json?sql=select+count(*)+from+studies&amp;_shape=objects"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The API is made with <a href="https://docs.datasette.io/">Datasette</a>, whose documentation describes every option of these addresses.</p>
+</section><section id="searching-from-an-ai-assistant" class="level2" data-number="11.4"><h2 data-number="11.4" class="anchored" data-anchor-id="searching-from-an-ai-assistant">
+<span class="header-section-number">11.4</span> Searching from an AI assistant</h2>
+<p>An AI assistant that can use MCP servers can search the database itself, by connecting to</p>
+<p><a href="https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/-/mcp" class="uri">https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/-/mcp</a></p>
+<p>(the “Streamable HTTP” kind of MCP server, without sign-in). In Claude Code, for example:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> http scienceverse https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/-/mcp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In the Claude apps, add it under Settings, Connectors, as a custom connector with this address. The assistant then has these tools:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Tool</th>
+<th>What it does</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>list_databases</code></td>
+<td>lists the database (<code>scienceverse</code>)</td>
+</tr>
+<tr class="even">
+<td><code>get_database_schema</code></td>
+<td>gives the tables and their columns</td>
+</tr>
+<tr class="odd">
+<td><code>execute_sql</code></td>
+<td>runs a read-only SQL query</td>
+</tr>
+<tr class="even">
+<td><code>list_canned_queries</code></td>
+<td>lists the five searches</td>
+</tr>
+<tr class="odd">
+<td><code>execute_canned_query</code></td>
+<td>runs one of the searches, such as <code>search_scales</code> with <code>q</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The assistant can then answer questions such as “Which studies measured the Rosenberg Self-Esteem Scale, and what reliability did they find?” by writing the queries itself.</p>
+</section><section id="limits" class="level2" data-number="11.5"><h2 data-number="11.5" class="anchored" data-anchor-id="limits">
+<span class="header-section-number">11.5</span> Limits</h2>
+<p>To keep the server usable for everyone:</p>
+<ul>
+<li>each internet address can make 120 requests a minute (with a short burst of 60 more); above that, the server answers with status 429 and says how long to wait. Metacheck’s functions wait and try again;</li>
+<li>an SQL query is stopped after 5 seconds;</li>
+<li>a search or query gives at most 1000 rows;</li>
+<li>the API only reads, and the whole database file cannot be downloaded through it.</li>
+</ul>
+<p>The server checks for a new database every two hours, and puts it in place only when it is complete and has the expected layout. While it restarts with the new file, which takes a few seconds, the server answers with status 503; Metacheck’s functions then wait and try again.</p>
+<p>To use another copy of the API, set the environment variable <code>SCIENCEVERSE_API_URL</code> to its address before calling the functions.</p>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/scienceverse\.github\.io\/metacheck_book\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="../chapters/papers-databases.html" class="pagination-link" aria-label="Using the Paper Database Corpora">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Using the Paper Database Corpora</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/creating-modules.html" class="pagination-link" aria-label="Creating Modules">
+        <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Creating Modules</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Built with <a href="https://quarto.org">Quarto</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/scienceverse-database.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://www.scienceverse.org/metacheck/">Metacheck package</a></p>
+</div>
+  </div>
+</footer>
+
+
+</body></html>

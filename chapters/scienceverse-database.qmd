@@ -1,0 +1,189 @@
+---
+title: "Searching the Scienceverse Database"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(metacheck)
+```
+
+The [Scienceverse Database](https://www.scienceverse.org/scienceverse-database/) holds what Metacheck found in the open data repositories of preprints and ResearchBox studies: the studies, their data and code files, the variables in each data file, the scales (sets of items that measure one thing), the text of the code files, and the works the papers cite. It can be searched in three ways, all through the same search API on Metacheck's SURF server:
+
+* from R, with the Metacheck functions `scienceverse_search()`, `scienceverse_table()` and `scienceverse_sql()`;
+* from any other program, or a web browser, at <https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/>;
+* from an AI assistant that can use MCP servers (the Model Context Protocol), at <https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/-/mcp>.
+
+The API only reads: nobody can change the database through it.
+
+## What the database holds
+
+The database is one SQLite file, rebuilt from the [scienceverse-database](https://github.com/scienceverse/scienceverse-database) repository each time its website is rebuilt. The table `meta` says when the copy on the server was built and how many rows each table has:
+
+```{r}
+scienceverse_sql("select key, value from meta")
+```
+
+The main tables are:
+
+| Table | One row per | Joined to the study by |
+|---|---|---|
+| `studies` | study (a preprint or a ResearchBox study) | `study_id` |
+| `authors` | author of a study | `study_id` |
+| `files` | file in the study's repository | `study_id` |
+| `variables` | column of a data file | `study_id`, `file_id` |
+| `scales` | scale found in a data file | `study_id`, `file_id` |
+| `scale_items` | item of a scale | `scale_id` |
+| `code_files` | code file | `study_id` |
+| `code_texts` | text of a code file (once for identical files) | `sha256` of `code_files` |
+| `study_references` | work a study's paper cites | `study_id`, `work_id` |
+| `works` | cited work, with the number of studies that cite it | `work_id` |
+
+The columns of every table are listed on the API's front page, and are described in the database's [scripts/build_api_db.py](https://github.com/scienceverse/scienceverse-database/blob/main/scripts/build_api_db.py).
+
+## Searching from R
+
+### Search by words
+
+`scienceverse_search()` finds the variables, scales, studies, code files or references that contain every word of `q`, in any order, best matches first. Each result comes with the study it belongs to.
+
+```{r}
+rses <- scienceverse_search("rosenberg self-esteem", "scales")
+nrow(rses)
+head(rses[, c("name", "n_items", "alpha", "study_id")])
+```
+
+What each kind of result is searched by:
+
+| `what` | Searched in |
+|---|---|
+| `"variables"` | name, label, question and value codes |
+| `"scales"` | name, instrument, code, abbreviation, items and answers |
+| `"studies"` | title, authors, keywords, description and DOI |
+| `"code"` | the text of the code files |
+| `"references"` | the cited works' title, authors, journal and DOI |
+
+```{r}
+lmer <- scienceverse_search("lmer glmer", "code")
+head(lmer[, c("path", "language", "study_id")])
+```
+
+A search gives at most 1000 results; a warning says when there are more. Use more words to narrow the search, or one of the two functions below.
+
+### Rows of a table
+
+`scienceverse_table()` gives all rows of one table that match the filters. Each filter is a column name and a value:
+
+```{r}
+scales <- scienceverse_table("scales", study_id = "psyarxiv-egra2_v3")
+scales[, c("name", "n_items", "alpha", "data_file")]
+```
+
+A column name can end in an operation: `__gt`, `__gte`, `__lt` and `__lte` (greater or smaller than), `__not`, `__contains`, `__startswith`, `__isnull = 1`, and `__in = "a,b"` (one of these values). The tables with a search index (`studies`, `variables`, `scales`, `works` and `code_texts`) can also be searched by words with `search`:
+
+```{r}
+long <- scienceverse_table("scales", n_items__gte = 20, search = "anxiety")
+long[, c("name", "n_items", "study_id")]
+```
+
+`scienceverse_table()` asks for 1000 rows at a time and stops at `max_rows` (10000 by default), with a warning when more rows match. A misspelled column name gives an error instead of an empty table.
+
+### Any query in SQL
+
+`scienceverse_sql()` runs one SQLite query. Values are best passed as parameters, written `:name` in the query and given in `params`:
+
+```{r}
+scienceverse_sql("select source, count(*) as n from studies group by source")
+
+scienceverse_sql(
+  "select name, n_items, alpha from scales where study_id = :study",
+  params = list(study = "psyarxiv-egra2_v3")
+)
+```
+
+The full-text indexes are the tables `studies_fts`, `variables_fts`, `scales_fts`, `works_fts` and `code_texts_fts` ([SQLite FTS5](https://www.sqlite.org/fts5.html)). This query lists the instruments most often found, with the number of studies they were found in:
+
+```{r}
+scienceverse_sql(
+  "select instrument, count(distinct study_id) as studies
+   from scales where instrument is not null
+   group by instrument order by studies desc limit 10"
+)
+```
+
+A query gives at most 1000 rows, with a warning when there were more: use `limit` and `offset` to get the rest in parts.
+
+## Searching from other programs
+
+Every search is a web address that answers in JSON, so any program that can read a web page can use the API. The address of each table and search starts with <https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/scienceverse/>. Add `_shape=objects` to get each row as a set of named values. Without `.json`, the same addresses show the results as a web page, where the searches can be tried in a browser.
+
+| What | Address after `.../scienceverse-api/scienceverse/` |
+|---|---|
+| Search by words | `search_scales.json?q=rosenberg+self-esteem&_shape=objects` (also `search_variables`, `search_studies`, `search_code`, `search_references`) |
+| Rows of a table | `scales.json?study_id=psyarxiv-egra2_v3&_shape=objects` |
+| Filter with an operation | `variables.json?n__gt=1000&_shape=objects` |
+| SQL | `-/query.json?sql=select+source,count(*)+as+n+from+studies+group+by+source&_shape=objects` |
+
+A table gives 100 rows at a time (at most 1000 with `_size=1000`). When there are more, the answer has `next_url`, the address of the next part. A search or SQL query has `"truncated": true` when it gave 1000 rows and there were more.
+
+For example, from Python:
+
+```python
+import requests
+
+api = "https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/scienceverse"
+r = requests.get(f"{api}/search_scales.json",
+                 params={"q": "rosenberg self-esteem", "_shape": "objects"})
+for row in r.json()["rows"][:5]:
+    print(row["name"], row["n_items"], row["study_id"])
+```
+
+and from the command line:
+
+```bash
+curl "https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/scienceverse/-/query.json?sql=select+count(*)+from+studies&_shape=objects"
+```
+
+The API is made with [Datasette](https://docs.datasette.io/), whose documentation describes every option of these addresses.
+
+## Searching from an AI assistant
+
+An AI assistant that can use MCP servers can search the database itself, by connecting to
+
+<https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/-/mcp>
+
+(the "Streamable HTTP" kind of MCP server, without sign-in). In Claude Code, for example:
+
+```bash
+claude mcp add --transport http scienceverse https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/-/mcp
+```
+
+In the Claude apps, add it under Settings, Connectors, as a custom connector with this address. The assistant then has these tools:
+
+| Tool | What it does |
+|---|---|
+| `list_databases` | lists the database (`scienceverse`) |
+| `get_database_schema` | gives the tables and their columns |
+| `execute_sql` | runs a read-only SQL query |
+| `list_canned_queries` | lists the five searches |
+| `execute_canned_query` | runs one of the searches, such as `search_scales` with `q` |
+
+The assistant can then answer questions such as "Which studies measured the Rosenberg Self-Esteem Scale, and what reliability did they find?" by writing the queries itself.
+
+## Limits
+
+To keep the server usable for everyone:
+
+* each internet address can make 120 requests a minute (with a short burst of 60 more); above that, the server answers with status 429 and says how long to wait. Metacheck's functions wait and try again;
+* an SQL query is stopped after 5 seconds;
+* a search or query gives at most 1000 rows;
+* the API only reads, and the whole database file cannot be downloaded through it.
+
+The server checks for a new database every two hours, and puts it in place only when it is complete and has the expected layout. While it restarts with the new file, which takes a few seconds, the server answers with status 503; Metacheck's functions then wait and try again.
+
+To use another copy of the API, set the environment variable `SCIENCEVERSE_API_URL` to its address before calling the functions.
