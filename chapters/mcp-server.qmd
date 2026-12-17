@@ -1,0 +1,215 @@
+---
+title: "Using Metacheck from an AI Assistant (MCP)"
+vignette: >
+  %\VignetteIndexEntry{Using Metacheck from an AI Assistant (MCP)}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  chunk_output_type: console
+execute:
+  eval: false
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  eval = FALSE
+)
+```
+
+Most of this book shows how to run Metacheck from R. This chapter shows another way: you ask an AI assistant, such as Claude Code, Claude Desktop or another program that can use tools, to check a paper, and the assistant runs Metacheck for you on your own computer. You write "Check the manuscript in my Downloads folder for marginally significant results and for a data availability statement", and the assistant runs the modules `marginal` and `open_practices`, reads their results, and answers in its own words.
+
+This works through the **Model Context Protocol (MCP)**, an open standard that lets an AI assistant use tools that other programs provide. Metacheck provides such a program, an *MCP server*. The assistant starts it, asks which tools it offers, and calls them when your request needs them. The server runs on your computer, in R, so the files it checks never leave your computer unless a module itself sends something to a web service (as the reference modules do).
+
+::: {.callout-note}
+## Two different MCP servers
+
+This chapter is about the MCP server inside the metacheck R package, which runs Metacheck's modules on a paper. The [Scienceverse Database](scienceverse-database.qmd) has its own MCP server on the web, which searches the studies, variables and scales that Metacheck found in open repositories. You can connect an assistant to both.
+:::
+
+::: {.callout-warning}
+## Development version only
+
+The MCP server is in the development version of Metacheck (`metacheck_mcp_server()` and `metacheck_mcp_tools()`). The output in this chapter was pasted from real runs, and the code is not run when this book is built.
+:::
+
+## What the server offers
+
+The server gives the assistant four tools. The assistant reads their descriptions and decides itself when to use them; you do not need to name them.
+
+| Tool | What it does | What the assistant gives it |
+|------|--------------|-----------------------------|
+| `metacheck_list_modules` | Lists every module, with its title, a short description and its section | nothing |
+| `metacheck_module_help` | Gives the title, description, details and keywords of one module | `module`: a module's name, such as `"funding_check"` |
+| `metacheck_check_paper` | Reads a paper from a file on your computer and runs one or more modules on it | `path`: the file; `modules`: the names of the modules, run in the order given |
+| `metacheck_check_text` | Runs one or more modules on a piece of text, such as a paragraph or a draft | `text`; `modules`; optionally `title` |
+
+`metacheck_check_paper` reads the file with `read()`, so it takes the same files: a publisher's XML, a JATS file, a GROBID XML file, a Word file (.docx), or a JSON file made by `convert()` or `paper_write()` (see [Reading a Paper](reading-a-paper.qmd)). A PDF is not read as it is: it has to be converted first, with `convert()`, which sends it to a GROBID or bibr server and saves a JSON file that `metacheck_check_paper` can then read. The same holds for a web page.
+
+If the path is not a file that Metacheck can read, `metacheck_check_paper` answers with an error, and the assistant tells you what went wrong:
+
+* a file that is not there: `There is no file at C:/papers/draft.docx`;
+* a folder: `Give the path of one file, not of a folder: C:/papers`;
+* a PDF, a web page or another kind of file: `Metacheck reads JSON, XML and Word (.docx) files, not draft.pdf. Convert a PDF or a web page first with convert(), and check the JSON file it saves.`;
+* a JSON, XML or Word file that `read()` cannot turn into a paper: `Could not read draft.json`, followed by the reason `read()` gave.
+
+`metacheck_check_text` turns the text into a small paper with one section, as `test_paper()` does. That is enough for modules that look at sentences, such as `marginal`, `stat_check`, `stat_p_exact` or `open_practices`. Modules that need the structure of a whole paper, such as its reference list or its sections, have little to work with in a piece of text.
+
+For each module, the tools return what you would see in R: the module's name and title, its traffic light, its summary text, the summary table and the table of findings. A table longer than 50 rows is cut to its first 50 rows, and the answer says so (`"truncated": true`), so that a long table does not fill the assistant's memory. This is the answer to `metacheck_check_text` with the text "The effect was marginally significant, p = .07. Data are available at https://osf.io/abcde/." and the module `marginal`:
+
+```json
+{
+  "results": [
+    {
+      "module": "marginal",
+      "title": "Marginal Significance",
+      "traffic_light": "red",
+      "summary_text": "You described 1 effect with terms related to 'marginally significant'.",
+      "summary_table": {
+        "rows": [{"paper_id": "0a83c6b47278eb", "marginal": 1}],
+        "n_rows": 1,
+        "truncated": false
+      },
+      "table": {
+        "rows": [
+          {
+            "text": "The effect was marginally significant, p = .07. Data are available at https://osf.io/abcde/.",
+            "section_type": "unknown",
+            "header": "Test"
+          }
+        ],
+        "n_rows": 1,
+        "truncated": false
+      }
+    }
+  ]
+}
+```
+
+(The table of findings has a few more columns, such as `text_id` and `paragraph_id`, which are left out here.) The assistant does not show you this answer; it reads it and tells you what it found.
+
+## What you need
+
+* R, and the development version of Metacheck.
+* An AI assistant that can use MCP servers that run as a program on your computer (the "stdio" kind of MCP server). Claude Code, Claude Desktop, and many code editors with an assistant can.
+* Optionally, the R package [mcptools](https://posit-dev.github.io/mcptools/). With it installed, the server uses mcptools to talk to the assistant; without it, the server uses a simple implementation of its own. Both offer the same four tools, with the same names and descriptions.
+
+```{r}
+install.packages("mcptools")
+```
+
+## Connecting an assistant
+
+The assistant starts the server itself, each time it needs it, with this command:
+
+```
+Rscript -e "metacheck::metacheck_mcp_server()"
+```
+
+You only tell the assistant this command once. How depends on the assistant.
+
+### Claude Code
+
+In a terminal, run:
+
+```
+claude mcp add metacheck -- Rscript -e "metacheck::metacheck_mcp_server()"
+```
+
+Everything after `--` is the command that starts the server. Add `--scope user` before `metacheck` to make the server available in every folder, and not only in the current project. Then start Claude Code and type `/mcp` to see that the server `metacheck` is connected.
+
+On Windows, `Rscript` is often not on the path. Give its full path instead, with forward slashes, for example:
+
+```
+claude mcp add metacheck -- "C:/Program Files/R/R-4.5.3/bin/Rscript.exe" -e "metacheck::metacheck_mcp_server()"
+```
+
+### Claude Desktop and other assistants
+
+Most other assistants read their MCP servers from a configuration file in JSON. For Claude Desktop, open **Settings**, then **Developer**, then **Edit Config**, and add Metacheck under `mcpServers`:
+
+```json
+{
+  "mcpServers": {
+    "metacheck": {
+      "command": "Rscript",
+      "args": ["-e", "metacheck::metacheck_mcp_server()"]
+    }
+  }
+}
+```
+
+Again, on Windows give the full path of `Rscript.exe` as `command` (for example `"C:/Program Files/R/R-4.5.3/bin/Rscript.exe"`). Restart Claude Desktop after saving the file. Other assistants use the same `command` and `args`; see their documentation for where the file is.
+
+If your R packages are in a library that R does not find on its own, add it to the server's environment, as `"env": {"R_LIBS": "C:/path/to/library"}` next to `command` and `args`.
+
+## An example
+
+With the server connected, this request was given to Claude Code:
+
+> Use the metacheck MCP tools. First list the available modules (just say how many there are). Then check the paper at `.../metacheck/demos/to_err_is_human.docx` with the modules open_practices, coi_check and marginal, and report each module's traffic light and summary in one line each.
+
+Claude Code started the server, called `metacheck_list_modules` and then `metacheck_check_paper`, and answered:
+
+```
+There are 33 available modules.
+
+Results for to_err_is_human.docx:
+
+- open_practices — green — Shared data and code detected.
+- coi_check — green — A conflict of interest statement was detected.
+- marginal — red — 2 effects described with terms related to "marginally significant".
+```
+
+The path is that of the Word version of the demo paper, which you find with `demofile("docx")`. You do not have to name modules: "Check this manuscript for problems with its statistics" works as well, as the assistant then lists the modules, reads their descriptions, and chooses.
+
+## Using the tools in R
+
+The same four tools can be given to a chat with a language model inside R, through the [ellmer](https://ellmer.tidyverse.org/) package. `metacheck_mcp_tools()` returns them as ellmer tools:
+
+```{r}
+library(metacheck)
+chat <- ellmer::chat_anthropic()
+chat$register_tools(metacheck_mcp_tools())
+chat$chat("Does this sentence describe a marginally significant effect? 'The effect was marginally significant, p = .07.'")
+```
+
+The model can then call Metacheck's modules while it answers. This needs an API key for the model's provider, and every request is paid for at that provider.
+
+## What to keep in mind
+
+* **Modules run with their default settings.** The tools pass no arguments to the modules. A module that needs an argument to do its work, such as the folder of a deposit for `repo_check`'s `local_path`, runs without it. For such checks, use R.
+* **Modules that ask a language model cost money.** A module that uses an LLM (see [Using LLMs](llms.qmd)) does so when the assistant runs it, with your API key, as it would in R.
+* **Some modules take minutes.** Modules that download repositories or look up every reference, such as `repo_check`, `data_check` or `ref_consistency`, can take several minutes for one paper. The assistant waits for the answer.
+* **The server reads files on your computer.** It reads the files whose path the assistant gives it, with your permissions. Most assistants ask you before they call a tool; read what they want to run.
+
+## When the assistant gets no answer {#when-the-assistant-gets-no-answer}
+
+You can start the server by hand to see whether it works. Run the command in a terminal:
+
+```
+Rscript -e "metacheck::metacheck_mcp_server()"
+```
+
+The server now waits for messages. Paste this line and press Enter:
+
+```
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}
+```
+
+and then this one:
+
+```
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+```
+
+Each line should be answered with one line of JSON; the second answer lists the four tools. Close the server with Ctrl+C (or Ctrl+Z and Enter on Windows).
+
+If the first line is not answered, R could not start the server: the terminal shows R's error, such as a package that is not installed. If the first line is answered but the second is not, the problem is probably in mcptools or the packages it builds on, not in Metacheck. Look at what the server writes to the terminal, and try the server without mcptools:
+
+```
+Rscript -e "metacheck::metacheck_mcp_server(use_mcptools = FALSE)"
+```
+
+This simple server offers the same four tools, with the same names, so the assistant needs no other changes. To use it from the assistant, add `use_mcptools = FALSE` to the command you gave it.
