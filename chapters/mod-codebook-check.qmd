@@ -251,6 +251,8 @@ module_run(test_paper(), "codebook_check",
 
 The `codebook_max_calls` argument (default `40`) caps how many LLM calls a single tier will make — the number of text blocks parsed from one unstructured codebook file, and the number of distinct survey layouts sent for scale identification (only with `extract_scales = TRUE`, see below). If a tier would need more than this, it is skipped rather than truncated, and the report says how many were needed; raise `codebook_max_calls` to include them.
 
+From version 0.6.0.27 you can turn the model on for this module alone, with `module_run(paper, "codebook_check", llm = TRUE)` while `llm_use()` is off, or off for this module alone with `llm = FALSE` (see [One module at a time](llms.qmd#sec-llm-argument)). From that version the model is also no longer asked to *find* scales (which instruments the paper names, which columns belong to them, and scales made up from the columns): in a test on 80 deposits with 223 scales, the model found 73% of the scales with 77% of its sets correct, against 76% and 80% for the rules. The model still names the scales the rules found, reads codebooks written as plain text, and matches columns to codebook entries.
+
 See the [LLMs](llms.qmd) chapter for model configuration.
 
 ## Identifying psychometric scales

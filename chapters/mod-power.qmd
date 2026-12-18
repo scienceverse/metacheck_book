@@ -71,7 +71,7 @@ The `power_type` column tells you which statements are a priori (worth keeping) 
 
 ## Options: using an LLM
 
-The regular-expression behaviour above runs with no setup. To also **extract structured details** — the statistical test, sample size, alpha, power, and effect size — turn on [LLM support](llms.qmd). The module reads the same switch (`llm_use()`) and model (`llm_model()`) described in the LLM chapter; there is no special module argument. When an LLM is enabled, the result table gains columns such as `statistical_test`, `sample_size`, `power`, `effect_size`, and `effect_size_metric`.
+The regular-expression behaviour above runs with no setup. To also **extract structured details** — the statistical test, sample size, alpha, power, and effect size — turn on [LLM support](llms.qmd). The module reads the same switch (`llm_use()`) and model (`llm_model()`) described in the LLM chapter. From version 0.6.0.27 you can also turn the model on for this module alone, with `module_run(paper, "power", llm = TRUE)`, while `llm_use()` stays off for every other module (see [One module at a time](llms.qmd#sec-llm-argument)). When an LLM is enabled, the result table gains columns such as `statistical_test`, `sample_size`, `power`, `effect_size`, and `effect_size_metric`.
 
 ::: {.callout-note}
 ## The language model on the website and in the Docker installation

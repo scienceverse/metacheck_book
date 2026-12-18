@@ -1118,7 +1118,7 @@ Note
 <li>
 <strong>By code reference</strong> (<code>.data_code_refs()</code>): a script names the data it reads and writes (<code>read_csv("raw/x.csv")</code>), which is <em>hard evidence</em> that the script and those files belong to the same study. This rescues data files whose own path only names a processing stage (<code>raw/</code>, <code>processed/</code>).</li>
 <li>
-<strong>By LLM</strong> (only when <code>llm_use(TRUE)</code>): the last resort, seeing only files the deterministic passes could not place. When those placed everything — the common multi-repo case — no call is made at all.</li>
+<strong>By LLM</strong> (only when <code>llm_use(TRUE)</code>, and only before version 0.6.0.27): the last resort, seeing only files the deterministic passes could not place. When those placed everything — the common multi-repo case — no call is made at all. From version 0.6.0.27 this pass is switched off (see <a href="#using-an-llm">Using an LLM</a>): a file the first three passes cannot place goes to the only study that was found, to <code>ex1</code> when none was found, and to the first study when several were found.</li>
 </ol>
 <p>Two guards make the result trustworthy. <code>data_study_roster()</code> reads the manuscript for the studies it <em>names</em> (“Experiment 1, 2a, 3”) — the authoritative list — and relabels slot-named groups to the authors’ labels when the counts match; <code>.data_group_check_roster()</code> reports any disagreement rather than guessing. And <strong>every file belongs to exactly one study</strong>: there is no <code>shared</code> group. A file that no pass placed falls back to its repository’s study, then to the sole study when there is only one, then to <code>ex1</code> when no study was found at all, and otherwise to the first study. Only collection-level files, such as a top-level README, <code>ro-crate-metadata.json</code> or LICENSE, stay ungrouped. When no evidence anywhere names a study, every file ends up in <code>ex1</code>, and <code>psychds_check</code> notes that subgrouping could not be detected.</p>
 <p>The example below has three data files with one-letter labels. With a paper that names Experiments 1A, 1B and 2, the files are placed in those studies; with a paper that names no studies, they all stay in <code>ex1</code>:</p>
@@ -1503,7 +1503,7 @@ Note
 <th style="text-align: right;">kept_rows</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td style="text-align: left;">d7ded45a62c115</td>
+<td style="text-align: left;">e6e708ce2a9236</td>
 <td style="text-align: left;">trials.csv</td>
 <td style="text-align: right;">5000</td>
 <td style="text-align: right;">1000</td>
@@ -1531,7 +1531,7 @@ Note
 <td style="text-align: left;">trials.csv</td>
 <td style="text-align: left;">rt</td>
 <td style="text-align: right;">5000</td>
-<td style="text-align: right;">601.8828</td>
+<td style="text-align: right;">604.018</td>
 </tr></tbody>
 </table>
 </div>
@@ -1571,6 +1571,19 @@ Note
 </div>
 </section></section><section id="using-an-llm" class="level2" data-number="29.16"><h2 data-number="29.16" class="anchored" data-anchor-id="using-an-llm">
 <span class="header-section-number">29.16</span> Using an LLM</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Switched off from version 0.6.0.27
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>From version 0.6.0.27, <code>data_check</code> makes no requests to a language model, whatever <code>llm_use()</code> or the module’s <code>llm</code> argument says. The steps described in this section added labels to the report only (a file type, what a column measures, a study group), nobody had compared the model’s answers with the rules’, and they took hundreds of requests for a repository with many files. The rules alone now do this work: a file type the rules cannot tell stays <code>unknown</code>, and a concept they cannot tell stays empty. The code of the steps is kept in the package, so they can return if a comparison shows that they help. The rest of this section describes versions before 0.6.0.27.</p>
+</div>
+</div>
 <p>With <code>llm_use(TRUE)</code>, <code>data_check</code> adds things the rules cannot do reliably. (On Metacheck’s website and in the <a href="../chapters/get-started.html#docker-installation">Docker installation</a>, only the power check uses a language model, so this only happens when you run <code>data_check</code> in R.) The LLM path is layered <em>on top of</em> the rules — it only fills gaps, never overrides a confident rule:</p>
 <ul>
 <li>

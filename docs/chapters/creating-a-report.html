@@ -1058,6 +1058,8 @@ View detailed feedback
 <strong>The names must match the module names</strong> in your <code>modules</code> vector. A mismatched name (a typo, or a module not actually being run) is silently ignored — its settings simply have no effect.</li>
 <li>
 <strong>Each value is itself a list</strong>, even when there is a single argument: <code>power = list(seed = 123)</code>, not <code>power = 123</code>.</li>
+<li>
+<strong>Every module takes <code>llm</code></strong> (from version 0.6.0.27), which says whether that module may use a language model: <code>power = list(llm = TRUE)</code> lets the power check use the model while <code>llm_use()</code> is off for the others. See <a href="../chapters/llms.html#sec-llm-argument">One module at a time</a>.</li>
 </ul>
 <p>Putting it together, here is a complete report that runs four modules, two of them with custom settings and two with their defaults:</p>
 <div class="cell">

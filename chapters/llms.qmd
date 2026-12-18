@@ -34,7 +34,7 @@ Because the code in this chapter needs an LLM to be installed and configured, th
 
 ## Turning LLM support on and off
 
-LLM support is controlled by a single global switch, `llm_use()`. It is **off by default**. Modules that can use an LLM check this switch and fall back to their regular-expression behaviour when it is off.
+LLM support is controlled by a global switch, `llm_use()`. It is **off by default**. Modules that can use an LLM follow this switch and fall back to their regular-expression behaviour when it is off. You can also set it for one module at a time, with the module's `llm` argument (see [One module at a time](#sec-llm-argument) below).
 
 ```{r}
 #| eval: false
@@ -55,6 +55,72 @@ module_run(paper, "power")   # regex only: detects and classifies power statemen
 llm_use(TRUE)
 module_run(paper, "power")   # also extracts structured details with the LLM
 ```
+
+### One module at a time: the `llm` argument {#sec-llm-argument}
+
+From version 0.6.0.27, every module has the argument `llm`, which says whether that module may use the language model. Its default is `llm_use()`: a module copies the global switch unless you tell it otherwise. Code written before the argument existed therefore gives the same results, and `llm_use(TRUE)` still turns the model on in every module.
+
+Give `llm = TRUE` or `llm = FALSE` to set it for one module only:
+
+```{r}
+#| eval: false
+llm_use(FALSE)
+module_run(paper, "power", llm = TRUE)   # only this call uses the LLM
+llm_use()                                # still FALSE
+```
+
+The value holds while that module runs. Afterwards the global switch is as it was, also when the module stopped with an error.
+
+This is most useful when you run several modules and want the model for some of them. With `report()` or `report_module_run()`, the value goes in the [`args` list](creating-a-report.qmd#several-modules-the-args-list):
+
+```{r}
+#| eval: false
+llm_use(FALSE)   # no module uses the LLM, unless it is told to
+
+results <- report_module_run(
+  paper,
+  modules = c("power", "ethics_check", "repo_check", "data_check", "codebook_check"),
+  args = list(
+    power = list(llm = TRUE)   # only the power check uses the LLM
+  )
+)
+```
+
+The other way round works too: turn the model on globally and switch it off for the modules that should not use it.
+
+```{r}
+#| eval: false
+llm_use(TRUE)
+
+results <- report_module_run(
+  paper,
+  modules = c("power", "codebook_check"),
+  args = list(
+    codebook_check = list(llm = FALSE)   # rules only
+  )
+)
+```
+
+Three rules say what happens when modules build on each other:
+
+- **A result made earlier is used as it is.** Some modules read the result of a module that ran before them: `ethics_check` reads the table of `power`, and `data_check` reads the file listing of `repo_check`. They take that result as it was made, and do not run the earlier module again with their own `llm` value.
+- **A module that starts another module hands its value on.** When you run `data_check` on its own, it runs `repo_check` itself to get the file listing. That `repo_check` gets the `llm` value of `data_check`.
+- **Each result records its value.** The result of a module has an element `llm`, so you can see afterwards whether the module was allowed to use the model:
+
+```{r}
+#| eval: false
+results$power$llm
+#> [1] TRUE
+results$repo_check$llm
+#> [1] FALSE
+```
+
+Most modules do not call a language model at all. They have the argument too, so that every module can be called in the same way, and for them it has no effect yet. A module you wrote or installed yourself, without the argument, still runs when it is given one.
+
+::: callout-note
+## Steps that no longer use the language model
+From version 0.6.0.27, a few steps that used to call the model are switched off, whatever `llm_use()` or `llm` says, because they added too little for the many requests they made. In `repo_check` and `data_check` these are assigning files to study groups, naming the type of files the rules could not name, and filling in what a column measures; these two modules now make no model requests at all. In `codebook_check` it is the steps that find scales. Naming the scales the rules found, reading a codebook written as plain text, and matching columns to codebook entries still use the model.
+:::
 
 ## Choosing a model
 

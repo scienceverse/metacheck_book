@@ -142,6 +142,21 @@ Each argument should be defined for a function. All Metacheck modules require th
 #' @param ... further arguments (not used)
 ```
 
+From version 0.6.0.27, every built-in module also has the argument `llm = llm_use()`, which says whether the module may use a language model (see [One module at a time](llms.qmd#sec-llm-argument)). If your module calls `llm()`, add the argument in the same way:
+
+```{r}
+#| eval: false
+#' @param llm whether this module may use the language model (TRUE or FALSE);
+#'   the default copies the global setting `llm_use()`
+my_module <- function(paper, llm = llm_use()) {
+  if (llm_use()) {
+    # ask the model
+  }
+}
+```
+
+You do not have to do anything with the value yourself. `module_run()` makes it the setting that `llm_use()` and `llm()` read while your module runs, so the usual test `if (llm_use())` follows it. A module without the argument still runs when a user gives one, and `llm_use()` follows the user's value there too.
+
 ### Returns
 
 It is good practice to explain what your function returns. This is usually the default list with table, summary, traffic light, and report text, but you can edit this. It's just a human-readable string.

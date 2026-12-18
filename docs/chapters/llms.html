@@ -490,7 +490,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
 <li><a href="#without-r-the-website-and-the-docker-installation" id="toc-without-r-the-website-and-the-docker-installation" class="nav-link active" data-scroll-target="#without-r-the-website-and-the-docker-installation"><span class="header-section-number">6.1</span> Without R: the website and the Docker installation</a></li>
-  <li><a href="#turning-llm-support-on-and-off" id="toc-turning-llm-support-on-and-off" class="nav-link" data-scroll-target="#turning-llm-support-on-and-off"><span class="header-section-number">6.2</span> Turning LLM support on and off</a></li>
+  <li>
+<a href="#turning-llm-support-on-and-off" id="toc-turning-llm-support-on-and-off" class="nav-link" data-scroll-target="#turning-llm-support-on-and-off"><span class="header-section-number">6.2</span> Turning LLM support on and off</a>
+  <ul class="collapse">
+<li><a href="#sec-llm-argument" id="toc-sec-llm-argument" class="nav-link" data-scroll-target="#sec-llm-argument"><span class="header-section-number">6.2.1</span> One module at a time: the <code>llm</code> argument</a></li>
+  </ul>
+</li>
   <li>
 <a href="#choosing-a-model" id="toc-choosing-a-model" class="nav-link" data-scroll-target="#choosing-a-model"><span class="header-section-number">6.3</span> Choosing a model</a>
   <ul class="collapse">
@@ -555,7 +560,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Because the code in this chapter needs an LLM to be installed and configured, the examples below are shown but not executed when this book is built. You can run all of them yourself once you have set up either Ollama or a cloud API key, as described below.</p>
 </section><section id="turning-llm-support-on-and-off" class="level2" data-number="6.2"><h2 data-number="6.2" class="anchored" data-anchor-id="turning-llm-support-on-and-off">
 <span class="header-section-number">6.2</span> Turning LLM support on and off</h2>
-<p>LLM support is controlled by a single global switch, <code>llm_use()</code>. It is <strong>off by default</strong>. Modules that can use an LLM check this switch and fall back to their regular-expression behaviour when it is off.</p>
+<p>LLM support is controlled by a global switch, <code>llm_use()</code>. It is <strong>off by default</strong>. Modules that can use an LLM follow this switch and fall back to their regular-expression behaviour when it is off. You can also set it for one module at a time, with the module’s <code>llm</code> argument (see <a href="#sec-llm-argument">One module at a time</a> below).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_use</span><span class="op">(</span><span class="op">)</span>        <span class="co"># check the current setting (FALSE by default)</span></span>
 <span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span>    <span class="co"># turn LLM support on</span></span>
@@ -571,11 +576,74 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu">module_run</span><span class="op">(</span><span class="va">paper</span>, <span class="st">"power"</span><span class="op">)</span>   <span class="co"># also extracts structured details with the LLM</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="choosing-a-model" class="level2" data-number="6.3"><h2 data-number="6.3" class="anchored" data-anchor-id="choosing-a-model">
+<section id="sec-llm-argument" class="level3" data-number="6.2.1"><h3 data-number="6.2.1" class="anchored" data-anchor-id="sec-llm-argument">
+<span class="header-section-number">6.2.1</span> One module at a time: the <code>llm</code> argument</h3>
+<p>From version 0.6.0.27, every module has the argument <code>llm</code>, which says whether that module may use the language model. Its default is <code>llm_use()</code>: a module copies the global switch unless you tell it otherwise. Code written before the argument existed therefore gives the same results, and <code>llm_use(TRUE)</code> still turns the model on in every module.</p>
+<p>Give <code>llm = TRUE</code> or <code>llm = FALSE</code> to set it for one module only:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu">module_run</span><span class="op">(</span><span class="va">paper</span>, <span class="st">"power"</span>, llm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># only this call uses the LLM</span></span>
+<span><span class="fu">llm_use</span><span class="op">(</span><span class="op">)</span>                                <span class="co"># still FALSE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The value holds while that module runs. Afterwards the global switch is as it was, also when the module stopped with an error.</p>
+<p>This is most useful when you run several modules and want the model for some of them. With <code>report()</code> or <code>report_module_run()</code>, the value goes in the <a href="../chapters/creating-a-report.html#several-modules-the-args-list"><code>args</code> list</a>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># no module uses the LLM, unless it is told to</span></span>
+<span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu">report_module_run</span><span class="op">(</span></span>
+<span>  <span class="va">paper</span>,</span>
+<span>  modules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"power"</span>, <span class="st">"ethics_check"</span>, <span class="st">"repo_check"</span>, <span class="st">"data_check"</span>, <span class="st">"codebook_check"</span><span class="op">)</span>,</span>
+<span>  args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    power <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>llm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># only the power check uses the LLM</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The other way round works too: turn the model on globally and switch it off for the modules that should not use it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu">report_module_run</span><span class="op">(</span></span>
+<span>  <span class="va">paper</span>,</span>
+<span>  modules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"power"</span>, <span class="st">"codebook_check"</span><span class="op">)</span>,</span>
+<span>  args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    codebook_check <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>llm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># rules only</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Three rules say what happens when modules build on each other:</p>
+<ul>
+<li>
+<strong>A result made earlier is used as it is.</strong> Some modules read the result of a module that ran before them: <code>ethics_check</code> reads the table of <code>power</code>, and <code>data_check</code> reads the file listing of <code>repo_check</code>. They take that result as it was made, and do not run the earlier module again with their own <code>llm</code> value.</li>
+<li>
+<strong>A module that starts another module hands its value on.</strong> When you run <code>data_check</code> on its own, it runs <code>repo_check</code> itself to get the file listing. That <code>repo_check</code> gets the <code>llm</code> value of <code>data_check</code>.</li>
+<li>
+<strong>Each result records its value.</strong> The result of a module has an element <code>llm</code>, so you can see afterwards whether the module was allowed to use the model:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">results</span><span class="op">$</span><span class="va">power</span><span class="op">$</span><span class="va">llm</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="va">results</span><span class="op">$</span><span class="va">repo_check</span><span class="op">$</span><span class="va">llm</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Most modules do not call a language model at all. They have the argument too, so that every module can be called in the same way, and for them it has no effect yet. A module you wrote or installed yourself, without the argument, still runs when it is given one.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Steps that no longer use the language model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>From version 0.6.0.27, a few steps that used to call the model are switched off, whatever <code>llm_use()</code> or <code>llm</code> says, because they added too little for the many requests they made. In <code>repo_check</code> and <code>data_check</code> these are assigning files to study groups, naming the type of files the rules could not name, and filling in what a column measures; these two modules now make no model requests at all. In <code>codebook_check</code> it is the steps that find scales. Naming the scales the rules found, reading a codebook written as plain text, and matching columns to codebook entries still use the model.</p>
+</div>
+</div>
+</section></section><section id="choosing-a-model" class="level2" data-number="6.3"><h2 data-number="6.3" class="anchored" data-anchor-id="choosing-a-model">
 <span class="header-section-number">6.3</span> Choosing a model</h2>
 <p>The model is set with <code>llm_model()</code>. A model is named either as <code>"provider"</code> (use that provider’s default model) or <code>"provider/model"</code> (a specific model).</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_model</span><span class="op">(</span><span class="op">)</span>                                 <span class="co"># show the model currently set</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_model</span><span class="op">(</span><span class="op">)</span>                                 <span class="co"># show the model currently set</span></span>
 <span><span class="fu">llm_model</span><span class="op">(</span><span class="st">"ollama/qwen3.5:4b"</span><span class="op">)</span>              <span class="co"># a specific local Ollama model</span></span>
 <span><span class="fu">llm_model</span><span class="op">(</span><span class="st">"groq"</span><span class="op">)</span>                           <span class="co"># the default Groq cloud model</span></span>
 <span><span class="fu">llm_model</span><span class="op">(</span><span class="st">"groq/llama-3.3-70b-versatile"</span><span class="op">)</span>   <span class="co"># a specific Groq model</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -585,7 +653,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="header-section-number">6.3.1</span> Listing available models</h3>
 <p><code>llm_model_list()</code> returns the models Metacheck can see across all configured providers. Pass a provider name to narrow it down.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_model_list</span><span class="op">(</span><span class="op">)</span>           <span class="co"># all models from all configured providers</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_model_list</span><span class="op">(</span><span class="op">)</span>           <span class="co"># all models from all configured providers</span></span>
 <span><span class="fu">llm_model_list</span><span class="op">(</span><span class="st">"groq"</span><span class="op">)</span>     <span class="co"># just Groq models</span></span>
 <span><span class="fu">llm_model_list</span><span class="op">(</span><span class="st">"ollama"</span><span class="op">)</span>   <span class="co"># just the models you have pulled locally</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -669,13 +737,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><p>Download and install Ollama from <a href="https://ollama.com/download" class="uri">https://ollama.com/download</a>.</p></li>
 <li>
 <p>Pull a model from a terminal (not R). A small, capable starting model:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ollama</span> pull qwen3.5:4b</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ollama</span> pull qwen3.5:4b</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Other useful models: <code>llama3.2</code> (a good general default) and <code>qwen2.5:7b</code> (more capable, needs more memory). You can see everything you have pulled with <code>ollama list</code>.</p>
 </li>
 <li><p>Point Metacheck at it in R:</p></li>
 </ol>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu">llm_model</span><span class="op">(</span><span class="st">"ollama/qwen3.5:4b"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>For a full walkthrough — system requirements, verifying the server is running, choosing a model size for your hardware, and troubleshooting — see the dedicated <a href="../chapters/ollama.html">Local AI with Ollama</a> chapter.</p>
@@ -683,10 +751,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="header-section-number">6.5</span> Option 2: Use a cloud API</h2>
 <p>You can use any cloud model ellmer supports. This is faster than running locally but requires an account and API key with the provider, and <strong>sends text to an external service</strong> — keep this in mind for unpublished manuscripts.</p>
 <p>Get an API key from your provider (for example <a href="https://console.groq.com/keys" class="uri">https://console.groq.com/keys</a>) and add it to your <code>.Renviron</code> file (open it with <code><a href="https://usethis.r-lib.org/reference/edit.html">usethis::edit_r_environ()</a></code>):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="va">GROQ_API_KEY</span><span class="op">=</span><span class="st">"your-key-here"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="va">GROQ_API_KEY</span><span class="op">=</span><span class="st">"your-key-here"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Then enable LLM support and select the model:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu">llm_model</span><span class="op">(</span><span class="st">"groq"</span><span class="op">)</span>   <span class="co"># or e.g. llm_model("groq/llama-3.3-70b-versatile")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section><section id="querying-papers-directly-with-llm" class="level2" data-number="6.6"><h2 data-number="6.6" class="anchored" data-anchor-id="querying-papers-directly-with-llm">
@@ -695,7 +763,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Beyond the modules, you can send any text to an LLM with <code>llm()</code>. Narrow the text down first with <code>text_search()</code> so you only send relevant sentences (this also keeps the number of queries — and any costs — low).</p>
 <p>As an example, suppose we want to know whether a paper states any <strong>constraints on the generalizability</strong> of its findings. A plain text search for “generaliz” finds candidate sentences, but it cannot tell the difference between a sentence about <em>constraints on generality</em> and one that merely mentions a “generalized linear model”. That judgement is exactly the kind of classification an LLM can do. Here we take one paper from <code>psychsci</code>, find every sentence mentioning generalizability, and ask the model a yes/no question about each:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">generaliz</span> <span class="op">&lt;-</span> <span class="fu">text_search</span><span class="op">(</span><span class="va">psychsci</span><span class="op">[[</span><span class="st">"09567976231222836"</span><span class="op">]</span><span class="op">]</span>, <span class="st">"generaliz"</span>,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">generaliz</span> <span class="op">&lt;-</span> <span class="fu">text_search</span><span class="op">(</span><span class="va">psychsci</span><span class="op">[[</span><span class="st">"09567976231222836"</span><span class="op">]</span><span class="op">]</span>, <span class="st">"generaliz"</span>,</span>
 <span>                         ignore.case <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">system_prompt</span> <span class="op">&lt;-</span> <span class="st">"Do the authors state any constraints on the generalizability of their findings? Answer only TRUE or FALSE."</span></span>
@@ -736,7 +804,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="header-section-number">6.6.1</span> Free text vs.&nbsp;structured output</h3>
 <p>By default <code>llm()</code> returns free-text responses in an <code>answer</code> column. For reliable extraction, pass an ellmer <code>type</code> specification so the provider returns structured fields:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">type_spec</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/type_boolean.html">type_object</a></span><span class="op">(</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">type_spec</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/type_boolean.html">type_object</a></span><span class="op">(</span></span>
 <span>  apriori <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/type_boolean.html">type_boolean</a></span><span class="op">(</span><span class="st">"Whether this is an a priori power analysis"</span><span class="op">)</span>,</span>
 <span>  sample  <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/type_boolean.html">type_integer</a></span><span class="op">(</span><span class="st">"The planned sample size"</span>, required <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -747,7 +815,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="header-section-number">6.6.2</span> A worked example: extracting power analyses</h3>
 <p>You can also ask for JSON directly in the prompt. Below we narrow the first ten <code>psychsci</code> papers to sentences that mention “power” and contain a number, then ask the model to return structured details as JSON:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">power</span> <span class="op">&lt;-</span> <span class="va">psychsci</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">power</span> <span class="op">&lt;-</span> <span class="va">psychsci</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">text_search</span><span class="op">(</span><span class="st">"power"</span><span class="op">)</span> <span class="op">|&gt;</span>   <span class="co"># sentences containing the word power</span></span>
 <span>  <span class="fu">text_search</span><span class="op">(</span><span class="st">"[0-9]"</span><span class="op">)</span>      <span class="co"># and containing at least one number</span></span>
 <span></span>
@@ -771,7 +839,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p><code>json_expand()</code> turns the JSON <code>answer</code> column into proper columns, and handles malformed responses gracefully (setting an <code>error</code> column rather than failing):</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">llm_response</span> <span class="op">&lt;-</span> <span class="fu">json_expand</span><span class="op">(</span><span class="va">llm_power</span>, <span class="st">"answer"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">llm_response</span> <span class="op">&lt;-</span> <span class="fu">json_expand</span><span class="op">(</span><span class="va">llm_power</span>, <span class="st">"answer"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">text</span>, <span class="va">apriori</span><span class="op">:</span><span class="va">es_metric</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
@@ -936,7 +1004,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="header-section-number">6.6.3</span> Sending a whole paper</h3>
 <p>So far we have sent individual sentences. You can also send an <strong>entire paper</strong> in one call by collapsing all of its sentences into a single string. For example, to ask about the sample size of the demo paper:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="fu">read</span><span class="op">(</span><span class="fu">demofile</span><span class="op">(</span><span class="st">"json"</span><span class="op">)</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="fu">read</span><span class="op">(</span><span class="fu">demofile</span><span class="op">(</span><span class="st">"json"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">full_text</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">paper</span><span class="op">$</span><span class="va">text</span><span class="op">$</span><span class="va">text</span>, collapse <span class="op">=</span> <span class="st">" "</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
@@ -965,7 +1033,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="header-section-number">6.6.4</span> Rate limiting</h3>
 <p><code>llm()</code> makes one query per row of text. To guard against runaway costs from a coding mistake, Metacheck caps the number of queries (default 30). Change the cap with <code>llm_max_calls()</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_max_calls</span><span class="op">(</span><span class="op">)</span>      <span class="co"># check current limit</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_max_calls</span><span class="op">(</span><span class="op">)</span>      <span class="co"># check current limit</span></span>
 <span><span class="fu">llm_max_calls</span><span class="op">(</span><span class="fl">100</span><span class="op">)</span>   <span class="co"># raise it</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>See <code>?llm</code> for the full set of arguments and details.</p>
@@ -973,14 +1041,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="header-section-number">6.6.5</span> Request timeout</h3>
 <p>Every single request <code>llm()</code> makes is bounded by a wall-clock timeout, set with <code>llm_timeout()</code> (default 180 seconds). Without it, a stuck or overloaded model — most often a local Ollama model under load, or a batch too large for the model to finish — blocks silently, with no log output and no progress, for as long as the underlying HTTP client is willing to wait, which can be hours. The timeout turns that invisible stall into a fast, visible, per-row failure instead, recorded the same way a provider error already is, so a large batch run fails fast rather than hanging.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_timeout</span><span class="op">(</span><span class="op">)</span>        <span class="co"># read the current timeout, in seconds</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_timeout</span><span class="op">(</span><span class="op">)</span>        <span class="co"># read the current timeout, in seconds</span></span>
 <span><span class="fu">llm_timeout</span><span class="op">(</span><span class="fl">120</span><span class="op">)</span>      <span class="co"># lower it, so a stuck call fails faster</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section><section id="response-length" class="level3" data-number="6.6.6"><h3 data-number="6.6.6" class="anchored" data-anchor-id="response-length">
 <span class="header-section-number">6.6.6</span> Response length</h3>
 <p>Every call to <code>llm()</code> needs some limit on how long the answer may be, because a provider that reaches the limit truncates the response without a clear error. Rather than repeating <code>params = list(max_tokens = ...)</code> at every call, set the default once for the session with <code>llm_max_tokens()</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_max_tokens</span><span class="op">(</span><span class="op">)</span>       <span class="co"># read the current default</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_max_tokens</span><span class="op">(</span><span class="op">)</span>       <span class="co"># read the current default</span></span>
 <span><span class="fu">llm_max_tokens</span><span class="op">(</span><span class="fl">8192</span><span class="op">)</span>   <span class="co"># raise it for the session</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>An explicit <code>max_tokens</code> passed to a single call still takes precedence. The setting matters most when a module asks one question about a great deal of material at once, such as <code>codebook_check</code> or <code>data_check</code> describing many columns in a single pass; that is the case most likely to need more room than the built-in default.</p>
@@ -989,7 +1057,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Some models spend extra tokens “thinking” before answering. For the work Metacheck asks of a model this is mostly wasted: the questions are ones of reading and pattern-matching over material the prompt already supplies (name this variable’s label, list the scales in these sentences, group these files by study), not arithmetic, multi-step inference, or planning. Those extra tokens also come out of the same budget as the visible answer, which is a confirmed cause of truncated structured responses on <code>gpt-oss</code> models via Groq. Low reasoning effort is therefore the right default for this package rather than a compromise on quality.</p>
 <p>Set it with <code>llm_reasoning()</code>, which accepts <code>"low"</code>, <code>"medium"</code>, <code>"high"</code> or <code>"none"</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_reasoning</span><span class="op">(</span><span class="op">)</span>        <span class="co"># read the current setting</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_reasoning</span><span class="op">(</span><span class="op">)</span>        <span class="co"># read the current setting</span></span>
 <span><span class="fu">llm_reasoning</span><span class="op">(</span><span class="st">"low"</span><span class="op">)</span>   <span class="co"># the recommended default</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>There is no single reasoning switch that works across providers, so Metacheck translates this one setting into whatever the model family actually understands:</p>

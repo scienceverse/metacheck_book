@@ -1005,7 +1005,7 @@ Note
 <th style="text-align: right;">task_paper_only_n</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td style="text-align: left;">a11d474a816dda</td>
+<td style="text-align: left;">79baf4aec1d96e</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">1</td>
@@ -1100,6 +1100,7 @@ Note
 <span>           local_path <span class="op">=</span> <span class="va">repo</span>, local_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The <code>codebook_max_calls</code> argument (default <code>40</code>) caps how many LLM calls a single tier will make — the number of text blocks parsed from one unstructured codebook file, and the number of distinct survey layouts sent for scale identification (only with <code>extract_scales = TRUE</code>, see below). If a tier would need more than this, it is skipped rather than truncated, and the report says how many were needed; raise <code>codebook_max_calls</code> to include them.</p>
+<p>From version 0.6.0.27 you can turn the model on for this module alone, with <code>module_run(paper, "codebook_check", llm = TRUE)</code> while <code>llm_use()</code> is off, or off for this module alone with <code>llm = FALSE</code> (see <a href="../chapters/llms.html#sec-llm-argument">One module at a time</a>). From that version the model is also no longer asked to <em>find</em> scales (which instruments the paper names, which columns belong to them, and scales made up from the columns): in a test on 80 deposits with 223 scales, the model found 73% of the scales with 77% of its sets correct, against 76% and 80% for the rules. The model still names the scales the rules found, reads codebooks written as plain text, and matches columns to codebook entries.</p>
 <p>See the <a href="../chapters/llms.html">LLMs</a> chapter for model configuration.</p>
 </section><section id="identifying-psychometric-scales" class="level2" data-number="31.11"><h2 data-number="31.11" class="anchored" data-anchor-id="identifying-psychometric-scales">
 <span class="header-section-number">31.11</span> Identifying psychometric scales</h2>

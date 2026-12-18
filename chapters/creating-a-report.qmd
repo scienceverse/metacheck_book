@@ -294,6 +294,7 @@ A few rules make this easier to get right:
 - **You only list the modules that need arguments.** Modules you do not mention in `args` run with their defaults, even if they are in `modules`. So a module taking no special settings (like `stat_p_exact`) never needs an entry.
 - **The names must match the module names** in your `modules` vector. A mismatched name (a typo, or a module not actually being run) is silently ignored — its settings simply have no effect.
 - **Each value is itself a list**, even when there is a single argument: `power = list(seed = 123)`, not `power = 123`.
+- **Every module takes `llm`** (from version 0.6.0.27), which says whether that module may use a language model: `power = list(llm = TRUE)` lets the power check use the model while `llm_use()` is off for the others. See [One module at a time](llms.qmd#sec-llm-argument).
 
 Putting it together, here is a complete report that runs four modules, two of them with custom settings and two with their defaults:
 
