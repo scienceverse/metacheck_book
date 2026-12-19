@@ -496,7 +496,7 @@ In 600 papers read from publisher XML, supplementary files were listed for 94% o
 
 - `data_classify_files()` labels each file's `data_type` (data, code, documentation, materials, output, or unknown) from its name/path/extension;
 - `.data_doc_role()` further labels documentation-type files (`readme`, `license`, `codebook`, …);
-- `data_group_llm()` assigns each file to a study `group`, using deterministic path/repo-split rules first and falling back to an LLM (`llm_use(TRUE)`) only when those are ambiguous — see the [LLMs](llms.qmd) chapter. From version 0.6.0.27 the LLM is no longer asked: the rules place every file, and `repo_check` makes no requests to a language model. Root-level files that are collection-wide by nature (a top-level README, `ro-crate-metadata.json`, or LICENSE) are excluded from grouping, since they don't belong to any one study.
+- `data_group_llm()` assigns each file to a study `group`, using deterministic path/repo-split rules first and falling back to an LLM (`llm_use(TRUE)`) only when those are ambiguous — see the [LLMs](llms.qmd) chapter. From version 0.6.0.29 the LLM is no longer asked: the rules place every file, and `repo_check` makes no requests to a language model. Root-level files that are collection-wide by nature (a top-level README, `ro-crate-metadata.json`, or LICENSE) are excluded from grouping, since they don't belong to any one study.
 
 This pass is **preliminary**: `repo_check` never downloads file contents (except where a platform's own listing call requires it, like ResearchBox), so it classifies from names and paths only. [data_check](mod-data-check.qmd) reclassifies afterwards using file *contents* too, and its classification is authoritative for where a file is placed in a paper's structure. `repo_check`'s own pass exists to power its own report — the file-naming check, the classification dropdown, and the study/repository mismatch check below.
 
@@ -843,7 +843,7 @@ module_run(paper, "repo_check",
            cache = TRUE)             # keep listings between sessions, and go on with a cut OSF listing
 ```
 
-`model` and `params` are passed through to `data_group_llm()` for study grouping, and only take effect when `llm_use(TRUE)` and the deterministic grouping rules cannot place a file. From version 0.6.0.27 they have no effect, because study grouping no longer asks a language model (see [Data Check](mod-data-check.qmd#using-an-llm)):
+`model` and `params` are passed through to `data_group_llm()` for study grouping, and only take effect when `llm_use(TRUE)` and the deterministic grouping rules cannot place a file. From version 0.6.0.29 they have no effect, because study grouping no longer asks a language model (see [Data Check](mod-data-check.qmd#using-an-llm)):
 
 ```{r}
 #| eval: false

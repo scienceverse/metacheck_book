@@ -58,7 +58,7 @@ module_run(paper, "power")   # also extracts structured details with the LLM
 
 ### One module at a time: the `llm` argument {#sec-llm-argument}
 
-From version 0.6.0.27, every module has the argument `llm`, which says whether that module may use the language model. Its default is `llm_use()`: a module copies the global switch unless you tell it otherwise. Code written before the argument existed therefore gives the same results, and `llm_use(TRUE)` still turns the model on in every module.
+From version 0.6.0.29, every module has the argument `llm`, which says whether that module may use the language model. Its default is `llm_use()`: a module copies the global switch unless you tell it otherwise. Code written before the argument existed therefore gives the same results, and `llm_use(TRUE)` still turns the model on in every module.
 
 Give `llm = TRUE` or `llm = FALSE` to set it for one module only:
 
@@ -119,7 +119,7 @@ Most modules do not call a language model at all. They have the argument too, so
 
 ::: callout-note
 ## Steps that no longer use the language model
-From version 0.6.0.27, a few steps that used to call the model are switched off, whatever `llm_use()` or `llm` says, because they added too little for the many requests they made. In `repo_check` and `data_check` these are assigning files to study groups, naming the type of files the rules could not name, and filling in what a column measures; these two modules now make no model requests at all. In `codebook_check` it is the steps that find scales. Naming the scales the rules found, reading a codebook written as plain text, and matching columns to codebook entries still use the model.
+From version 0.6.0.29, a few steps that used to call the model are switched off, whatever `llm_use()` or `llm` says, because they added too little for the many requests they made. In `repo_check` and `data_check` these are assigning files to study groups, naming the type of files the rules could not name, and filling in what a column measures; these two modules now make no model requests at all. In `codebook_check` it is the steps that find scales. Naming the scales the rules found, reading a codebook written as plain text, and matching columns to codebook entries still use the model.
 :::
 
 ## Choosing a model
