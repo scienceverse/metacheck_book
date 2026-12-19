@@ -2,14 +2,11 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.7.32">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta name="description" content="A guide to Metacheck, a module based tool written in R for checking scientific manuscripts and data repositories for best practices using text search, R code, and optional LLM queries.">
 <title>14&nbsp; Preregistration Check – The Metacheck Manual</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -73,10 +70,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-2ba038287b8416a85275a829d41e9991.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e213907d80a3acd4acc862866dd0caf4.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-e86f8a212565eb69fb543cc01c7f280b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-36d7debfed8917925b7fbdf8e2a50d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -122,7 +119,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- sidebar -->
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
       <a href="../index.html" class="sidebar-logo-link">
-      <img src="https://www.scienceverse.org/metacheck/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="https://www.scienceverse.org/metacheck/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+      <img src="https://www.scienceverse.org/metacheck/logo.png" alt="" class="sidebar-logo py-0 d-lg-inline d-none"></a>
     <div class="sidebar-title mb-0 py-0">
       <a href="../">The Metacheck Manual</a> 
         <div class="sidebar-tools-main">
@@ -490,12 +487,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
 <li><a href="#what-it-checks" id="toc-what-it-checks" class="nav-link active" data-scroll-target="#what-it-checks"><span class="header-section-number">14.1</span> What it checks</a></li>
-  <li><a href="#aspredicted-and-the-researchbox-key" id="toc-aspredicted-and-the-researchbox-key" class="nav-link" data-scroll-target="#aspredicted-and-the-researchbox-key"><span class="header-section-number">14.2</span> AsPredicted and the ResearchBox key</a></li>
-  <li><a href="#running-the-module" id="toc-running-the-module" class="nav-link" data-scroll-target="#running-the-module"><span class="header-section-number">14.3</span> Running the module</a></li>
-  <li><a href="#reading-a-single-preregistrations-contents" id="toc-reading-a-single-preregistrations-contents" class="nav-link" data-scroll-target="#reading-a-single-preregistrations-contents"><span class="header-section-number">14.4</span> Reading a single preregistration’s contents</a></li>
-  <li><a href="#projects-open-ended-registrations-and-what-the-article-says" id="toc-projects-open-ended-registrations-and-what-the-article-says" class="nav-link" data-scroll-target="#projects-open-ended-registrations-and-what-the-article-says"><span class="header-section-number">14.5</span> Projects, Open-Ended Registrations, and what the article says</a></li>
-  <li><a href="#options-and-limitations" id="toc-options-and-limitations" class="nav-link" data-scroll-target="#options-and-limitations"><span class="header-section-number">14.6</span> Options and limitations</a></li>
-  <li><a href="#notes" id="toc-notes" class="nav-link" data-scroll-target="#notes"><span class="header-section-number">14.7</span> Notes</a></li>
+  <li><a href="#which-registries" id="toc-which-registries" class="nav-link" data-scroll-target="#which-registries"><span class="header-section-number">14.2</span> Which registries</a></li>
+  <li><a href="#aspredicted-and-the-researchbox-key" id="toc-aspredicted-and-the-researchbox-key" class="nav-link" data-scroll-target="#aspredicted-and-the-researchbox-key"><span class="header-section-number">14.3</span> AsPredicted and the ResearchBox key</a></li>
+  <li><a href="#running-the-module" id="toc-running-the-module" class="nav-link" data-scroll-target="#running-the-module"><span class="header-section-number">14.4</span> Running the module</a></li>
+  <li><a href="#reading-a-single-preregistrations-contents" id="toc-reading-a-single-preregistrations-contents" class="nav-link" data-scroll-target="#reading-a-single-preregistrations-contents"><span class="header-section-number">14.5</span> Reading a single preregistration’s contents</a></li>
+  <li>
+<a href="#registrations-in-other-registries" id="toc-registrations-in-other-registries" class="nav-link" data-scroll-target="#registrations-in-other-registries"><span class="header-section-number">14.6</span> Registrations in other registries</a>
+  <ul class="collapse">
+<li><a href="#finding-the-numbers" id="toc-finding-the-numbers" class="nav-link" data-scroll-target="#finding-the-numbers"><span class="header-section-number">14.6.1</span> Finding the numbers</a></li>
+  <li><a href="#what-the-module-reports" id="toc-what-the-module-reports" class="nav-link" data-scroll-target="#what-the-module-reports"><span class="header-section-number">14.6.2</span> What the module reports</a></li>
+  <li><a href="#registered-before-the-study-started" id="toc-registered-before-the-study-started" class="nav-link" data-scroll-target="#registered-before-the-study-started"><span class="header-section-number">14.6.3</span> Registered before the study started?</a></li>
+  <li><a href="#the-fields" id="toc-the-fields" class="nav-link" data-scroll-target="#the-fields"><span class="header-section-number">14.6.4</span> The fields</a></li>
+  <li><a href="#what-each-registry-adds" id="toc-what-each-registry-adds" class="nav-link" data-scroll-target="#what-each-registry-adds"><span class="header-section-number">14.6.5</span> What each registry adds</a></li>
+  <li><a href="#reading-registrations-yourself" id="toc-reading-registrations-yourself" class="nav-link" data-scroll-target="#reading-registrations-yourself"><span class="header-section-number">14.6.6</span> Reading registrations yourself</a></li>
+  <li><a href="#sec-prereg-requests" id="toc-sec-prereg-requests" class="nav-link" data-scroll-target="#sec-prereg-requests"><span class="header-section-number">14.6.7</span> Fewer requests</a></li>
+  </ul>
+</li>
+  <li><a href="#projects-open-ended-registrations-and-what-the-article-says" id="toc-projects-open-ended-registrations-and-what-the-article-says" class="nav-link" data-scroll-target="#projects-open-ended-registrations-and-what-the-article-says"><span class="header-section-number">14.7</span> Projects, Open-Ended Registrations, and what the article says</a></li>
+  <li><a href="#options-and-limitations" id="toc-options-and-limitations" class="nav-link" data-scroll-target="#options-and-limitations"><span class="header-section-number">14.8</span> Options and limitations</a></li>
+  <li>
+<a href="#sec-registry-snapshots" id="toc-sec-registry-snapshots" class="nav-link" data-scroll-target="#sec-registry-snapshots"><span class="header-section-number">14.9</span> The registry snapshots</a>
+  <ul class="collapse">
+<li><a href="#why" id="toc-why" class="nav-link" data-scroll-target="#why"><span class="header-section-number">14.9.1</span> Why</a></li>
+  <li><a href="#what-is-in-it" id="toc-what-is-in-it" class="nav-link" data-scroll-target="#what-is-in-it"><span class="header-section-number">14.9.2</span> What is in it</a></li>
+  <li><a href="#how-it-is-organised" id="toc-how-it-is-organised" class="nav-link" data-scroll-target="#how-it-is-organised"><span class="header-section-number">14.9.3</span> How it is organised</a></li>
+  <li><a href="#using-it-from-metacheck" id="toc-using-it-from-metacheck" class="nav-link" data-scroll-target="#using-it-from-metacheck"><span class="header-section-number">14.9.4</span> Using it from metacheck</a></li>
+  <li><a href="#using-it-yourself" id="toc-using-it-yourself" class="nav-link" data-scroll-target="#using-it-yourself"><span class="header-section-number">14.9.5</span> Using it yourself</a></li>
+  <li><a href="#updates-hosting-and-credit" id="toc-updates-hosting-and-credit" class="nav-link" data-scroll-target="#updates-hosting-and-credit"><span class="header-section-number">14.9.6</span> Updates, hosting and credit</a></li>
+  </ul>
+</li>
+  <li><a href="#notes" id="toc-notes" class="nav-link" data-scroll-target="#notes"><span class="header-section-number">14.10</span> Notes</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/mod-prereg-check.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
@@ -518,7 +539,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 </header><section id="what-it-checks" class="level2" data-number="14.1"><h2 data-number="14.1" class="anchored" data-anchor-id="what-it-checks">
 <span class="header-section-number">14.1</span> What it checks</h2>
-<p>The <code>prereg_check</code> module finds links to <strong>preregistrations</strong> on the OSF and AsPredicted in the manuscript, retrieves the preregistration text, and organises its contents into a single standardised template. This makes it much easier for a reviewer to compare what was preregistered against what the manuscript reports.</p>
+<p>The <code>prereg_check</code> module finds the <strong>registrations</strong> of the study that a paper reports, reads what was registered, and puts it next to the paper, so a reviewer can compare what was planned with what was done.</p>
+<p>A study can be registered in many places. Psychologists often preregister on the OSF or AsPredicted; clinical trials are registered on ClinicalTrials.gov, in one of the WHO’s national registries, or in the EU’s registers; systematic reviews on PROSPERO or INPLASY; economics experiments on the AEA RCT Registry; animal studies on PreclinicalTrials.eu or the Animal Study Registry. <code>prereg_check</code> handles all of these:</p>
+<ul>
+<li>It finds links to <strong>OSF and AsPredicted</strong> preregistrations, reads them, and organises their answers into one standard template (sample size, hypotheses, analysis plan, stopping rule, exclusion criteria, and so on).</li>
+<li>From version 0.6.0.26, it also finds the <strong>registration numbers of 35 other registries</strong> in the text and the links of the paper (such as <code>NCT04582994</code>, <code>ISRCTN12345678</code> or <code>CRD42020123456</code>), decides for each whether it is the study’s own registration or a trial the paper only mentions, and <strong>reads the registration</strong> from the registry: when it was registered, when the study started, the planned sample size, the primary outcomes, and more.</li>
+<li>It says whether each registration was made <strong>before the study started</strong>, which is the point of registering. A registration made after the start makes the check yellow.</li>
+</ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -529,49 +556,142 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This module makes <strong>live network calls</strong> to the OSF and AsPredicted to retrieve preregistration content. You need an internet connection to run the code below. (When this book is built, these calls run against the live services.)</p>
+<p>This module makes <strong>live network calls</strong> to the OSF, AsPredicted and the study registries to retrieve the registrations. You need an internet connection to run the code below. (When this book is built, these calls run against the live services.)</p>
 </div>
 </div>
-</section><section id="aspredicted-and-the-researchbox-key" class="level2" data-number="14.2"><h2 data-number="14.2" class="anchored" data-anchor-id="aspredicted-and-the-researchbox-key">
-<span class="header-section-number">14.2</span> AsPredicted and the ResearchBox key</h2>
+</section><section id="which-registries" class="level2" data-number="14.2"><h2 data-number="14.2" class="anchored" data-anchor-id="which-registries">
+<span class="header-section-number">14.2</span> Which registries</h2>
+<p>The table lists the registries whose registrations <code>prereg_check</code> reads, and how. Metacheck is built to ask each registry as little as possible (see <a href="#sec-prereg-requests">Fewer requests</a>).</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th>Registry</th>
+<th>Studies</th>
+<th>Numbers look like</th>
+<th>How metacheck reads it</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>OSF Registries</td>
+<td>preregistrations of all kinds</td>
+<td><code>osf.io/abc12</code></td>
+<td>the OSF’s API</td>
+</tr>
+<tr class="even">
+<td>AsPredicted</td>
+<td>preregistrations</td>
+<td><code>aspredicted.org/abc_def</code></td>
+<td>ResearchBox’s API with a key, otherwise the web page</td>
+</tr>
+<tr class="odd">
+<td>ClinicalTrials.gov</td>
+<td>clinical trials, observational studies</td>
+<td><code>NCT04582994</code></td>
+<td>the <a href="#sec-registry-snapshots">registry snapshot</a>, otherwise its API, up to 100 registrations in one request</td>
+</tr>
+<tr class="even">
+<td>ISRCTN</td>
+<td>clinical trials, health research</td>
+<td><code>ISRCTN12345678</code></td>
+<td>its API, up to 40 in one request</td>
+</tr>
+<tr class="odd">
+<td>EU Clinical Trials Register (EudraCT)</td>
+<td>EU trials of 2004 to 2023</td>
+<td><code>2004-001234-12</code></td>
+<td>its full-text download, up to 5 in one request</td>
+</tr>
+<tr class="even">
+<td>CTIS</td>
+<td>EU trials since 2023</td>
+<td><code>2023-501234-12-00</code></td>
+<td>its public API, one request each</td>
+</tr>
+<tr class="odd">
+<td>DRKS</td>
+<td>German clinical trials</td>
+<td><code>DRKS00012345</code></td>
+<td>the public page, one every 10 seconds, as DRKS asks</td>
+</tr>
+<tr class="even">
+<td>PROSPERO</td>
+<td>systematic reviews</td>
+<td><code>CRD42020123456</code></td>
+<td>the API of its public pages, with CRD’s consent, one request each</td>
+</tr>
+<tr class="odd">
+<td>INPLASY</td>
+<td>systematic reviews</td>
+<td><code>INPLASY202050001</code></td>
+<td>the protocol’s PDF</td>
+</tr>
+<tr class="even">
+<td>AEA RCT Registry</td>
+<td>economics and social science trials</td>
+<td><code>AEARCTR-0001234</code></td>
+<td>the public page, one request each</td>
+</tr>
+<tr class="odd">
+<td>PreclinicalTrials.eu</td>
+<td>animal studies</td>
+<td><code>PCTE0000405</code></td>
+<td>its API: all protocols in one request per session</td>
+</tr>
+<tr class="even">
+<td>Animal Study Registry</td>
+<td>animal studies</td>
+<td><code>10.17590/asr.0000123</code></td>
+<td>the DataCite metadata of its DOIs, up to 50 in one request</td>
+</tr>
+<tr class="odd">
+<td>The other registries of the WHO network</td>
+<td>clinical trials</td>
+<td>see below</td>
+<td>a snapshot of the WHO ICTRP, online or on your computer; no requests to the registries</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>WHO International Clinical Trials Registry Platform</strong> (ICTRP) collects the registrations of the WHO’s primary registries in one data set. Through it, metacheck reads the Australian New Zealand registry (ANZCTR, <code>ACTRN12618000123456</code>), the Chinese registry (ChiCTR, <code>ChiCTR2000029308</code>), the Indian registry (CTRI, <code>CTRI/2020/05/025013</code>), the Japanese registries (jRCT, UMIN, JapicCTI, JMACCT), the Pan African registry (PACTR, <code>PACTR201812804455281</code>), the Iranian registry (IRCT), the Korean registry (CRiS, <code>KCT0001234</code>), the Dutch registers (NTR, <code>NL7254</code>, <code>NL-OMON12345</code>), the Brazilian, Cuban, Peruvian, Thai, Sri Lankan and Lebanese registries, and the International Traditional Medicine registry. Many of these registries cannot be read automatically from their own websites, or ask automated tools not to, so the ICTRP is the way to reach them.</p>
+<p>The numbers of a few more registries are found and named in the report, with a link to the record, but their content is not read: the HKU Clinical Trials Registry, the EU PAS Register, the WHO Universal Trial Number, the Research Registry, EGAP and RIDIE.</p>
+</section><section id="aspredicted-and-the-researchbox-key" class="level2" data-number="14.3"><h2 data-number="14.3" class="anchored" data-anchor-id="aspredicted-and-the-researchbox-key">
+<span class="header-section-number">14.3</span> AsPredicted and the ResearchBox key</h2>
 <p>Metacheck reads the OSF’s preregistrations through the OSF’s API. It reads an AsPredicted preregistration through ResearchBox’s API when a ResearchBox API key is set, with one request for each preregistration. Without a key, or when the API fails, it reads the preregistration’s web page on AsPredicted. AsPredicted asks for a captcha after several pages, and after that no more pages are read, so a paper set with many AsPredicted links needs the key. Make a key at <a href="https://researchbox.org/api" class="uri">https://researchbox.org/api</a> and set it with <code>rbox_token()</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">rbox_token</span><span class="op">(</span><span class="st">"your-researchbox-key"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">rbox_token</span><span class="op">(</span><span class="st">"your-researchbox-key"</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Without a key, the report says that the AsPredicted preregistrations were read from the web pages, and how to set a key. ResearchBox allows 200 AsPredicted preregistrations a day for each key. On the website, you can enter your own key under “Your own API keys”. <a href="../chapters/repository-tokens.html">Getting API Tokens</a> explains the keys of the other services.</p>
 <p>AsPredicted’s form has had several versions. Metacheck finds each answer by the wording of its question, so it also reads version 1.05, which asks about secondary analyses (in the column <code>exploratory_analyses</code>) where version 2.00 asks about outliers.</p>
-</section><section id="running-the-module" class="level2" data-number="14.3"><h2 data-number="14.3" class="anchored" data-anchor-id="running-the-module">
-<span class="header-section-number">14.3</span> Running the module</h2>
+</section><section id="running-the-module" class="level2" data-number="14.4"><h2 data-number="14.4" class="anchored" data-anchor-id="running-the-module">
+<span class="header-section-number">14.4</span> Running the module</h2>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Without R
+Without R
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This module also runs on <a href="https://metacheckserve.metacheck.src.surf-hosted.nl/">Metacheck’s website</a>: upload a paper under <em>Run Metacheck on a Paper</em>, and tick it under <em>Checks</em> (it is not one of the default checks, because it contacts an online service). The <a href="../chapters/get-started.html#docker-installation">Docker installation</a> offers the same website on your own computer. The website runs the module with its default settings; to change them, run it in R as below.</p>
+<p>This module also runs on <a href="https://metacheckserve.metacheck.src.surf-hosted.nl/">Metacheck’s website</a>: upload a paper under <em>Run Metacheck on a Paper</em>, and tick it under <em>Checks</em> (it is not one of the default checks, because it contacts online services). The <a href="../chapters/get-started.html#docker-installation">Docker installation</a> offers the same website on your own computer. The website runs the module with its default settings; to change them, run it in R as below.</p>
 </div>
 </div>
-<p><code>demopaper()</code> links to two preregistrations, so it is a good example.</p>
+<p><code>demopaper()</code> links to two preregistrations on the OSF, so it is a good example.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="fu">demopaper</span><span class="op">(</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="fu">demopaper</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">mo</span> <span class="op">&lt;-</span> <span class="fu">module_run</span><span class="op">(</span><span class="va">paper</span>, <span class="st">"prereg_check"</span><span class="op">)</span></span>
-<span><span class="va">mo</span><span class="op">$</span><span class="va">traffic_light</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="va">mo</span><span class="op">$</span><span class="va">traffic_light</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt; [1] "info"</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span><span class="op">$</span><span class="va">summary_text</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span><span class="op">$</span><span class="va">summary_text</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt; [1] "We found 2 preregistrations. 1 registration link could not be accessed (private, embargoed, or withdrawn)."</code></pre>
 </div>
 </div>
-<p>The <code>table</code> has one row per preregistration, with the template fields organised into columns. Here are a few of them:</p>
+<p>The <code>table</code> has one row per OSF or AsPredicted preregistration, with the template fields organised into columns. Here are a few of them:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span><span class="op">$</span><span class="va">table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"template_name"</span>, <span class="st">"title"</span>, <span class="st">"id"</span>, <span class="st">"sample_size"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span><span class="op">$</span><span class="va">table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"template_name"</span>, <span class="st">"title"</span>, <span class="st">"id"</span>, <span class="st">"sample_size"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
@@ -605,7 +725,7 @@ Note
 </div>
 <p>The full set of fields the module standardises includes the study design, hypotheses, sample-size rationale, stopping rule, variables, statistical tests, inference criteria, and exclusion criteria:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">mo</span><span class="op">$</span><span class="va">table</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">mo</span><span class="op">$</span><span class="va">table</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt;  [1] "template_name"              "title"                     
 #&gt;  [3] "id"                         "link"                      
@@ -626,13 +746,13 @@ Note
 #&gt; [33] "counted"</code></pre>
 </div>
 </div>
-</section><section id="reading-a-single-preregistrations-contents" class="level2" data-number="14.4"><h2 data-number="14.4" class="anchored" data-anchor-id="reading-a-single-preregistrations-contents">
-<span class="header-section-number">14.4</span> Reading a single preregistration’s contents</h2>
+</section><section id="reading-a-single-preregistrations-contents" class="level2" data-number="14.5"><h2 data-number="14.5" class="anchored" data-anchor-id="reading-a-single-preregistrations-contents">
+<span class="header-section-number">14.5</span> Reading a single preregistration’s contents</h2>
 <p>Because each preregistration becomes a row, you can inspect one in detail by transposing it:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">prereg</span> <span class="op">&lt;-</span> <span class="va">mo</span><span class="op">$</span><span class="va">table</span><span class="op">[</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"template_name"</span>, <span class="st">"sample_size"</span>, <span class="st">"statistical_tests"</span>, <span class="st">"data_exclusion_criteria"</span><span class="op">)</span><span class="op">]</span></span>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">prereg</span> <span class="op">&lt;-</span> <span class="va">mo</span><span class="op">$</span><span class="va">table</span><span class="op">[</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"template_name"</span>, <span class="st">"sample_size"</span>, <span class="st">"statistical_tests"</span>, <span class="st">"data_exclusion_criteria"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">prereg</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
@@ -660,18 +780,269 @@ Note
 </table>
 </div>
 </div>
-</section><section id="projects-open-ended-registrations-and-what-the-article-says" class="level2" data-number="14.5"><h2 data-number="14.5" class="anchored" data-anchor-id="projects-open-ended-registrations-and-what-the-article-says">
-<span class="header-section-number">14.5</span> Projects, Open-Ended Registrations, and what the article says</h2>
+</section><section id="registrations-in-other-registries" class="level2" data-number="14.6"><h2 data-number="14.6" class="anchored" data-anchor-id="registrations-in-other-registries">
+<span class="header-section-number">14.6</span> Registrations in other registries</h2>
+<section id="finding-the-numbers" class="level3" data-number="14.6.1"><h3 data-number="14.6.1" class="anchored" data-anchor-id="finding-the-numbers">
+<span class="header-section-number">14.6.1</span> Finding the numbers</h3>
+<p><code>registration_ids()</code> finds the registration numbers in a paper’s text and links. The forms of the numbers are in a table that comes with metacheck (<code>inst/extdata/prereg_registries.tsv</code>): 36 forms of number and 9 forms of link to a registry’s record, such as <code>chictr.org.cn/showproj.aspx?proj=40996</code> or PROSPERO’s <code>display_record.php?RecordID=88609</code>. A number whose form alone is too general (EudraCT’s <code>2004-001234-12</code>, “NL” and four digits, EGAP’s dates) counts only when the sentence or link names its registry.</p>
+<p>Each number gets a <code>role</code>. A paper often names trials besides its own: an earlier trial, or the trials a review included. A number is a <code>"registration"</code> when its sentence speaks of registration (“The trial was registered at ClinicalTrials.gov (NCT04582994)”), describes the paper’s own study, or holds little besides the number, as in a “Trial registration” line. Otherwise it is <code>"mentioned"</code>.</p>
+<div class="cell">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">paper</span> <span class="op">&lt;-</span> <span class="fu">test_paper</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"The trial was registered at ClinicalTrials.gov (NCT04582994)."</span>,</span>
+<span>  <span class="st">"Our design follows an earlier trial (NCT00000102) that found no effect."</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">registration_ids</span><span class="op">(</span><span class="va">paper</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"registry_name"</span>, <span class="st">"id"</span>, <span class="st">"role"</span>, <span class="st">"read_via"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">registry_name</th>
+<th style="text-align: left;">id</th>
+<th style="text-align: left;">role</th>
+<th style="text-align: left;">read_via</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ClinicalTrials.gov</td>
+<td style="text-align: left;">NCT04582994</td>
+<td style="text-align: left;">registration</td>
+<td style="text-align: left;">ctgov</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ClinicalTrials.gov</td>
+<td style="text-align: left;">NCT00000102</td>
+<td style="text-align: left;">mentioned</td>
+<td style="text-align: left;">ctgov</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><code>read_via</code> says which reader reads the registration: <code>ctgov</code> for ClinicalTrials.gov, <code>ictrp</code> for the registries read through the WHO ICTRP, <code>none</code> for the registries whose content is not read.</p>
+</section><section id="what-the-module-reports" class="level3" data-number="14.6.2"><h3 data-number="14.6.2" class="anchored" data-anchor-id="what-the-module-reports">
+<span class="header-section-number">14.6.2</span> What the module reports</h3>
+<p>The study’s own registrations are read; the trials the paper only mentions are listed in a collapsed section of the report, and are not read or counted.</p>
+<div class="cell">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span> <span class="op">&lt;-</span> <span class="fu">module_run</span><span class="op">(</span><span class="va">paper</span>, <span class="st">"prereg_check"</span><span class="op">)</span></span>
+<span><span class="va">mo</span><span class="op">$</span><span class="va">traffic_light</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] "yellow"</code></pre>
+</div>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span><span class="op">$</span><span class="va">summary_text</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] "No OSF or AsPredicted preregistration links were found. We found 1 registration in other registries (ClinicalTrials.gov). 1 was registered after the study started."</code></pre>
+</div>
+</div>
+<p>The light is yellow because this trial was registered 611 days after it started. For each registration that was read, the report shows when it was registered and when the study started, whether it was registered before the start, the sample size, and the primary outcomes, with a link to the record. The module returns all numbers it found as <code>registrations</code>, and the registrations it read as <code>registration_info</code>:</p>
+<div class="cell">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span><span class="op">$</span><span class="va">registration_info</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"date_registered"</span>, <span class="st">"date_start"</span>,</span>
+<span>                         <span class="st">"registered_prospectively"</span>, <span class="st">"days_registered_after_start"</span>,</span>
+<span>                         <span class="st">"sample_size"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 15%">
+<col style="width: 10%">
+<col style="width: 24%">
+<col style="width: 26%">
+<col style="width: 11%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">id</th>
+<th style="text-align: left;">date_registered</th>
+<th style="text-align: left;">date_start</th>
+<th style="text-align: left;">registered_prospectively</th>
+<th style="text-align: right;">days_registered_after_start</th>
+<th style="text-align: right;">sample_size</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;">NCT04582994</td>
+<td style="text-align: left;">2020-10-04</td>
+<td style="text-align: left;">2019-02-01</td>
+<td style="text-align: left;">FALSE</td>
+<td style="text-align: right;">611</td>
+<td style="text-align: right;">30</td>
+</tr></tbody>
+</table>
+</div>
+</div>
+<p>The summary table counts them: <code>registrations_other</code> (the study’s own registrations in other registries), <code>registration_ids</code> (their numbers), and <code>registered_after_start</code> (those registered after the study started):</p>
+<div class="cell">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span><span class="op">$</span><span class="va">summary_table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"registrations_other"</span>, <span class="st">"registration_ids"</span>, <span class="st">"registered_after_start"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: right;">registrations_other</th>
+<th style="text-align: left;">registration_ids</th>
+<th style="text-align: right;">registered_after_start</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">NCT04582994</td>
+<td style="text-align: right;">1</td>
+</tr></tbody>
+</table>
+</div>
+</div>
+</section><section id="registered-before-the-study-started" class="level3" data-number="14.6.3"><h3 data-number="14.6.3" class="anchored" data-anchor-id="registered-before-the-study-started">
+<span class="header-section-number">14.6.3</span> Registered before the study started?</h3>
+<p>The point of registering is to state the plan before the data exist. So for each registration metacheck compares the date it was registered with the date the study started, as the registry gives them, and gives <code>registered_prospectively</code> (<code>TRUE</code>, <code>FALSE</code>, or <code>NA</code> when one of the dates is missing) and <code>days_registered_after_start</code> (negative when it was registered before the start). When a registry gives only the month the study started, a registration in that month counts as before the start. A registration made after the start makes the check <strong>yellow</strong>, and the report says how many days after.</p>
+<p>What “the start” is differs per registry, and the report says which date it used: the start of the study on ClinicalTrials.gov, the start of recruitment on ISRCTN, the actual (or else planned) start on DRKS. For a systematic review on PROSPERO, metacheck uses PROSPERO’s own rule: a review counts as registered late when data extraction had started when its first version was submitted. The EU Clinical Trials Register gives no start date, so for EudraCT trials the report says that this cannot be told.</p>
+</section><section id="the-fields" class="level3" data-number="14.6.4"><h3 data-number="14.6.4" class="anchored" data-anchor-id="the-fields">
+<span class="header-section-number">14.6.4</span> The fields</h3>
+<p>Registries ask different questions in different words. Metacheck gives their answers in shared fields, so that a registration from any registry can be compared in the same way: <code>title</code>, <code>date_registered</code>, <code>date_start</code>, <code>study_type</code>, <code>research_questions</code>, <code>conditions</code>, <code>interventions</code>, <code>primary_outcomes</code>, <code>secondary_outcomes</code>, <code>sample_size</code>, <code>randomization</code>, <code>blinding</code>, <code>eligibility_criteria</code>, <code>ethics_approval</code>, <code>contact</code>, <code>secondary_ids</code> and others. Which item of a registry fills which field is in a second table that comes with metacheck, <code>inst/extdata/prereg_registry_fields.tsv</code>, which also notes the items a registry has no place for or does not make public (ClinicalTrials.gov, for example, asks for no hypothesis and no analysis plan).</p>
+<div class="cell">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fields</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.delim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"prereg_registry_fields.tsv"</span>, package <span class="op">=</span> <span class="st">"metacheck"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">fields</span><span class="op">[</span><span class="va">fields</span><span class="op">$</span><span class="va">registry</span> <span class="op">==</span> <span class="st">"ctgov"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"field"</span>, <span class="st">"label"</span>, <span class="st">"path"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">8</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 26%">
+<col style="width: 58%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">field</th>
+<th style="text-align: left;">label</th>
+<th style="text-align: left;">path</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">id</td>
+<td style="text-align: left;">NCT Number</td>
+<td style="text-align: left;">protocolSection.identificationModule.nctId</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">title</td>
+<td style="text-align: left;">Brief Title</td>
+<td style="text-align: left;">protocolSection.identificationModule.briefTitle</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">official_title</td>
+<td style="text-align: left;">Official Title</td>
+<td style="text-align: left;">protocolSection.identificationModule.officialTitle</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">acronym</td>
+<td style="text-align: left;">Acronym</td>
+<td style="text-align: left;">protocolSection.identificationModule.acronym</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">secondary_ids</td>
+<td style="text-align: left;">Secondary IDs</td>
+<td style="text-align: left;">protocolSection.identificationModule.secondaryIdInfos[].id</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sponsor</td>
+<td style="text-align: left;">Sponsor</td>
+<td style="text-align: left;">protocolSection.sponsorCollaboratorsModule.leadSponsor.name</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">status</td>
+<td style="text-align: left;">Overall Recruitment Status</td>
+<td style="text-align: left;">protocolSection.statusModule.overallStatus</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">date_registered</td>
+<td style="text-align: left;">Study First Submitted Date</td>
+<td style="text-align: left;">protocolSection.statusModule.studyFirstSubmitDate</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section><section id="what-each-registry-adds" class="level3" data-number="14.6.5"><h3 data-number="14.6.5" class="anchored" data-anchor-id="what-each-registry-adds">
+<span class="header-section-number">14.6.5</span> What each registry adds</h3>
+<p>Some registries keep more than the current version, and metacheck uses that:</p>
+<ul>
+<li>
+<strong>ClinicalTrials.gov</strong> gives the current version of a registration. A registration changed after the study started may differ from what was registered then; the report says so, and the history is on the registration’s page.</li>
+<li>
+<strong>ISRCTN</strong> keeps the earlier text of a changed item inside the item (“Current primary outcome measure as of 30/04/2024: … Previous primary outcome measure: …”). Metacheck gives the current text, and in <code>primary_outcomes_registered</code>, <code>research_questions_registered</code> and <code>changed_since_registration</code> what was registered first and what changed.</li>
+<li>
+<strong>PROSPERO</strong> keeps every version of a registration. Besides the current version, metacheck gives the review’s stage when it was registered (<code>review_stage_at_registration</code>, <code>data_extraction_started_at_registration</code>), the main outcomes as first registered, and <code>changed_since_registration</code>: the items whose text differs between the first and the current version. Of 107 PROSPERO registrations in PLOS Medicine and BMC Medicine papers, 72 had been changed after registration, 22 of them in their main outcomes.</li>
+<li>
+<strong>PreclinicalTrials.eu</strong> records each change, so metacheck gives what was registered (<code>research_questions_registered</code>, <code>primary_outcomes_registered</code>, <code>date_start_registered</code>) next to the current version.</li>
+<li>
+<strong>CTIS</strong> holds many trials that moved from EudraCT; their first submission to CTIS is the date of the move, not of the registration, so they get no timing, and their EudraCT number is given.</li>
+<li>
+<strong>The WHO ICTRP</strong> adds WHO’s own judgement of whether a trial was registered before it started (<code>prospective_who</code>), and the date WHO processed the data, which the report shows.</li>
+</ul></section><section id="reading-registrations-yourself" class="level3" data-number="14.6.6"><h3 data-number="14.6.6" class="anchored" data-anchor-id="reading-registrations-yourself">
+<span class="header-section-number">14.6.6</span> Reading registrations yourself</h3>
+<p>Each registry has its own function, which takes registration numbers or the table <code>registration_ids()</code> gives: <code>ctgov_info()</code>, <code>isrctn_info()</code>, <code>euctr_info()</code>, <code>ctis_info()</code>, <code>drks_info()</code>, <code>prospero_info()</code>, <code>inplasy_info()</code>, <code>aea_info()</code>, <code>pcte_info()</code>, <code>asr_info()</code> and <code>ictrp_info()</code>. Every number gives one row, in the order given, with <code>error</code> saying why a registration could not be read.</p>
+<div class="cell">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ct</span> <span class="op">&lt;-</span> <span class="fu">ctgov_info</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"NCT04582994"</span>, <span class="st">"NCT02008227"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ct</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"title"</span>, <span class="st">"date_registered"</span>, <span class="st">"date_start"</span>, <span class="st">"registered_prospectively"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 72%">
+<col style="width: 6%">
+<col style="width: 4%">
+<col style="width: 10%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">id</th>
+<th style="text-align: left;">title</th>
+<th style="text-align: left;">date_registered</th>
+<th style="text-align: left;">date_start</th>
+<th style="text-align: left;">registered_prospectively</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">NCT04582994</td>
+<td style="text-align: left;">The Role of Beta Oscillation in Mental Time Travel</td>
+<td style="text-align: left;">2020-10-04</td>
+<td style="text-align: left;">2019-02-01</td>
+<td style="text-align: left;">FALSE</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NCT02008227</td>
+<td style="text-align: left;">A Study of Atezolizumab Compared With Docetaxel in Participants With Locally Advanced or Metastatic Non-Small Cell Lung Cancer Who Have Failed Platinum-Containing Therapy</td>
+<td style="text-align: left;">2013-12-06</td>
+<td style="text-align: left;">2014-03-11</td>
+<td style="text-align: left;">TRUE</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><code>ictrp_info()</code> reads from a snapshot of the WHO ICTRP, without asking any registry. From version 0.6.0.31 it reads the online <a href="#sec-registry-snapshots">registry snapshots</a> by itself; before, and for work without internet, it reads a snapshot on your own computer, made with <code>data-raw/ictrp_snapshot.R</code>: set <code>options(metacheck.snapshot.dir)</code> to the folder that holds it. A trial is also found by a secondary id, so an old NTR number finds its NL-OMON record.</p>
+<div class="cell">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">ictrp_info</span><span class="op">(</span><span class="st">"PACTR202510891836729"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># or from a snapshot on your own computer</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.snapshot.dir <span class="op">=</span> <span class="st">"~/metacheck_snapshots"</span><span class="op">)</span></span>
+<span><span class="fu">ictrp_info</span><span class="op">(</span><span class="st">"PACTR202510891836729"</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="sec-prereg-requests" class="level3" data-number="14.6.7"><h3 data-number="14.6.7" class="anchored" data-anchor-id="sec-prereg-requests">
+<span class="header-section-number">14.6.7</span> Fewer requests</h3>
+<p>Registries are public services, often run on small budgets, so metacheck asks them as little as it can:</p>
+<ul>
+<li>Registrations are asked for <strong>in batches</strong> where the registry allows it (100 at a time on ClinicalTrials.gov, 40 on ISRCTN, all protocols of PreclinicalTrials.eu in one request).</li>
+<li>A registration read once is <strong>kept for the R session</strong>, so a paper set that cites the same trial many times asks for it once. With <code>cache = TRUE</code> it is also kept on disk between sessions (see <a href="../chapters/caching.html">Caching</a>).</li>
+<li>Before asking a registry, metacheck looks the number up in the <strong>registry snapshots</strong> (see the last section), when the arrow package is installed. Only registrations that are not in a snapshot, such as those registered since it was made, are asked from the registry.</li>
+<li>Where a registry asks automated tools to wait between requests (DRKS: 10 seconds), metacheck waits.</li>
+</ul>
+<p>All requests identify themselves as metacheck, with a link to its website.</p>
+</section></section><section id="projects-open-ended-registrations-and-what-the-article-says" class="level2" data-number="14.7"><h2 data-number="14.7" class="anchored" data-anchor-id="projects-open-ended-registrations-and-what-the-article-says">
+<span class="header-section-number">14.7</span> Projects, Open-Ended Registrations, and what the article says</h2>
 <p>Three things were added in Metacheck 0.5.2.</p>
 <p><strong>An article that links the project, not the registration.</strong> Authors often link the OSF project a registration was made from (“pre-registered on the Open Science Framework platform (https://osf.io/zgfc6/)”). The registrations made from a linked project are now read like a linked registration, and the report says that the article links the project; in the module’s table such a registration has <code>via_project</code>. When the sentence with the link says the study was registered and no registration was made from the project, the report says “The article says the study was registered, but the linked OSF page is a project, not a registration; a project can be changed after the fact”, and the light is yellow (<code>project_without_registration</code> in the summary table).</p>
 <p><strong>Open-Ended Registrations.</strong> The Open-Ended Registration is the OSF’s free-text template, which is also used to store a fixed copy of data or materials. It counts as a preregistration only when the article says, without denying it, that the study was preregistered, or when the sentence with the link says it was registered. Otherwise the report names it as an Open-Ended Registration that is not counted (<code>open_ended_not_counted</code>). Before, articles that state “the analyses were not preregistered” were reported with a preregistration. The module’s table keeps every registration that was read, with the column <code>counted</code>. A registration under a dedicated template counts as before.</p>
 <p><strong>What the article itself states.</strong> The summary table says whether the article states that the study was not preregistered (<code>not_preregistered</code>, with the sentence in <code>not_preregistered_statement</code>) and whether it is a Registered Report (<code>registered_report</code>: the article type of a publisher’s XML, or the title). The report quotes the statement, also when the article has no link:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo_not</span> <span class="op">&lt;-</span> <span class="fu">module_run</span><span class="op">(</span><span class="fu">test_paper</span><span class="op">(</span><span class="st">"The analyses in this study were not preregistered."</span><span class="op">)</span>,</span>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo_not</span> <span class="op">&lt;-</span> <span class="fu">module_run</span><span class="op">(</span><span class="fu">test_paper</span><span class="op">(</span><span class="st">"The analyses in this study were not preregistered."</span><span class="op">)</span>,</span>
 <span>                     <span class="st">"prereg_check"</span><span class="op">)</span></span>
 <span><span class="va">mo_not</span><span class="op">$</span><span class="va">summary_table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"not_preregistered"</span>, <span class="st">"not_preregistered_statement"</span>,</span>
 <span>                         <span class="st">"registered_report"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
@@ -693,28 +1064,170 @@ Note
 </div>
 </div>
 <p>The OSF is asked once for each linked id, and the answers are kept for the R session; <code>osf_cache_clear()</code> removes them.</p>
-</section><section id="options-and-limitations" class="level2" data-number="14.6"><h2 data-number="14.6" class="anchored" data-anchor-id="options-and-limitations">
-<span class="header-section-number">14.6</span> Options and limitations</h2>
-<p><code>prereg_check</code> takes the <code>paper</code> and one option, <code>cache</code>. With <code>cache = TRUE</code>, an AsPredicted preregistration that was read before is taken from the saved copy instead of being read again; it is <code>FALSE</code> by default, like Metacheck’s other caches (see <a href="../chapters/caching.html">Caching</a>).</p>
-<p>A link that could not be read, such as a private OSF registration or an AsPredicted page that did not answer, is named in the report with the reason. It does not count as a preregistration that was found. A link to AsPredicted’s home page is not looked up.</p>
+</section><section id="options-and-limitations" class="level2" data-number="14.8"><h2 data-number="14.8" class="anchored" data-anchor-id="options-and-limitations">
+<span class="header-section-number">14.8</span> Options and limitations</h2>
+<p><code>prereg_check</code> takes the <code>paper</code> and one option, <code>cache</code>. With <code>cache = TRUE</code>, a registration that was read before (from AsPredicted or one of the study registries) is taken from the saved copy instead of being read again; it is <code>FALSE</code> by default, like Metacheck’s other caches (see <a href="../chapters/caching.html">Caching</a>).</p>
+<p>A link or number that could not be read, such as a private OSF registration, an AsPredicted page that did not answer, or a trial number the registry does not know, is named in the report with the reason. It does not count as a registration that was found. A link to AsPredicted’s home page is not looked up.</p>
 <p>Since metacheck 0.4.4.27, the report tells apart two reasons why an OSF link could not be read. When the OSF refused the link or does not have it, the report says the registration “could not be accessed and may be private, embargoed, or withdrawn”. When the OSF did not answer at all (no internet connection, a server error, or too many requests in a short time), the report says that the link could not be checked, that it may be a registration, and that you can run the check again later or open the link yourself. The same holds for a registration whose details fail to load. Before, both cases were described as possibly private. The function <code>osf_type()</code> gives <code>"inaccessible"</code> for the first case and <code>"unreachable"</code> for the second.</p>
 <p>Since metacheck 0.4.4.35, an AsPredicted address that is broken over two lines with a hyphen (“aspre-dicted.org/BUC_HUQ”) is joined again when the paper is read, and <code>aspredicted_links()</code> finds AsPredicted addresses written in the text, as <code>osf_links()</code> does for the OSF:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">broken</span> <span class="op">&lt;-</span> <span class="fu">test_paper</span><span class="op">(</span><span class="st">"The study was preregistered at aspre-dicted.org/BUC_HUQ."</span><span class="op">)</span></span>
-<span><span class="fu">aspredicted_links</span><span class="op">(</span><span class="va">broken</span><span class="op">)</span><span class="op">$</span><span class="va">href</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">broken</span> <span class="op">&lt;-</span> <span class="fu">test_paper</span><span class="op">(</span><span class="st">"The study was preregistered at aspre-dicted.org/BUC_HUQ."</span><span class="op">)</span></span>
+<span><span class="fu">aspredicted_links</span><span class="op">(</span><span class="va">broken</span><span class="op">)</span><span class="op">$</span><span class="va">href</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt; [1] "https://aspredicted.org/BUC_HUQ"</code></pre>
 </div>
 </div>
 <p>The module <strong>cannot</strong> extract information from:</p>
 <ul>
-<li>unstructured preregistration templates (where everything is in one free-text field), or</li>
-<li>preregistrations stored as uploaded text documents on the OSF rather than in the structured form.</li>
+<li>unstructured preregistration templates (where everything is in one free-text field),</li>
+<li>preregistrations stored as uploaded text documents on the OSF rather than in the structured form,</li>
+<li>the registrations of the HKU Clinical Trials Registry, the EU PAS Register, the Research Registry, EGAP and RIDIE, which are named with a link but not read, and links to a record of ANZCTR, ChiCTR, CTRI, UMIN or IRCT by its record number rather than its registration number.</li>
 </ul>
+<p>A registry’s dates are taken as the registry gives them. Whether a study was registered before it started depends on the start date the researchers entered, which can be a planned date, and on the registry’s own rules for what counts as the start.</p>
 <p>For the details of which OSF registration templates exist and how they are identified, see the <a href="../chapters/osf-schemas.html">OSF Registration Schemas</a> chapter.</p>
-</section><section id="notes" class="level2" data-number="14.7"><h2 data-number="14.7" class="anchored" data-anchor-id="notes">
-<span class="header-section-number">14.7</span> Notes</h2>
-<p>If you want Metacheck to support additional preregistration platforms, reach out to the development team.</p>
+</section><section id="sec-registry-snapshots" class="level2" data-number="14.9"><h2 data-number="14.9" class="anchored" data-anchor-id="sec-registry-snapshots">
+<span class="header-section-number">14.9</span> The registry snapshots</h2>
+<p>To check registrations at scale, and to let others do the same without putting load on the registries, the Scienceverse team keeps <strong>copies of whole registries</strong>: every registration of ClinicalTrials.gov, the WHO ICTRP, PROSPERO and the OSF, in one common structure, updated every month, and free to download. They are published in the <a href="https://github.com/scienceverse/snapshots">scienceverse/snapshots</a> repository, under <code>registries/</code>. Metacheck reads them by itself; this section describes what is in them, so you can use them for your own work.</p>
+<section id="why" class="level3" data-number="14.9.1"><h3 data-number="14.9.1" class="anchored" data-anchor-id="why">
+<span class="header-section-number">14.9.1</span> Why</h3>
+<p>Study registries are among the most important public resources in science: they are how anyone can check whether a published study did what it planned. Yet most of them are hard to use at scale. Some have no API; some limit what may be downloaded, or ask automated tools to stay away; and those that do have an API are built for looking up one registration at a time, not for checking thousands of papers, or for research on registration itself. Every tool that checks papers then asks the registries the same questions over and over again.</p>
+<p>A snapshot turns this around: the registry is downloaded once, carefully and with the registry’s consent where needed, and everyone reads the copy. The copy is organised so that a single registration can be looked up by downloading one small file, while the whole registry can still be analysed in one go. Records from different registries share the same columns, so a trial on ClinicalTrials.gov and one in the Chinese registry can be compared directly.</p>
+</section><section id="what-is-in-it" class="level3" data-number="14.9.2"><h3 data-number="14.9.2" class="anchored" data-anchor-id="what-is-in-it">
+<span class="header-section-number">14.9.2</span> What is in it</h3>
+<table class="caption-top table">
+<thead><tr class="header">
+<th>Source</th>
+<th>Registrations</th>
+<th>Covers</th>
+<th>How it was collected</th>
+<th>Terms</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://clinicaltrials.gov/">ClinicalTrials.gov</a></td>
+<td>about 617,000 studies</td>
+<td>every study on ClinicalTrials.gov, current version</td>
+<td>its public API, 1,000 studies per request (about an hour)</td>
+<td>public domain (US government work)</td>
+</tr>
+<tr class="even">
+<td><a href="https://trialsearch.who.int/">WHO ICTRP</a></td>
+<td>about 496,500 trials of 16 registries (of ICTRP’s 1.19 million)</td>
+<td>the WHO’s primary registries: ANZCTR, ChiCTR, CTRI, jRCT, UMIN, PACTR, IRCT, CRiS, the Dutch registers and others (trials of ClinicalTrials.gov come from ClinicalTrials.gov itself; those of ISRCTN, EudraCT, DRKS and CTIS are left out, because metacheck reads these registries directly)</td>
+<td>the search portal’s XML export, by month of registration since 1999, with WHO’s consent</td>
+<td>credit WHO ICTRP, show the date WHO processed the data, keep the data current, no commercial use</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.crd.york.ac.uk/PROSPERO/">PROSPERO</a></td>
+<td>about 531,000 systematic reviews</td>
+<td>every published PROSPERO registration, with its stage at registration and what changed since</td>
+<td>the API of PROSPERO’s public pages, with CRD’s consent, one record at a time (about two days)</td>
+<td>published once CRD has confirmed that the data may be shared</td>
+</tr>
+<tr class="even">
+<td><a href="https://osf.io/registries">OSF Registries</a></td>
+<td>about 330,000 registrations</td>
+<td>every public registration on the OSF, with the answers to its template</td>
+<td>the OSF API, 100 registrations per request</td>
+<td>OSF terms of use; registrations remain their authors’ own, each with the licence on its page, if any</td>
+</tr>
+</tbody>
+</table>
+<p>Each registration has the same columns first: <code>id</code>, <code>registry</code>, <code>source</code>, <code>url</code>, <code>title</code>, <code>date_registered</code>, <code>date_start</code>, <code>registered_prospectively</code>, <code>days_registered_after_start</code>, <code>sample_size</code>, <code>primary_outcomes</code>, <code>secondary_outcomes</code>, <code>conditions</code>, <code>interventions</code>, <code>study_type</code>, <code>status</code>, <code>sponsor</code>, <code>countries</code>, <code>secondary_ids</code>, <code>date_last_update</code> and <code>snapshot_date</code>, empty where a source lacks the item. Each source’s other items follow: PROSPERO’s review stage and changes since registration, the WHO’s own judgement of whether a trial was registered prospectively, the answers of an OSF template as given (<code>responses_json</code>, with the wording of every template’s questions in <code>osf_questions.parquet</code>), and so on. The file <code>fields.tsv</code> lists which item of each source fills which column.</p>
+<p><strong>No personal contact information.</strong> The registries give the names and contact details of the people who registered or ran a study, and the OSF lists each registration’s authors. None of this is needed to study what was registered, and a public table of hundreds of thousands of names and e-mail addresses invites misuse, so the snapshots leave it out: columns about people (contacts, authors, contributors, ORCIDs, affiliations, who registered the study) are not in the files, answers about people in the OSF’s JSON are set to <code>null</code>, and e-mail addresses in other text are replaced by <code>[e-mail address removed]</code>. Organisations, such as sponsors and funders, stay. These data are kept apart, in a private copy that is not shared, so the snapshots can be rebuilt as the registries gave them. When you need to contact a study’s authors, the record’s <code>url</code> leads to the registration itself. (Metacheck’s own readers, which ask a registry directly, still give a registration’s <code>contact</code>.)</p>
+</section><section id="how-it-is-organised" class="level3" data-number="14.9.3"><h3 data-number="14.9.3" class="anchored" data-anchor-id="how-it-is-organised">
+<span class="header-section-number">14.9.3</span> How it is organised</h3>
+<pre><code>registries/
+  manifest.json            every file, with its records, size and checksum; the
+                           prefix length of each registry; sources, terms and dates
+  fields.tsv               the columns, and the item of each source they come from
+  ctgov/NCT0458.parquet    the studies whose number starts with NCT0458 (about 770)
+  anzctr/...  chictr/...   one folder per registry
+  osf/2c.parquet           the OSF registrations whose id starts with 2c
+  osf_questions.parquet    the questions of each OSF template version
+  crosswalk/euctr.parquet  EudraCT numbers given as secondary ids of records in
+                           other registries</code></pre>
+<p>Each registry is split into <a href="https://parquet.apache.org/">Parquet</a> files, a compressed table format that R, Python, DuckDB and most data tools read. A file holds the registrations whose number starts with the same characters; the number of characters is chosen per registry so that most files hold at most 2,000 registrations, about 1 MB. To find registration N of registry R, take the first <code>prefix_length</code> characters of N (from <code>manifest.json</code>), with characters other than letters, digits and <code>-</code> written as <code>_</code>: the registration is in <code>registries/R/&lt;those characters&gt;.parquet</code>. ClinicalTrials.gov, for example, is 800 files of a median 1.2 MB, 919 MB in total.</p>
+<p>Many trials are registered in more than one registry, and give the other numbers as secondary ids. The <strong>crosswalk</strong> lists, for each registry, the numbers that records in other registries give as secondary ids, so an EudraCT number leads to the trial’s record on ClinicalTrials.gov, and an old NTR number to its record in the Dutch register.</p>
+<p>An update rewrites only the files whose registrations changed, and the manifest gives a checksum of every file, so a copy can be kept up to date by downloading the changed files only.</p>
+</section><section id="using-it-from-metacheck" class="level3" data-number="14.9.4"><h3 data-number="14.9.4" class="anchored" data-anchor-id="using-it-from-metacheck">
+<span class="header-section-number">14.9.4</span> Using it from metacheck</h3>
+<p>Metacheck looks a registration number up in the snapshots before it asks a registry, when the arrow package is installed. The registries of the WHO network are read from the snapshots only (from version 0.6.0.31), as they cannot be asked directly. It reads <code>manifest.json</code> once per R session, then the one file that holds the number; a second number in the same file costs nothing. Only numbers that are not in a snapshot are asked from the registry. If the snapshots cannot be reached, metacheck asks the registries as before.</p>
+<p>The address is an option. Setting it to <code>FALSE</code> turns the snapshots off; a folder on your own computer with the same layout works too, for example a downloaded copy for work without internet:</p>
+<div class="cell">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.snapshot.url <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>              <span class="co"># always ask the registries</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.snapshot.url <span class="op">=</span> <span class="st">"~/registry_copy"</span><span class="op">)</span>  <span class="co"># a local copy</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.snapshot.url <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span>               <span class="co"># back to the default</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>A lookup in the snapshot takes about half a second, a little longer than one request to ClinicalTrials.gov’s fast API. For registries that have to be asked one record at a time, or cannot be asked at all, it is much faster, and it puts no load on the registry.</p>
+</section><section id="using-it-yourself" class="level3" data-number="14.9.5"><h3 data-number="14.9.5" class="anchored" data-anchor-id="using-it-yourself">
+<span class="header-section-number">14.9.5</span> Using it yourself</h3>
+<p>Every file can be downloaded directly, so you need no account and no special software. In R, with the arrow package:</p>
+<div class="cell">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">base</span> <span class="op">&lt;-</span> <span class="st">"https://raw.githubusercontent.com/scienceverse/snapshots/data/registries"</span></span>
+<span><span class="va">manifest</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/read_json.html">read_json</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">base</span>, <span class="st">"manifest.json"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">manifest</span><span class="op">$</span><span class="va">registries</span><span class="op">$</span><span class="va">ctgov</span><span class="op">$</span><span class="va">prefix_length</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 7</code></pre>
+</div>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".parquet"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html">download.file</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">base</span>, <span class="st">"ctgov/NCT0458.parquet"</span><span class="op">)</span>, <span class="va">f</span>, mode <span class="op">=</span> <span class="st">"wb"</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">trials</span> <span class="op">&lt;-</span> <span class="fu">arrow</span><span class="fu">::</span><span class="fu"><a href="https://arrow.apache.org/docs/r/reference/read_parquet.html">read_parquet</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
+<span><span class="va">trials</span><span class="op">[</span><span class="va">trials</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="st">"NCT04582994"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"date_registered"</span>, <span class="st">"date_start"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 65%">
+<col style="width: 20%">
+<col style="width: 14%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">title</th>
+<th style="text-align: left;">date_registered</th>
+<th style="text-align: left;">date_start</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;">The Role of Beta Oscillation in Mental Time Travel</td>
+<td style="text-align: left;">2020-10-04</td>
+<td style="text-align: left;">2019-02-01</td>
+</tr></tbody>
+</table>
+</div>
+</div>
+<p>In Python, with pandas and pyarrow:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> <span class="st">"https://raw.githubusercontent.com/scienceverse/snapshots/data/registries"</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>trials <span class="op">=</span> pd.read_parquet(<span class="ss">f"</span><span class="sc">{</span>base<span class="sc">}</span><span class="ss">/ctgov/NCT0458.parquet"</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>trials.loc[trials.<span class="bu">id</span> <span class="op">==</span> <span class="st">"NCT04582994"</span>, [<span class="st">"title"</span>, <span class="st">"date_registered"</span>, <span class="st">"date_start"</span>]]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>For a whole registry, download its folder once and query it on your own computer, for example with <a href="https://duckdb.org/">DuckDB</a>, which reads a folder of Parquet files as one table:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">AS</span> studies,</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">avg</span>(registered_prospectively:<span class="ch">:INTEGER</span>) <span class="kw">AS</span> share_prospective</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="st">'registries/ctgov/*.parquet'</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> date_registered <span class="op">&gt;=</span> <span class="st">'2020-01-01'</span>;</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>On the December 2026 snapshot this gives 288,154 studies registered since 2020, of which 60% were registered before they started (among those with both dates).</p>
+<p>The download scripts are in metacheck’s <code>data-raw/</code> folder (<code>ctgov_snapshot.R</code>, <code>ictrp_snapshot.R</code>, <code>prospero_snapshot.R</code>, <code>osf_snapshot.R</code>), and the step that turns their tables into this layout is <code>registries/publish.R</code> in the snapshots repository. Everything is open, so the snapshots can be checked and made again.</p>
+</section><section id="updates-hosting-and-credit" class="level3" data-number="14.9.6"><h3 data-number="14.9.6" class="anchored" data-anchor-id="updates-hosting-and-credit">
+<span class="header-section-number">14.9.6</span> Updates, hosting and credit</h3>
+<p>The snapshots are updated every month: each source is downloaded again, and for the ICTRP the export of the last three months is redone, as registrations are added and changed. <code>manifest.json</code> gives the date of each snapshot (and, for ICTRP data, the date WHO processed each record), so you can always tell how current the data are.</p>
+<p>For now the files are served from the <code>data</code> branch of the GitHub repository. They will move to European research infrastructure, in the same layout, so only the base address changes; metacheck will follow by itself. Once a year a fixed copy will be archived with a DOI, so analyses can cite the exact version they used.</p>
+<p>When you use the snapshots, credit the original registries, as their terms ask: for ICTRP data, credit the WHO International Clinical Trials Registry Platform and give the date the data were processed.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Status (December 2026)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ClinicalTrials.gov, the OSF registrations and the WHO ICTRP (about 496,500 trials of 16 registries other than ClinicalTrials.gov and the registries metacheck reads itself) are online. PROSPERO is being downloaded, and will be published once CRD has confirmed that its data may be shared. Until a source is online, metacheck reads it from the registry itself.</p>
+</div>
+</div>
+</section></section><section id="notes" class="level2" data-number="14.10"><h2 data-number="14.10" class="anchored" data-anchor-id="notes">
+<span class="header-section-number">14.10</span> Notes</h2>
+<p>If you want Metacheck to support additional registries, or want to help with the snapshots, reach out to the development team.</p>
 
 
 </section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
@@ -768,14 +1281,13 @@ Note
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-      const outerScaffold = trigger.parentElement.cloneNode(true);
-      const codeEl = outerScaffold.querySelector('code');
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
         }
-      }
-      return codeEl.innerText;
+        return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy

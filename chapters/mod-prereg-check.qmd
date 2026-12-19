@@ -13,11 +13,41 @@ library(metacheck)
 
 ## What it checks
 
-The `prereg_check` module finds links to **preregistrations** on the OSF and AsPredicted in the manuscript, retrieves the preregistration text, and organises its contents into a single standardised template. This makes it much easier for a reviewer to compare what was preregistered against what the manuscript reports.
+The `prereg_check` module finds the **registrations** of the study that a paper reports, reads what was registered, and puts it next to the paper, so a reviewer can compare what was planned with what was done.
+
+A study can be registered in many places. Psychologists often preregister on the OSF or AsPredicted; clinical trials are registered on ClinicalTrials.gov, in one of the WHO's national registries, or in the EU's registers; systematic reviews on PROSPERO or INPLASY; economics experiments on the AEA RCT Registry; animal studies on PreclinicalTrials.eu or the Animal Study Registry. `prereg_check` handles all of these:
+
+- It finds links to **OSF and AsPredicted** preregistrations, reads them, and organises their answers into one standard template (sample size, hypotheses, analysis plan, stopping rule, exclusion criteria, and so on).
+- From version 0.6.0.26, it also finds the **registration numbers of 35 other registries** in the text and the links of the paper (such as `NCT04582994`, `ISRCTN12345678` or `CRD42020123456`), decides for each whether it is the study's own registration or a trial the paper only mentions, and **reads the registration** from the registry: when it was registered, when the study started, the planned sample size, the primary outcomes, and more.
+- It says whether each registration was made **before the study started**, which is the point of registering. A registration made after the start makes the check yellow.
 
 ::: callout-note
-This module makes **live network calls** to the OSF and AsPredicted to retrieve preregistration content. You need an internet connection to run the code below. (When this book is built, these calls run against the live services.)
+This module makes **live network calls** to the OSF, AsPredicted and the study registries to retrieve the registrations. You need an internet connection to run the code below. (When this book is built, these calls run against the live services.)
 :::
+
+## Which registries
+
+The table lists the registries whose registrations `prereg_check` reads, and how. Metacheck is built to ask each registry as little as possible (see [Fewer requests](#sec-prereg-requests)).
+
+| Registry | Studies | Numbers look like | How metacheck reads it |
+|---|---|---|---|
+| OSF Registries | preregistrations of all kinds | `osf.io/abc12` | the OSF's API |
+| AsPredicted | preregistrations | `aspredicted.org/abc_def` | ResearchBox's API with a key, otherwise the web page |
+| ClinicalTrials.gov | clinical trials, observational studies | `NCT04582994` | the [registry snapshot](#sec-registry-snapshots), otherwise its API, up to 100 registrations in one request |
+| ISRCTN | clinical trials, health research | `ISRCTN12345678` | its API, up to 40 in one request |
+| EU Clinical Trials Register (EudraCT) | EU trials of 2004 to 2023 | `2004-001234-12` | its full-text download, up to 5 in one request |
+| CTIS | EU trials since 2023 | `2023-501234-12-00` | its public API, one request each |
+| DRKS | German clinical trials | `DRKS00012345` | the public page, one every 10 seconds, as DRKS asks |
+| PROSPERO | systematic reviews | `CRD42020123456` | the API of its public pages, with CRD's consent, one request each |
+| INPLASY | systematic reviews | `INPLASY202050001` | the protocol's PDF |
+| AEA RCT Registry | economics and social science trials | `AEARCTR-0001234` | the public page, one request each |
+| PreclinicalTrials.eu | animal studies | `PCTE0000405` | its API: all protocols in one request per session |
+| Animal Study Registry | animal studies | `10.17590/asr.0000123` | the DataCite metadata of its DOIs, up to 50 in one request |
+| The other registries of the WHO network | clinical trials | see below | a snapshot of the WHO ICTRP, online or on your computer; no requests to the registries |
+
+The **WHO International Clinical Trials Registry Platform** (ICTRP) collects the registrations of the WHO's primary registries in one data set. Through it, metacheck reads the Australian New Zealand registry (ANZCTR, `ACTRN12618000123456`), the Chinese registry (ChiCTR, `ChiCTR2000029308`), the Indian registry (CTRI, `CTRI/2020/05/025013`), the Japanese registries (jRCT, UMIN, JapicCTI, JMACCT), the Pan African registry (PACTR, `PACTR201812804455281`), the Iranian registry (IRCT), the Korean registry (CRiS, `KCT0001234`), the Dutch registers (NTR, `NL7254`, `NL-OMON12345`), the Brazilian, Cuban, Peruvian, Thai, Sri Lankan and Lebanese registries, and the International Traditional Medicine registry. Many of these registries cannot be read automatically from their own websites, or ask automated tools not to, so the ICTRP is the way to reach them.
+
+The numbers of a few more registries are found and named in the report, with a link to the record, but their content is not read: the HKU Clinical Trials Registry, the EU PAS Register, the WHO Universal Trial Number, the Research Registry, EGAP and RIDIE.
 
 ## AsPredicted and the ResearchBox key
 
@@ -35,10 +65,10 @@ AsPredicted's form has had several versions. Metacheck finds each answer by the 
 
 ::: {.callout-note}
 ## Without R
-This module also runs on [Metacheck's website](https://metacheckserve.metacheck.src.surf-hosted.nl/): upload a paper under *Run Metacheck on a Paper*, and tick it under *Checks* (it is not one of the default checks, because it contacts an online service). The [Docker installation](get-started.qmd#docker-installation) offers the same website on your own computer. The website runs the module with its default settings; to change them, run it in R as below.
+This module also runs on [Metacheck's website](https://metacheckserve.metacheck.src.surf-hosted.nl/): upload a paper under *Run Metacheck on a Paper*, and tick it under *Checks* (it is not one of the default checks, because it contacts online services). The [Docker installation](get-started.qmd#docker-installation) offers the same website on your own computer. The website runs the module with its default settings; to change them, run it in R as below.
 :::
 
-`demopaper()` links to two preregistrations, so it is a good example.
+`demopaper()` links to two preregistrations on the OSF, so it is a good example.
 
 ```{r}
 paper <- demopaper()
@@ -47,7 +77,7 @@ mo$traffic_light
 mo$summary_text
 ```
 
-The `table` has one row per preregistration, with the template fields organised into columns. Here are a few of them:
+The `table` has one row per OSF or AsPredicted preregistration, with the template fields organised into columns. Here are a few of them:
 
 ```{r}
 mo$table[, c("template_name", "title", "id", "sample_size")] |>
@@ -69,6 +99,109 @@ prereg <- mo$table[1, c("template_name", "sample_size", "statistical_tests", "da
 t(prereg) |>
   knitr::kable()
 ```
+
+## Registrations in other registries
+
+### Finding the numbers
+
+`registration_ids()` finds the registration numbers in a paper's text and links. The forms of the numbers are in a table that comes with metacheck (`inst/extdata/prereg_registries.tsv`): 36 forms of number and 9 forms of link to a registry's record, such as `chictr.org.cn/showproj.aspx?proj=40996` or PROSPERO's `display_record.php?RecordID=88609`. A number whose form alone is too general (EudraCT's `2004-001234-12`, "NL" and four digits, EGAP's dates) counts only when the sentence or link names its registry.
+
+Each number gets a `role`. A paper often names trials besides its own: an earlier trial, or the trials a review included. A number is a `"registration"` when its sentence speaks of registration ("The trial was registered at ClinicalTrials.gov (NCT04582994)"), describes the paper's own study, or holds little besides the number, as in a "Trial registration" line. Otherwise it is `"mentioned"`.
+
+```{r}
+paper <- test_paper(c(
+  "The trial was registered at ClinicalTrials.gov (NCT04582994).",
+  "Our design follows an earlier trial (NCT00000102) that found no effect."
+))
+registration_ids(paper)[, c("registry_name", "id", "role", "read_via")] |>
+  knitr::kable()
+```
+
+`read_via` says which reader reads the registration: `ctgov` for ClinicalTrials.gov, `ictrp` for the registries read through the WHO ICTRP, `none` for the registries whose content is not read.
+
+### What the module reports
+
+The study's own registrations are read; the trials the paper only mentions are listed in a collapsed section of the report, and are not read or counted.
+
+```{r}
+mo <- module_run(paper, "prereg_check")
+mo$traffic_light
+mo$summary_text
+```
+
+The light is yellow because this trial was registered 611 days after it started. For each registration that was read, the report shows when it was registered and when the study started, whether it was registered before the start, the sample size, and the primary outcomes, with a link to the record. The module returns all numbers it found as `registrations`, and the registrations it read as `registration_info`:
+
+```{r}
+mo$registration_info[, c("id", "date_registered", "date_start",
+                         "registered_prospectively", "days_registered_after_start",
+                         "sample_size")] |>
+  knitr::kable()
+```
+
+The summary table counts them: `registrations_other` (the study's own registrations in other registries), `registration_ids` (their numbers), and `registered_after_start` (those registered after the study started):
+
+```{r}
+mo$summary_table[, c("registrations_other", "registration_ids", "registered_after_start")] |>
+  knitr::kable()
+```
+
+### Registered before the study started?
+
+The point of registering is to state the plan before the data exist. So for each registration metacheck compares the date it was registered with the date the study started, as the registry gives them, and gives `registered_prospectively` (`TRUE`, `FALSE`, or `NA` when one of the dates is missing) and `days_registered_after_start` (negative when it was registered before the start). When a registry gives only the month the study started, a registration in that month counts as before the start. A registration made after the start makes the check **yellow**, and the report says how many days after.
+
+What "the start" is differs per registry, and the report says which date it used: the start of the study on ClinicalTrials.gov, the start of recruitment on ISRCTN, the actual (or else planned) start on DRKS. For a systematic review on PROSPERO, metacheck uses PROSPERO's own rule: a review counts as registered late when data extraction had started when its first version was submitted. The EU Clinical Trials Register gives no start date, so for EudraCT trials the report says that this cannot be told.
+
+### The fields
+
+Registries ask different questions in different words. Metacheck gives their answers in shared fields, so that a registration from any registry can be compared in the same way: `title`, `date_registered`, `date_start`, `study_type`, `research_questions`, `conditions`, `interventions`, `primary_outcomes`, `secondary_outcomes`, `sample_size`, `randomization`, `blinding`, `eligibility_criteria`, `ethics_approval`, `contact`, `secondary_ids` and others. Which item of a registry fills which field is in a second table that comes with metacheck, `inst/extdata/prereg_registry_fields.tsv`, which also notes the items a registry has no place for or does not make public (ClinicalTrials.gov, for example, asks for no hypothesis and no analysis plan).
+
+```{r}
+fields <- read.delim(system.file("extdata", "prereg_registry_fields.tsv", package = "metacheck"))
+head(fields[fields$registry == "ctgov", c("field", "label", "path")], 8) |>
+  knitr::kable()
+```
+
+### What each registry adds
+
+Some registries keep more than the current version, and metacheck uses that:
+
+- **ClinicalTrials.gov** gives the current version of a registration. A registration changed after the study started may differ from what was registered then; the report says so, and the history is on the registration's page.
+- **ISRCTN** keeps the earlier text of a changed item inside the item ("Current primary outcome measure as of 30/04/2024: ... Previous primary outcome measure: ..."). Metacheck gives the current text, and in `primary_outcomes_registered`, `research_questions_registered` and `changed_since_registration` what was registered first and what changed.
+- **PROSPERO** keeps every version of a registration. Besides the current version, metacheck gives the review's stage when it was registered (`review_stage_at_registration`, `data_extraction_started_at_registration`), the main outcomes as first registered, and `changed_since_registration`: the items whose text differs between the first and the current version. Of 107 PROSPERO registrations in PLOS Medicine and BMC Medicine papers, 72 had been changed after registration, 22 of them in their main outcomes.
+- **PreclinicalTrials.eu** records each change, so metacheck gives what was registered (`research_questions_registered`, `primary_outcomes_registered`, `date_start_registered`) next to the current version.
+- **CTIS** holds many trials that moved from EudraCT; their first submission to CTIS is the date of the move, not of the registration, so they get no timing, and their EudraCT number is given.
+- **The WHO ICTRP** adds WHO's own judgement of whether a trial was registered before it started (`prospective_who`), and the date WHO processed the data, which the report shows.
+
+### Reading registrations yourself
+
+Each registry has its own function, which takes registration numbers or the table `registration_ids()` gives: `ctgov_info()`, `isrctn_info()`, `euctr_info()`, `ctis_info()`, `drks_info()`, `prospero_info()`, `inplasy_info()`, `aea_info()`, `pcte_info()`, `asr_info()` and `ictrp_info()`. Every number gives one row, in the order given, with `error` saying why a registration could not be read.
+
+```{r}
+ct <- ctgov_info(c("NCT04582994", "NCT02008227"))
+ct[, c("id", "title", "date_registered", "date_start", "registered_prospectively")] |>
+  knitr::kable()
+```
+
+`ictrp_info()` reads from a snapshot of the WHO ICTRP, without asking any registry. From version 0.6.0.31 it reads the online [registry snapshots](#sec-registry-snapshots) by itself; before, and for work without internet, it reads a snapshot on your own computer, made with `data-raw/ictrp_snapshot.R`: set `options(metacheck.snapshot.dir)` to the folder that holds it. A trial is also found by a secondary id, so an old NTR number finds its NL-OMON record.
+
+```{r, eval = FALSE}
+ictrp_info("PACTR202510891836729")
+
+# or from a snapshot on your own computer
+options(metacheck.snapshot.dir = "~/metacheck_snapshots")
+ictrp_info("PACTR202510891836729")
+```
+
+### Fewer requests {#sec-prereg-requests}
+
+Registries are public services, often run on small budgets, so metacheck asks them as little as it can:
+
+- Registrations are asked for **in batches** where the registry allows it (100 at a time on ClinicalTrials.gov, 40 on ISRCTN, all protocols of PreclinicalTrials.eu in one request).
+- A registration read once is **kept for the R session**, so a paper set that cites the same trial many times asks for it once. With `cache = TRUE` it is also kept on disk between sessions (see [Caching](caching.qmd)).
+- Before asking a registry, metacheck looks the number up in the **registry snapshots** (see the last section), when the arrow package is installed. Only registrations that are not in a snapshot, such as those registered since it was made, are asked from the registry.
+- Where a registry asks automated tools to wait between requests (DRKS: 10 seconds), metacheck waits.
+
+All requests identify themselves as metacheck, with a link to its website.
 
 ## Projects, Open-Ended Registrations, and what the article says
 
@@ -92,9 +225,9 @@ The OSF is asked once for each linked id, and the answers are kept for the R ses
 
 ## Options and limitations
 
-`prereg_check` takes the `paper` and one option, `cache`. With `cache = TRUE`, an AsPredicted preregistration that was read before is taken from the saved copy instead of being read again; it is `FALSE` by default, like Metacheck's other caches (see [Caching](caching.qmd)).
+`prereg_check` takes the `paper` and one option, `cache`. With `cache = TRUE`, a registration that was read before (from AsPredicted or one of the study registries) is taken from the saved copy instead of being read again; it is `FALSE` by default, like Metacheck's other caches (see [Caching](caching.qmd)).
 
-A link that could not be read, such as a private OSF registration or an AsPredicted page that did not answer, is named in the report with the reason. It does not count as a preregistration that was found. A link to AsPredicted's home page is not looked up.
+A link or number that could not be read, such as a private OSF registration, an AsPredicted page that did not answer, or a trial number the registry does not know, is named in the report with the reason. It does not count as a registration that was found. A link to AsPredicted's home page is not looked up.
 
 Since metacheck 0.4.4.27, the report tells apart two reasons why an OSF link could not be read. When the OSF refused the link or does not have it, the report says the registration "could not be accessed and may be private, embargoed, or withdrawn". When the OSF did not answer at all (no internet connection, a server error, or too many requests in a short time), the report says that the link could not be checked, that it may be a registration, and that you can run the check again later or open the link yourself. The same holds for a registration whose details fail to load. Before, both cases were described as possibly private. The function `osf_type()` gives `"inaccessible"` for the first case and `"unreachable"` for the second.
 
@@ -107,11 +240,123 @@ aspredicted_links(broken)$href
 
 The module **cannot** extract information from:
 
-- unstructured preregistration templates (where everything is in one free-text field), or
-- preregistrations stored as uploaded text documents on the OSF rather than in the structured form.
+- unstructured preregistration templates (where everything is in one free-text field),
+- preregistrations stored as uploaded text documents on the OSF rather than in the structured form,
+- the registrations of the HKU Clinical Trials Registry, the EU PAS Register, the Research Registry, EGAP and RIDIE, which are named with a link but not read, and links to a record of ANZCTR, ChiCTR, CTRI, UMIN or IRCT by its record number rather than its registration number.
+
+A registry's dates are taken as the registry gives them. Whether a study was registered before it started depends on the start date the researchers entered, which can be a planned date, and on the registry's own rules for what counts as the start.
 
 For the details of which OSF registration templates exist and how they are identified, see the [OSF Registration Schemas](osf-schemas.qmd) chapter.
 
+## The registry snapshots {#sec-registry-snapshots}
+
+To check registrations at scale, and to let others do the same without putting load on the registries, the Scienceverse team keeps **copies of whole registries**: every registration of ClinicalTrials.gov, the WHO ICTRP, PROSPERO and the OSF, in one common structure, updated every month, and free to download. They are published in the [scienceverse/snapshots](https://github.com/scienceverse/snapshots) repository, under `registries/`. Metacheck reads them by itself; this section describes what is in them, so you can use them for your own work.
+
+### Why
+
+Study registries are among the most important public resources in science: they are how anyone can check whether a published study did what it planned. Yet most of them are hard to use at scale. Some have no API; some limit what may be downloaded, or ask automated tools to stay away; and those that do have an API are built for looking up one registration at a time, not for checking thousands of papers, or for research on registration itself. Every tool that checks papers then asks the registries the same questions over and over again.
+
+A snapshot turns this around: the registry is downloaded once, carefully and with the registry's consent where needed, and everyone reads the copy. The copy is organised so that a single registration can be looked up by downloading one small file, while the whole registry can still be analysed in one go. Records from different registries share the same columns, so a trial on ClinicalTrials.gov and one in the Chinese registry can be compared directly.
+
+### What is in it
+
+| Source | Registrations | Covers | How it was collected | Terms |
+|---|---|---|---|---|
+| [ClinicalTrials.gov](https://clinicaltrials.gov/) | about 617,000 studies | every study on ClinicalTrials.gov, current version | its public API, 1,000 studies per request (about an hour) | public domain (US government work) |
+| [WHO ICTRP](https://trialsearch.who.int/) | about 496,500 trials of 16 registries (of ICTRP's 1.19 million) | the WHO's primary registries: ANZCTR, ChiCTR, CTRI, jRCT, UMIN, PACTR, IRCT, CRiS, the Dutch registers and others (trials of ClinicalTrials.gov come from ClinicalTrials.gov itself; those of ISRCTN, EudraCT, DRKS and CTIS are left out, because metacheck reads these registries directly) | the search portal's XML export, by month of registration since 1999, with WHO's consent | credit WHO ICTRP, show the date WHO processed the data, keep the data current, no commercial use |
+| [PROSPERO](https://www.crd.york.ac.uk/PROSPERO/) | about 531,000 systematic reviews | every published PROSPERO registration, with its stage at registration and what changed since | the API of PROSPERO's public pages, with CRD's consent, one record at a time (about two days) | published once CRD has confirmed that the data may be shared |
+| [OSF Registries](https://osf.io/registries) | about 330,000 registrations | every public registration on the OSF, with the answers to its template | the OSF API, 100 registrations per request | OSF terms of use; registrations remain their authors' own, each with the licence on its page, if any |
+
+Each registration has the same columns first: `id`, `registry`, `source`, `url`, `title`, `date_registered`, `date_start`, `registered_prospectively`, `days_registered_after_start`, `sample_size`, `primary_outcomes`, `secondary_outcomes`, `conditions`, `interventions`, `study_type`, `status`, `sponsor`, `countries`, `secondary_ids`, `date_last_update` and `snapshot_date`, empty where a source lacks the item. Each source's other items follow: PROSPERO's review stage and changes since registration, the WHO's own judgement of whether a trial was registered prospectively, the answers of an OSF template as given (`responses_json`, with the wording of every template's questions in `osf_questions.parquet`), and so on. The file `fields.tsv` lists which item of each source fills which column.
+
+**No personal contact information.** The registries give the names and contact details of the people who registered or ran a study, and the OSF lists each registration's authors. None of this is needed to study what was registered, and a public table of hundreds of thousands of names and e-mail addresses invites misuse, so the snapshots leave it out: columns about people (contacts, authors, contributors, ORCIDs, affiliations, who registered the study) are not in the files, answers about people in the OSF's JSON are set to `null`, and e-mail addresses in other text are replaced by `[e-mail address removed]`. Organisations, such as sponsors and funders, stay. These data are kept apart, in a private copy that is not shared, so the snapshots can be rebuilt as the registries gave them. When you need to contact a study's authors, the record's `url` leads to the registration itself. (Metacheck's own readers, which ask a registry directly, still give a registration's `contact`.)
+
+### How it is organised
+
+```
+registries/
+  manifest.json            every file, with its records, size and checksum; the
+                           prefix length of each registry; sources, terms and dates
+  fields.tsv               the columns, and the item of each source they come from
+  ctgov/NCT0458.parquet    the studies whose number starts with NCT0458 (about 770)
+  anzctr/...  chictr/...   one folder per registry
+  osf/2c.parquet           the OSF registrations whose id starts with 2c
+  osf_questions.parquet    the questions of each OSF template version
+  crosswalk/euctr.parquet  EudraCT numbers given as secondary ids of records in
+                           other registries
+```
+
+Each registry is split into [Parquet](https://parquet.apache.org/) files, a compressed table format that R, Python, DuckDB and most data tools read. A file holds the registrations whose number starts with the same characters; the number of characters is chosen per registry so that most files hold at most 2,000 registrations, about 1 MB. To find registration N of registry R, take the first `prefix_length` characters of N (from `manifest.json`), with characters other than letters, digits and `-` written as `_`: the registration is in `registries/R/<those characters>.parquet`. ClinicalTrials.gov, for example, is 800 files of a median 1.2 MB, 919 MB in total.
+
+Many trials are registered in more than one registry, and give the other numbers as secondary ids. The **crosswalk** lists, for each registry, the numbers that records in other registries give as secondary ids, so an EudraCT number leads to the trial's record on ClinicalTrials.gov, and an old NTR number to its record in the Dutch register.
+
+An update rewrites only the files whose registrations changed, and the manifest gives a checksum of every file, so a copy can be kept up to date by downloading the changed files only.
+
+### Using it from metacheck
+
+Metacheck looks a registration number up in the snapshots before it asks a registry, when the arrow package is installed. The registries of the WHO network are read from the snapshots only (from version 0.6.0.31), as they cannot be asked directly. It reads `manifest.json` once per R session, then the one file that holds the number; a second number in the same file costs nothing. Only numbers that are not in a snapshot are asked from the registry. If the snapshots cannot be reached, metacheck asks the registries as before.
+
+The address is an option. Setting it to `FALSE` turns the snapshots off; a folder on your own computer with the same layout works too, for example a downloaded copy for work without internet:
+
+```{r, eval = FALSE}
+options(metacheck.snapshot.url = FALSE)              # always ask the registries
+options(metacheck.snapshot.url = "~/registry_copy")  # a local copy
+options(metacheck.snapshot.url = NULL)               # back to the default
+```
+
+A lookup in the snapshot takes about half a second, a little longer than one request to ClinicalTrials.gov's fast API. For registries that have to be asked one record at a time, or cannot be asked at all, it is much faster, and it puts no load on the registry.
+
+### Using it yourself
+
+Every file can be downloaded directly, so you need no account and no special software. In R, with the arrow package:
+
+```{r}
+base <- "https://raw.githubusercontent.com/scienceverse/snapshots/data/registries"
+manifest <- jsonlite::read_json(file.path(base, "manifest.json"))
+manifest$registries$ctgov$prefix_length
+
+f <- tempfile(fileext = ".parquet")
+download.file(file.path(base, "ctgov/NCT0458.parquet"), f, mode = "wb", quiet = TRUE)
+trials <- arrow::read_parquet(f)
+trials[trials$id == "NCT04582994", c("title", "date_registered", "date_start")] |>
+  knitr::kable()
+```
+
+In Python, with pandas and pyarrow:
+
+```python
+import pandas as pd
+base = "https://raw.githubusercontent.com/scienceverse/snapshots/data/registries"
+trials = pd.read_parquet(f"{base}/ctgov/NCT0458.parquet")
+trials.loc[trials.id == "NCT04582994", ["title", "date_registered", "date_start"]]
+```
+
+For a whole registry, download its folder once and query it on your own computer, for example with [DuckDB](https://duckdb.org/), which reads a folder of Parquet files as one table:
+
+```sql
+SELECT count(*) AS studies,
+       avg(registered_prospectively::INTEGER) AS share_prospective
+FROM 'registries/ctgov/*.parquet'
+WHERE date_registered >= '2020-01-01';
+```
+
+On the December 2026 snapshot this gives 288,154 studies registered since 2020, of which 60% were registered before they started (among those with both dates).
+
+The download scripts are in metacheck's `data-raw/` folder (`ctgov_snapshot.R`, `ictrp_snapshot.R`, `prospero_snapshot.R`, `osf_snapshot.R`), and the step that turns their tables into this layout is `registries/publish.R` in the snapshots repository. Everything is open, so the snapshots can be checked and made again.
+
+### Updates, hosting and credit
+
+The snapshots are updated every month: each source is downloaded again, and for the ICTRP the export of the last three months is redone, as registrations are added and changed. `manifest.json` gives the date of each snapshot (and, for ICTRP data, the date WHO processed each record), so you can always tell how current the data are.
+
+For now the files are served from the `data` branch of the GitHub repository. They will move to European research infrastructure, in the same layout, so only the base address changes; metacheck will follow by itself. Once a year a fixed copy will be archived with a DOI, so analyses can cite the exact version they used.
+
+When you use the snapshots, credit the original registries, as their terms ask: for ICTRP data, credit the WHO International Clinical Trials Registry Platform and give the date the data were processed.
+
+::: callout-note
+## Status (December 2026)
+ClinicalTrials.gov, the OSF registrations and the WHO ICTRP (about 496,500 trials of 16 registries other than ClinicalTrials.gov and the registries metacheck reads itself) are online. PROSPERO is being downloaded, and will be published once CRD has confirmed that its data may be shared. Until a source is online, metacheck reads it from the registry itself.
+:::
+
 ## Notes
 
-If you want Metacheck to support additional preregistration platforms, reach out to the development team.
+If you want Metacheck to support additional registries, or want to help with the snapshots, reach out to the development team.
