@@ -16,7 +16,7 @@ library(metacheck)
 The `ref_replication` module cross-references the paper's **cited references** against the [FLoRA](https://forrt.org/) replication database. If you cite an original study that has since been the subject of a replication attempt, that is highly relevant context — especially if the replication failed. The module flags cited originals that have known replications (or reproductions), and can report the replication's outcome. A replication that the paper already cites is not flagged. Since metacheck 0.4.4.27, the paper itself is not suggested either: a replication report cites the original study it replicates, and FLoRA lists that report as the original's replication, so the module used to advise the report to cite itself (6 times in 5 of 149 Meta-Psychology papers). Rows whose replication has the paper's own DOI are left out. Replications published after the paper are still suggested, because neither the paper nor FLoRA records the year of the replication.
 
 ::: callout-note
-This module runs **offline**: it matches references by DOI against a copy of the FLoRA database that ships with Metacheck, so the code below needs no internet connection. Only updating that copy with `FLoRA_update()` (see [Updating the database](#updating-the-database)) downloads data.
+The module matches references by DOI against a copy of the FLoRA database on your computer. From version 0.6.0.37, Metacheck looks for a newer copy by itself, at most once a day; without an internet connection it uses the copy it kept last, or else the one that came with Metacheck, without an error (see [Updating the database](#updating-the-database)).
 :::
 
 ## Running the module
@@ -85,14 +85,14 @@ A match means a replication of a cited study exists in the database — it is an
 
 ## Updating the database
 
-The module matches references against a data frame that ships with Metacheck, which the function `FLoRA()` returns. The FLoRA replication database grows as new replications are recorded, so the bundled copy gradually goes out of date. Two functions help you manage it:
+The module matches references against a data frame that the function `FLoRA()` returns. The FLoRA replication database grows as new replications are recorded; FORRT prepares a new file every night. From version 0.6.0.37, `FLoRA()` looks for a newer copy at most once a day: first Metacheck's own daily summary in its online snapshots (0.9 MB), then FORRT's nightly file, then the latest FLoRA version on Zenodo, and it keeps what it finds on your computer. [Databases that update themselves](caching.qmd#sec-online-databases) explains this, and how to make it look less often or never (`options(metacheck.flora.check = )`). Two functions show and refresh the copy:
 
 ```{r}
 #| eval: false
-FLoRA_date()     # the date the bundled database was last updated
-FLoRA_update()   # download the newest version of the FLoRA database
+FLoRA_date()     # the date of the copy in use
+FLoRA_update()   # look for a newer copy now
 ```
 
-The copy that ships with Metacheck 0.6.0 is FLoRA version 2026.11.2 ([10.5281/zenodo.24477135](https://doi.org/10.5281/zenodo.24477135)): 2,852 pairs of an original and a replication or reproduction, up from 1,502. `FLoRA_date()` gives the publication date of the release, and `attr(FLoRA(), "version")` and `attr(FLoRA(), "doi")` its version and DOI. Besides the DOIs and references of the original and the replication, the table has the replication's title (`title_r`) and its other identifiers (`alt_identifier_r`). For a reproduction, `outcome` combines the outcome for computational reproducibility with that for robustness ("computationally reproducible, robustness not checked").
+The copy that comes with Metacheck 0.6.1 is made from FORRT's file of 19 December 2026: 3,101 pairs of an original and a replication or reproduction (2,806 originals), up from 2,852 pairs in Zenodo version 2026.11.2. `FLoRA_date()` gives the date of the copy in use, `attr(FLoRA(), "version")` its version (the day FORRT prepared it, or a Zenodo version) and `attr(FLoRA(), "source")` where it comes from. Besides the DOIs and references of the original and the replication, the table has the replication's title (`title_r`) and its other identifiers (`alt_identifier_r`). For a reproduction, `outcome` combines the outcome for computational reproducibility with that for robustness ("computationally reproducible, robustness not checked").
 
-`FLoRA_update()` downloads `flora.csv` from the latest FLoRA release on Zenodo (all versions: [10.5281/zenodo.24461022](https://doi.org/10.5281/zenodo.24461022)) and caches it, so subsequent checks use the fresh data. `FLoRA()` uses the downloaded copy when its release is as new as the built-in one or newer. A copy downloaded before Metacheck 0.5.2, when the file came from the OSF, lacks the two new columns and is not used; run `FLoRA_update()` again. Run it occasionally to pick up replications added since your installed version of Metacheck.
+`FLoRA_update()` looks at once, in the same order, instead of waiting for the next day; before version 0.6.0.37 it downloaded only the latest version on Zenodo (all versions: [10.5281/zenodo.24461022](https://doi.org/10.5281/zenodo.24461022)), and the copy was refreshed only when you ran it. `FLoRA()` uses a kept copy when it is as new as the built-in one or newer. A copy downloaded before Metacheck 0.5.2, when the file came from the OSF, lacks the two new columns and is not used; run `FLoRA_update()` again. Run it occasionally to pick up replications added since your installed version of Metacheck.

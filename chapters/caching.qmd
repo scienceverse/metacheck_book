@@ -225,6 +225,56 @@ zip_peek_cache_clear()   # delete every cached zip peek
 
 Since Metacheck 0.5.2 (in the development version), `repo_check`, `data_check` and `codebook_check` also keep a small description of each repository they read with `cache = TRUE`: a folder per repository in `.metacheck_metadata/`, holding `ro-crate-metadata.json` with every file's size, format and hash and every data table's variables. It is written from what the modules have just found, so it costs no extra reading of the data. Find it with `metadata_cache_dir()`, switch it off with `options(metacheck.metadata = FALSE)`, and see the chapter [Describing a Repository](ro-crate.qmd) for what the record holds, and [Compact Archives](compact-archive.qmd) for how to store a cache in far less space.
 
+## Databases that update themselves {#sec-online-databases}
+
+Some modules compare a paper with a database that others keep and change every day: retractions, replications, tortured phrases, journal names. Until Metacheck 0.6.0.36 the copy that came with your version of Metacheck was used until you asked for a newer one. Now Metacheck looks for a newer copy by itself, at most once a day, and keeps it on your computer (in `tools::R_user_dir("metacheck", "data")`).
+
+| Database | Used by | Function | Option (days between looks) | From version |
+|---|---|---|---|---|
+| [FLoRA](https://forrt.org/) (replications) | [`ref_replication`](mod-ref-replication.qmd) | `FLoRA()` | `metacheck.flora.check` | 0.6.0.37 |
+| [Retraction Watch](https://retractionwatch.com/) (kept by Crossref) | [`ref_retraction`](mod-ref-retraction.qmd) | `retractionwatch()` | `metacheck.rw.check` | 0.6.0.38 |
+| Tortured phrases of the Problematic Paper Screener | [`tortured_phrases`](mod-tortured-phrases.qmd) | `pps_tortured()` | `metacheck.pps.check` | 0.6.0.39 |
+| Journal names from Wikidata (names that look like conference names; earlier and later names) | [`ref_accuracy`](mod-ref-accuracy.qmd) | | `metacheck.journals.check` | 0.6.0.39 |
+
+Each is looked for in the same order:
+
+1. **Metacheck's own daily copy** in the online snapshots ([scienceverse/snapshots](https://github.com/scienceverse/snapshots), folder `databases/`). A daily job there fetches each database from its source and stores a small summary: 0.9 MB for FLoRA and 3 MB for Retraction Watch, where Crossref's own file is 69 MB. The file `databases/manifest.json` says for each database where it came from and when it was last checked.
+2. **The source itself**, when the snapshots cannot be reached or their copy was not checked for a week: FORRT's nightly file and then Zenodo for FLoRA, Crossref's file on GitLab for Retraction Watch, the Problematic Paper Screener, and Wikidata for the journal names.
+3. **The copy kept last, or else the built-in one**, without an error, when there is no internet connection. Each request has a short time limit and is not repeated, so this costs a few seconds once a day.
+
+From version 0.6.1.1 the snapshots are read at the **European Open Science Cloud (EOSC)** first, and the same files on GitHub when the EOSC cannot be reached. The same holds for the snapshots of the study registries that `prereg_check` uses (see [The registry snapshots](mod-prereg-check.qmd#sec-registry-snapshots)).
+
+```{r}
+#| eval: false
+options(metacheck.rw.check = 7)        # look for a newer Retraction Watch once a week
+options(metacheck.flora.check = FALSE) # never look; use the copy on this computer
+
+# other addresses or folders for the snapshots, tried in this order
+options(metacheck.snapshot.url = c("~/snapshots_copy",
+                                   "https://raw.githubusercontent.com/scienceverse/snapshots/data"))
+```
+
+To see which copy is in use:
+
+```{r}
+#| eval: false
+FLoRA_date(); attr(FLoRA(), "source")
+rw_date();    attr(retractionwatch(), "source")
+pps_date()
+```
+
+```
+#> [1] "2026-12-19"
+#> [1] "https://github.com/forrtproject/flora-validation/blob/a9e852de.../output/flora.csv"
+#> [1] "2026-12-18"
+#> [1] "https://gitlab.com/crossref/retraction-watch-data/-/blob/1dbe1d04.../retraction_watch.csv"
+#> [1] "2026-12-20"
+```
+
+`FLoRA_update()`, `rw_update()` and `pps_update()` look at once, in the same order, without waiting for the next day.
+
+A check that must give the same result later should record these dates with its results: the same paper can have another retracted reference next week.
+
 ## How the caches work together in a full run
 
 When you run several modules on a paper — or build an archive across a corpus — the four caches complement each other:

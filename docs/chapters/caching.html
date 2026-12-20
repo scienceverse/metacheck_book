@@ -518,9 +518,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul>
 </li>
   <li><a href="#the-metadata-cache-experimental" id="toc-the-metadata-cache-experimental" class="nav-link" data-scroll-target="#the-metadata-cache-experimental"><span class="header-section-number">7.6</span> The metadata cache (experimental)</a></li>
-  <li><a href="#how-the-caches-work-together-in-a-full-run" id="toc-how-the-caches-work-together-in-a-full-run" class="nav-link" data-scroll-target="#how-the-caches-work-together-in-a-full-run"><span class="header-section-number">7.7</span> How the caches work together in a full run</a></li>
-  <li><a href="#a-note-on-the-in-memory-synonym-cache" id="toc-a-note-on-the-in-memory-synonym-cache" class="nav-link" data-scroll-target="#a-note-on-the-in-memory-synonym-cache"><span class="header-section-number">7.8</span> A note on the in-memory synonym cache</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">7.9</span> Summary</a></li>
+  <li><a href="#sec-online-databases" id="toc-sec-online-databases" class="nav-link" data-scroll-target="#sec-online-databases"><span class="header-section-number">7.7</span> Databases that update themselves</a></li>
+  <li><a href="#how-the-caches-work-together-in-a-full-run" id="toc-how-the-caches-work-together-in-a-full-run" class="nav-link" data-scroll-target="#how-the-caches-work-together-in-a-full-run"><span class="header-section-number">7.8</span> How the caches work together in a full run</a></li>
+  <li><a href="#a-note-on-the-in-memory-synonym-cache" id="toc-a-note-on-the-in-memory-synonym-cache" class="nav-link" data-scroll-target="#a-note-on-the-in-memory-synonym-cache"><span class="header-section-number">7.9</span> A note on the in-memory synonym cache</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">7.10</span> Summary</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/caching.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
@@ -735,8 +736,83 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section></section><section id="the-metadata-cache-experimental" class="level2" data-number="7.6"><h2 data-number="7.6" class="anchored" data-anchor-id="the-metadata-cache-experimental">
 <span class="header-section-number">7.6</span> The metadata cache (experimental)</h2>
 <p>Since Metacheck 0.5.2 (in the development version), <code>repo_check</code>, <code>data_check</code> and <code>codebook_check</code> also keep a small description of each repository they read with <code>cache = TRUE</code>: a folder per repository in <code>.metacheck_metadata/</code>, holding <code>ro-crate-metadata.json</code> with every file’s size, format and hash and every data table’s variables. It is written from what the modules have just found, so it costs no extra reading of the data. Find it with <code>metadata_cache_dir()</code>, switch it off with <code>options(metacheck.metadata = FALSE)</code>, and see the chapter <a href="../chapters/ro-crate.html">Describing a Repository</a> for what the record holds, and <a href="../chapters/compact-archive.html">Compact Archives</a> for how to store a cache in far less space.</p>
-</section><section id="how-the-caches-work-together-in-a-full-run" class="level2" data-number="7.7"><h2 data-number="7.7" class="anchored" data-anchor-id="how-the-caches-work-together-in-a-full-run">
-<span class="header-section-number">7.7</span> How the caches work together in a full run</h2>
+</section><section id="sec-online-databases" class="level2" data-number="7.7"><h2 data-number="7.7" class="anchored" data-anchor-id="sec-online-databases">
+<span class="header-section-number">7.7</span> Databases that update themselves</h2>
+<p>Some modules compare a paper with a database that others keep and change every day: retractions, replications, tortured phrases, journal names. Until Metacheck 0.6.0.36 the copy that came with your version of Metacheck was used until you asked for a newer one. Now Metacheck looks for a newer copy by itself, at most once a day, and keeps it on your computer (in <code>tools::R_user_dir("metacheck", "data")</code>).</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th>Database</th>
+<th>Used by</th>
+<th>Function</th>
+<th>Option (days between looks)</th>
+<th>From version</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<a href="https://forrt.org/">FLoRA</a> (replications)</td>
+<td><a href="../chapters/mod-ref-replication.html"><code>ref_replication</code></a></td>
+<td><code>FLoRA()</code></td>
+<td><code>metacheck.flora.check</code></td>
+<td>0.6.0.37</td>
+</tr>
+<tr class="even">
+<td>
+<a href="https://retractionwatch.com/">Retraction Watch</a> (kept by Crossref)</td>
+<td><a href="../chapters/mod-ref-retraction.html"><code>ref_retraction</code></a></td>
+<td><code>retractionwatch()</code></td>
+<td><code>metacheck.rw.check</code></td>
+<td>0.6.0.38</td>
+</tr>
+<tr class="odd">
+<td>Tortured phrases of the Problematic Paper Screener</td>
+<td><a href="../chapters/mod-tortured-phrases.html"><code>tortured_phrases</code></a></td>
+<td><code>pps_tortured()</code></td>
+<td><code>metacheck.pps.check</code></td>
+<td>0.6.0.39</td>
+</tr>
+<tr class="even">
+<td>Journal names from Wikidata (names that look like conference names; earlier and later names)</td>
+<td><a href="../chapters/mod-ref-accuracy.html"><code>ref_accuracy</code></a></td>
+<td></td>
+<td><code>metacheck.journals.check</code></td>
+<td>0.6.0.39</td>
+</tr>
+</tbody>
+</table>
+<p>Each is looked for in the same order:</p>
+<ol type="1">
+<li>
+<strong>Metacheck’s own daily copy</strong> in the online snapshots (<a href="https://github.com/scienceverse/snapshots">scienceverse/snapshots</a>, folder <code>databases/</code>). A daily job there fetches each database from its source and stores a small summary: 0.9 MB for FLoRA and 3 MB for Retraction Watch, where Crossref’s own file is 69 MB. The file <code>databases/manifest.json</code> says for each database where it came from and when it was last checked.</li>
+<li>
+<strong>The source itself</strong>, when the snapshots cannot be reached or their copy was not checked for a week: FORRT’s nightly file and then Zenodo for FLoRA, Crossref’s file on GitLab for Retraction Watch, the Problematic Paper Screener, and Wikidata for the journal names.</li>
+<li>
+<strong>The copy kept last, or else the built-in one</strong>, without an error, when there is no internet connection. Each request has a short time limit and is not repeated, so this costs a few seconds once a day.</li>
+</ol>
+<p>From version 0.6.1.1 the snapshots are read at the <strong>European Open Science Cloud (EOSC)</strong> first, and the same files on GitHub when the EOSC cannot be reached. The same holds for the snapshots of the study registries that <code>prereg_check</code> uses (see <a href="../chapters/mod-prereg-check.html#sec-registry-snapshots">The registry snapshots</a>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.rw.check <span class="op">=</span> <span class="fl">7</span><span class="op">)</span>        <span class="co"># look for a newer Retraction Watch once a week</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.flora.check <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="co"># never look; use the copy on this computer</span></span>
+<span></span>
+<span><span class="co"># other addresses or folders for the snapshots, tried in this order</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.snapshot.url <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"~/snapshots_copy"</span>,</span>
+<span>                                   <span class="st">"https://raw.githubusercontent.com/scienceverse/snapshots/data"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To see which copy is in use:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">FLoRA_date</span><span class="op">(</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/attr.html">attr</a></span><span class="op">(</span><span class="fu">FLoRA</span><span class="op">(</span><span class="op">)</span>, <span class="st">"source"</span><span class="op">)</span></span>
+<span><span class="fu">rw_date</span><span class="op">(</span><span class="op">)</span>;    <span class="fu"><a href="https://rdrr.io/r/base/attr.html">attr</a></span><span class="op">(</span><span class="fu">retractionwatch</span><span class="op">(</span><span class="op">)</span>, <span class="st">"source"</span><span class="op">)</span></span>
+<span><span class="fu">pps_date</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>#&gt; [1] "2026-12-19"
+#&gt; [1] "https://github.com/forrtproject/flora-validation/blob/a9e852de.../output/flora.csv"
+#&gt; [1] "2026-12-18"
+#&gt; [1] "https://gitlab.com/crossref/retraction-watch-data/-/blob/1dbe1d04.../retraction_watch.csv"
+#&gt; [1] "2026-12-20"</code></pre>
+<p><code>FLoRA_update()</code>, <code>rw_update()</code> and <code>pps_update()</code> look at once, in the same order, without waiting for the next day.</p>
+<p>A check that must give the same result later should record these dates with its results: the same paper can have another retracted reference next week.</p>
+</section><section id="how-the-caches-work-together-in-a-full-run" class="level2" data-number="7.8"><h2 data-number="7.8" class="anchored" data-anchor-id="how-the-caches-work-together-in-a-full-run">
+<span class="header-section-number">7.8</span> How the caches work together in a full run</h2>
 <p>When you run several modules on a paper — or build an archive across a corpus — the four caches complement each other:</p>
 <ol type="1">
 <li>
@@ -748,11 +824,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Re-running the whole pipeline in the same session replays the LLM cache, so no answer is paid for twice; in a later session it does so only with <code>llm_cache(TRUE)</code>. It replays the listings, zip peeks, and downloads too if you ran with <code>cache = TRUE</code>; without it, all three are redone, because the previous session’s copies were discarded. This is the main reason to turn caching on for an archive build you expect to resume.</li>
 </ol>
 <p>Modules such as <code>codebook_check</code> do not have a <em>separate</em> results cache of their own — their re-run savings come entirely from these shared caches (the listings, peeks, files, and LLM answers they request). This keeps the caching story simple: there are four on-disk caches, and every module benefits from the ones relevant to it without needing its own.</p>
-</section><section id="a-note-on-the-in-memory-synonym-cache" class="level2" data-number="7.8"><h2 data-number="7.8" class="anchored" data-anchor-id="a-note-on-the-in-memory-synonym-cache">
-<span class="header-section-number">7.8</span> A note on the in-memory synonym cache</h2>
+</section><section id="a-note-on-the-in-memory-synonym-cache" class="level2" data-number="7.9"><h2 data-number="7.9" class="anchored" data-anchor-id="a-note-on-the-in-memory-synonym-cache">
+<span class="header-section-number">7.9</span> A note on the in-memory synonym cache</h2>
 <p>One module, <a href="../chapters/mod-funding-check.html">funding_check</a>, builds a list of organisation-name synonyms once and keeps it in memory for the rest of the session (an ordinary in-memory cache, not on disk). It is an implementation detail with no user-facing controls: it simply avoids rebuilding the same lookup repeatedly within a single R session, and disappears when the session ends. You never need to manage it.</p>
-</section><section id="summary" class="level2" data-number="7.9"><h2 data-number="7.9" class="anchored" data-anchor-id="summary">
-<span class="header-section-number">7.9</span> Summary</h2>
+</section><section id="summary" class="level2" data-number="7.10"><h2 data-number="7.10" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">7.10</span> Summary</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 16%">

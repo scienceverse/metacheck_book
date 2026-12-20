@@ -16,7 +16,7 @@ library(metacheck)
 The `ref_retraction` module cross-references the paper's **cited references** against the [Retraction Watch](https://retractionwatch.com/) database. Citing a retracted article — usually unknowingly — is a common and avoidable problem. The module flags any cited reference that appears in the Retraction Watch database so you can check whether the citation is still appropriate. The database records retractions, but also corrections and expressions of concern; the report shows which applies to each flagged reference.
 
 ::: callout-note
-This module runs **offline**: it matches references by DOI against a copy of the Retraction Watch database that ships with Metacheck, so the code below needs no internet connection. Only updating that copy with `rw_update()` (see [Updating the database](#updating-the-database)) downloads data.
+The module matches references by DOI against a copy of the Retraction Watch database on your computer. From version 0.6.0.38, Metacheck looks for a newer copy by itself, at most once a day; without an internet connection it uses the copy it kept last, or else the one that came with Metacheck, without an error (see [Updating the database](#updating-the-database)).
 :::
 
 ## Running the module
@@ -73,17 +73,17 @@ A flagged reference is not automatically a mistake — retractions happen for ma
 
 ## Updating the database
 
-The module matches references against a data frame that ships with Metacheck, which the function `retractionwatch()` (or its short form `rw()`) returns. New retractions are recorded constantly, so the bundled copy gradually goes out of date. Two functions help you manage it:
+The module matches references against a data frame that the function `retractionwatch()` (or its short form `rw()`) returns. Crossref keeps the Retraction Watch database and changes its file every day. From version 0.6.0.38, `retractionwatch()` looks for a newer copy at most once a day: first Metacheck's own daily summary in its online snapshots (3 MB), then Crossref's file on GitLab (69 MB, downloaded only when it has changed), and it keeps what it finds on your computer. [Databases that update themselves](caching.qmd#sec-online-databases) explains this, and how to make it look less often or never (`options(metacheck.rw.check = )`). Two functions show and refresh the copy:
 
 ```{r}
 #| eval: false
-rw_date()     # the date the bundled database was last updated
-rw_update()   # download the newest version from Retraction Watch
+rw_date()     # the day Crossref last changed the file the copy in use was made from
+rw_update()   # look for a newer copy now
 ```
 
-The copy that ships with Metacheck 0.6.0 is that of 9 December 2026: 65,427 documents, of which 2,500 have more than one nature of notice. `retractionwatch()` has three columns: `doi`, `retractionwatch` (the nature of the notices) and `retraction_date`. A copy that you downloaded with `rw_update()` before Metacheck 0.5.2 has no dates and is not used until you run `rw_update()` again.
+The copy that comes with Metacheck 0.6.1 is made from Crossref's file of 18 December 2026: 65,757 documents. `attr(retractionwatch(), "source")` gives the address of the file the copy in use was made from. `retractionwatch()` has three columns: `doi`, `retractionwatch` (the nature of the notices) and `retraction_date`. A copy that you downloaded with `rw_update()` before Metacheck 0.5.2 has no dates and is not used until you run `rw_update()` again.
 
-`rw_update()` downloads the latest Retraction Watch data (>50 MB), summarises it into a compact form (~0.5 MB), deletes the large original, and caches the result so subsequent checks use the fresh data. It downloads the data from the Crossref Labs API, and, when that cannot be reached (Crossref is retiring it), from Crossref's copy on GitLab (https://gitlab.com/crossref/retraction-watch-data). When both fail, it says so. Run it occasionally — or before an important check — to make sure you are not missing recent retractions.
+`rw_update()` looks at once, in the same order, instead of waiting for the next day. Before version 0.6.0.38 the copy was refreshed only when you ran `rw_update()`, which downloaded the whole file from the Crossref Labs API; Crossref is retiring that API, so it is now asked last, and only when the copy in use is more than a week old.
 
 ## Notes
 

@@ -80,9 +80,11 @@ mo$summary_text
 The `table` has one row per OSF or AsPredicted preregistration, with the template fields organised into columns. Here are a few of them:
 
 ```{r}
-mo$table[, c("template_name", "title", "id", "sample_size")] |>
+mo$table[, c("template_name", "title", "id", "sample_size", "sample_size_text")] |>
   knitr::kable()
 ```
+
+From version 0.6.0.34, the sample size is in two fields, for every registry: `sample_size_text` is the answer as it was written, and `sample_size` is the sample size as a whole number, filled only when the whole answer is one number ("120" or "1,200", but not "14 people" or "24 teams of 3 (N = 72)"). Before, `sample_size` held the text for OSF and AsPredicted registrations and a number for the other registries.
 
 The full set of fields the module standardises includes the study design, hypotheses, sample-size rationale, stopping rule, variables, statistical tests, inference criteria, and exclusion criteria:
 
@@ -95,7 +97,7 @@ names(mo$table)
 Because each preregistration becomes a row, you can inspect one in detail by transposing it:
 
 ```{r}
-prereg <- mo$table[1, c("template_name", "sample_size", "statistical_tests", "data_exclusion_criteria")]
+prereg <- mo$table[1, c("template_name", "sample_size_text", "statistical_tests", "data_exclusion_criteria")]
 t(prereg) |>
   knitr::kable()
 ```
@@ -267,7 +269,7 @@ A snapshot turns this around: the registry is downloaded once, carefully and wit
 | [PROSPERO](https://www.crd.york.ac.uk/PROSPERO/) | about 531,000 systematic reviews | every published PROSPERO registration, with its stage at registration and what changed since | the API of PROSPERO's public pages, with CRD's consent, one record at a time (about two days) | shared with CRD's agreement, as a backup that also reduces the load on PROSPERO; credit PROSPERO |
 | [OSF Registries](https://osf.io/registries) | about 330,000 registrations | every public registration on the OSF, with the answers to its template | the OSF API, 100 registrations per request | OSF terms of use; registrations remain their authors' own, each with the licence on its page, if any |
 
-Each registration has the same columns first: `id`, `registry`, `source`, `url`, `title`, `date_registered`, `date_start`, `registered_prospectively`, `days_registered_after_start`, `sample_size`, `primary_outcomes`, `secondary_outcomes`, `conditions`, `interventions`, `study_type`, `status`, `sponsor`, `countries`, `secondary_ids`, `date_last_update` and `snapshot_date`, empty where a source lacks the item. Each source's other items follow: PROSPERO's review stage and changes since registration, the WHO's own judgement of whether a trial was registered prospectively, the answers of an OSF template as given (`responses_json`, with the wording of every template's questions in `osf_questions.parquet`), and so on. The file `fields.tsv` lists which item of each source fills which column.
+Each registration has the same columns first: `id`, `registry`, `source`, `url`, `title`, `date_registered`, `date_start`, `registered_prospectively`, `days_registered_after_start`, `sample_size`, `sample_size_text`, `primary_outcomes`, `secondary_outcomes`, `conditions`, `interventions`, `study_type`, `status`, `sponsor`, `countries`, `secondary_ids`, `date_last_update` and `snapshot_date`, empty where a source lacks the item. Each source's other items follow: PROSPERO's review stage and changes since registration, the WHO's own judgement of whether a trial was registered prospectively, the answers of an OSF template as given (`responses_json`, with the wording of every template's questions in `osf_questions.parquet`), and so on. The file `fields.tsv` lists which item of each source fills which column.
 
 **No personal contact information.** The registries give the names and contact details of the people who registered or ran a study, and the OSF lists each registration's authors. None of this is needed to study what was registered, and a public table of hundreds of thousands of names and e-mail addresses invites misuse, so the snapshots leave it out: columns about people (contacts, authors, contributors, ORCIDs, affiliations, who registered the study) are not in the files, answers about people in the OSF's JSON are set to `null`, and e-mail addresses in other text are replaced by `[e-mail address removed]`. Organisations, such as sponsors and funders, stay. These data are kept apart, in a private copy that is not shared, so the snapshots can be rebuilt as the registries gave them. When you need to contact a study's authors, the record's `url` leads to the registration itself. (Metacheck's own readers, which ask a registry directly, still give a registration's `contact`.)
 
@@ -294,9 +296,9 @@ An update rewrites only the files whose registrations changed, and the manifest 
 
 ### Using it from metacheck
 
-Metacheck looks a registration number up in the snapshots before it asks a registry, when the arrow package is installed. The registries of the WHO network are read from the snapshots only (from version 0.6.0.31), as they cannot be asked directly. It reads `manifest.json` once per R session, then the one file that holds the number; a second number in the same file costs nothing. Only numbers that are not in a snapshot are asked from the registry. If the snapshots cannot be reached, metacheck asks the registries as before.
+Metacheck looks a registration number up in the snapshots before it asks a registry, when the arrow package is installed. From version 0.6.1.1 it reads them at the European Open Science Cloud (EOSC) first, and the same files on GitHub when the EOSC cannot be reached; an address that is down costs a few seconds once per session. The registries of the WHO network are read from the snapshots only (from version 0.6.0.31), as they cannot be asked directly. It reads `manifest.json` once per R session, then the one file that holds the number; a second number in the same file costs nothing. Only numbers that are not in a snapshot are asked from the registry. If the snapshots cannot be reached, metacheck asks the registries as before.
 
-The address is an option. Setting it to `FALSE` turns the snapshots off; a folder on your own computer with the same layout works too, for example a downloaded copy for work without internet:
+The address is an option. Setting it to `FALSE` turns the snapshots off; a folder on your own computer with the same layout works too, for example a downloaded copy for work without internet. From version 0.6.1.1 it can hold several addresses or folders, which are tried in their order:
 
 ```{r, eval = FALSE}
 options(metacheck.snapshot.url = FALSE)              # always ask the registries
@@ -346,9 +348,9 @@ The download scripts are in metacheck's `data-raw/` folder (`ctgov_snapshot.R`, 
 
 ### Updates, hosting and credit
 
-The snapshots are updated every month: each source is downloaded again, and for the ICTRP the export of the last three months is redone, as registrations are added and changed. `manifest.json` gives the date of each snapshot (and, for ICTRP data, the date WHO processed each record), so you can always tell how current the data are.
+The snapshots are updated every month: each source is downloaded again, and for the ICTRP the export of the last three months is redone, as registrations are added and changed. From version 0.6.1.2, ClinicalTrials.gov's snapshot is updated every week: all studies are downloaded every half year, and in between only the studies that changed since the last download. `manifest.json` gives the date of each snapshot (and, for ICTRP data, the date WHO processed each record), so you can always tell how current the data are.
 
-For now the files are served from the `data` branch of the GitHub repository. They will move to European research infrastructure, in the same layout, so only the base address changes; metacheck will follow by itself. Once a year a fixed copy will be archived with a DOI, so analyses can cite the exact version they used.
+The files are served from the European Open Science Cloud (`https://s3.eu-1.iaas.open-science-cloud.ec.europa.eu/metacheck/registries`) and, in the same layout, from the `data` branch of the GitHub repository; each update writes both. Once a year a fixed copy will be archived with a DOI, so analyses can cite the exact version they used.
 
 When you use the snapshots, credit the original registries, as their terms ask: for ICTRP data, credit the WHO International Clinical Trials Registry Platform and give the date the data were processed.
 

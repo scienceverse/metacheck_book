@@ -503,13 +503,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#where-each-file-can-be-downloaded" id="toc-where-each-file-can-be-downloaded" class="nav-link" data-scroll-target="#where-each-file-can-be-downloaded"><span class="header-section-number">9.4</span> Where each file can be downloaded</a></li>
   <li><a href="#the-licence" id="toc-the-licence" class="nav-link" data-scroll-target="#the-licence"><span class="header-section-number">9.5</span> The licence</a></li>
   <li><a href="#scales" id="toc-scales" class="nav-link" data-scroll-target="#scales"><span class="header-section-number">9.6</span> Scales</a></li>
-  <li><a href="#writing-the-description-after-a-report-run" id="toc-writing-the-description-after-a-report-run" class="nav-link" data-scroll-target="#writing-the-description-after-a-report-run"><span class="header-section-number">9.7</span> Writing the description after a report run</a></li>
-  <li><a href="#writing-the-description-again-from-its-parts" id="toc-writing-the-description-again-from-its-parts" class="nav-link" data-scroll-target="#writing-the-description-again-from-its-parts"><span class="header-section-number">9.8</span> Writing the description again from its parts</a></li>
-  <li><a href="#during-a-normal-run" id="toc-during-a-normal-run" class="nav-link" data-scroll-target="#during-a-normal-run"><span class="header-section-number">9.9</span> During a normal run</a></li>
-  <li><a href="#with-a-compact-archive" id="toc-with-a-compact-archive" class="nav-link" data-scroll-target="#with-a-compact-archive"><span class="header-section-number">9.10</span> With a compact archive</a></li>
-  <li><a href="#fair_repo-writes-the-same-file" id="toc-fair_repo-writes-the-same-file" class="nav-link" data-scroll-target="#fair_repo-writes-the-same-file"><span class="header-section-number">9.11</span> <code>FAIR_repo()</code> writes the same file</a></li>
-  <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments"><span class="header-section-number">9.12</span> Arguments</a></li>
-  <li><a href="#limits" id="toc-limits" class="nav-link" data-scroll-target="#limits"><span class="header-section-number">9.13</span> Limits</a></li>
+  <li>
+<a href="#tasks" id="toc-tasks" class="nav-link" data-scroll-target="#tasks"><span class="header-section-number">9.7</span> Tasks</a>
+  <ul class="collapse">
+<li><a href="#task-summary-columns" id="toc-task-summary-columns" class="nav-link" data-scroll-target="#task-summary-columns"><span class="header-section-number">9.7.1</span> Columns of averages</a></li>
+  <li><a href="#adding-the-tasks-to-a-description-that-exists" id="toc-adding-the-tasks-to-a-description-that-exists" class="nav-link" data-scroll-target="#adding-the-tasks-to-a-description-that-exists"><span class="header-section-number">9.7.2</span> Adding the tasks to a description that exists</a></li>
+  </ul>
+</li>
+  <li><a href="#writing-the-description-after-a-report-run" id="toc-writing-the-description-after-a-report-run" class="nav-link" data-scroll-target="#writing-the-description-after-a-report-run"><span class="header-section-number">9.8</span> Writing the description after a report run</a></li>
+  <li><a href="#writing-the-description-again-from-its-parts" id="toc-writing-the-description-again-from-its-parts" class="nav-link" data-scroll-target="#writing-the-description-again-from-its-parts"><span class="header-section-number">9.9</span> Writing the description again from its parts</a></li>
+  <li><a href="#during-a-normal-run" id="toc-during-a-normal-run" class="nav-link" data-scroll-target="#during-a-normal-run"><span class="header-section-number">9.10</span> During a normal run</a></li>
+  <li><a href="#with-a-compact-archive" id="toc-with-a-compact-archive" class="nav-link" data-scroll-target="#with-a-compact-archive"><span class="header-section-number">9.11</span> With a compact archive</a></li>
+  <li><a href="#fair_repo-writes-the-same-file" id="toc-fair_repo-writes-the-same-file" class="nav-link" data-scroll-target="#fair_repo-writes-the-same-file"><span class="header-section-number">9.12</span> <code>FAIR_repo()</code> writes the same file</a></li>
+  <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments"><span class="header-section-number">9.13</span> Arguments</a></li>
+  <li><a href="#limits" id="toc-limits" class="nav-link" data-scroll-target="#limits"><span class="header-section-number">9.14</span> Limits</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/ro-crate.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
@@ -543,7 +550,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The functions in this chapter are in the development version (<code>dev</code>) of Metacheck, not yet in a released version, and their names and arguments may still change. This chapter describes Metacheck 0.6.0. The code is shown with its output but is not run when this manual is built.</p>
+<p>The functions in this chapter are in the development version (<code>dev</code>) of Metacheck, not yet in a released version, and their names and arguments may still change. This chapter describes Metacheck 0.6.1. The code is shown with its output but is not run when this manual is built.</p>
 </div>
 </div>
 <p>When Metacheck checks the data and code of a paper, it learns a lot about them: which files there are, what kind each is, how many rows each data table has, what every column holds, which columns form a questionnaire, and which files could not be downloaded. <code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code> writes all of this to one file, <code>ro-crate-metadata.json</code>, so that it can be kept, searched and read by other programs, also when the files themselves are no longer there.</p>
@@ -561,7 +568,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>
 <code>repo_file_metadata(folder, output_dir)</code> describes every file and every variable of a folder.</li>
-<li>Add <code>paper =</code> for the authors, the funding and the works the paper cites; <code>listing =</code> for the address of every file; <code>licence =</code> for the licence of each repository; <code>scales = TRUE</code> for the questionnaires in the data.</li>
+<li>Add <code>paper =</code> for the authors, the funding and the works the paper cites; <code>listing =</code> for the address of every file; <code>licence =</code> for the licence of each repository; <code>scales = TRUE</code> for the questionnaires in the data; <code>tasks = TRUE</code> for the experimental tasks in files with one row per trial.</li>
 <li>After a report run, <code>results =</code> writes the description from what the checks already found, without reading the data again.</li>
 <li>
 <code>parts =</code> keeps what was found, so the description can be written again in a fraction of a second.</li>
@@ -913,11 +920,143 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>A scale answered on <strong>several occasions</strong> has one entry per occasion, each with <code>metacheck:occasion</code> (such as “T1” or “post”), all pointing to the same OpenScales file.</li>
 </ul>
 <p>Each scale’s definition is also written as a file in the <a href="https://github.com/stmueller/OpenScales">OpenScales</a> format (OSD 1.1.0), <code>openscales/&lt;code&gt;/&lt;code&gt;.osd</code>: its items, answer options and scoring, with what Metacheck found under <code>_metacheck</code>. The file is part of the crate, and the scale points to it (<code>subjectOf</code>).</p>
-</section><section id="writing-the-description-after-a-report-run" class="level2" data-number="9.7"><h2 data-number="9.7" class="anchored" data-anchor-id="writing-the-description-after-a-report-run">
-<span class="header-section-number">9.7</span> Writing the description after a report run</h2>
+</section><section id="tasks" class="level2" data-number="9.7"><h2 data-number="9.7" class="anchored" data-anchor-id="tasks">
+<span class="header-section-number">9.7</span> Tasks</h2>
+<p>With <code>tasks = TRUE</code>, the experimental tasks in the data are described: a Stroop task, a go/no-go task, a lexical decision task. A task is the counterpart of a scale. A scale is a set of columns, one per item; a task is a set of files with one row per trial, often one file per participant. This is off by default, because every such file is read in full.</p>
+<p>The files are read as the experiment program wrote them: PsychoPy, jsPsych, Inquisit, E-Prime, OpenSesame, Gorilla and lab.js, and trials stored as JSON or in a MATLAB file (which needs the R.matlab package). The files PsychoPy saves of one session (a file with every trial, a workbook and a file per loop) count once.</p>
+<p>The example is a folder with the jsPsych files of twenty simulated participants (<code>stroop_001.csv</code> to <code>stroop_020.csv</code>: 4 practice trials and 40 test trials each), a table with each participant’s average response time per condition (<code>stroop_means.csv</code>), and a table of ages:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="va">repo</span>, <span class="va">out</span>, tasks <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>#&gt; checks on the folder: 1.4 s
+#&gt; hashes: 0.0 s
+#&gt; tasks in the trial-level files: 0.6 s
+#&gt; Described 22 files and 185 variables in .../stroop_metadata/ro-crate-metadata.json</code></pre>
+<p>The twenty files are one entry of the type <code>metacheck:Task</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"#task-1"</span><span class="fu">,</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"@type"</span><span class="fu">:</span> <span class="st">"metacheck:Task"</span><span class="fu">,</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"stroop"</span><span class="fu">,</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:nameSource"</span><span class="fu">:</span> <span class="st">"the names of the files"</span><span class="fu">,</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:standardName"</span><span class="fu">:</span> <span class="st">"Stroop task"</span><span class="fu">,</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:nameConfidence"</span><span class="fu">:</span> <span class="st">"medium"</span><span class="fu">,</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"sameAs"</span><span class="fu">:</span> <span class="st">"https://www.cognitiveatlas.org/task/id/tsk_4a57abb949e27/"</span><span class="fu">,</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:software"</span><span class="fu">:</span> <span class="st">"jsPsych"</span><span class="fu">,</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:sourceFiles"</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"stroop_001.csv"</span> <span class="fu">}</span><span class="ot">,</span> <span class="st">"..."</span> <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:numberOfFiles"</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:numberOfParticipants"</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:trialsPerParticipant"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"median"</span><span class="fu">:</span> <span class="dv">40</span><span class="fu">,</span> <span class="dt">"min"</span><span class="fu">:</span> <span class="dv">40</span><span class="fu">,</span> <span class="dt">"max"</span><span class="fu">:</span> <span class="dv">40</span> <span class="fu">},</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:practiceTrialsPerParticipant"</span><span class="fu">:</span> <span class="dv">4</span><span class="fu">,</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:numberOfStimuli"</span><span class="fu">:</span> <span class="dv">8</span><span class="fu">,</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:numberOfResponseOptions"</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:responseTimeVariable"</span><span class="fu">:</span> <span class="st">"rt"</span><span class="fu">,</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:accuracyVariable"</span><span class="fu">:</span> <span class="st">"correct"</span><span class="fu">,</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:conditionVariable"</span><span class="fu">:</span> <span class="st">"congruency"</span><span class="fu">,</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:conditions"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"congruent"</span><span class="fu">,</span> <span class="dt">"metacheck:trialsPerParticipant"</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:responseTime"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"mean"</span><span class="fu">:</span> <span class="fl">502.1</span><span class="fu">,</span> <span class="dt">"sd"</span><span class="fu">:</span> <span class="fl">66.8</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span> <span class="fu">},</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:accuracy"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"mean"</span><span class="fu">:</span> <span class="fl">0.85</span><span class="fu">,</span> <span class="dt">"sd"</span><span class="fu">:</span> <span class="fl">0.0811</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"incongruent"</span><span class="fu">,</span> <span class="dt">"metacheck:trialsPerParticipant"</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:responseTime"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"mean"</span><span class="fu">:</span> <span class="fl">596.37</span><span class="fu">,</span> <span class="dt">"sd"</span><span class="fu">:</span> <span class="fl">62.54</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span> <span class="fu">},</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:accuracy"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"mean"</span><span class="fu">:</span> <span class="fl">0.8375</span><span class="fu">,</span> <span class="dt">"sd"</span><span class="fu">:</span> <span class="fl">0.1037</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:responseTime"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"mean"</span><span class="fu">:</span> <span class="fl">548.88</span><span class="fu">,</span> <span class="dt">"sd"</span><span class="fu">:</span> <span class="fl">59.69</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span> <span class="dt">"unit"</span><span class="fu">:</span> <span class="st">"ms"</span><span class="fu">,</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"metacheck:recordedUnit"</span><span class="fu">:</span> <span class="st">"ms"</span><span class="fu">,</span> <span class="dt">"metacheck:trials"</span><span class="fu">:</span> <span class="st">"answered correctly"</span> <span class="fu">},</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:accuracy"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"mean"</span><span class="fu">:</span> <span class="fl">0.8438</span><span class="fu">,</span> <span class="dt">"sd"</span><span class="fu">:</span> <span class="fl">0.0786</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"metacheck:chance"</span><span class="fu">:</span> <span class="fl">0.5</span><span class="fu">,</span> <span class="dt">"metacheck:nearChance"</span><span class="fu">:</span> <span class="kw">false</span> <span class="fu">},</span></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:reliability"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"metacheck:method"</span><span class="fu">:</span> <span class="st">"split-half (odd and even trials), Spearman-Brown corrected"</span><span class="fu">,</span></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"metacheck:responseTime"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"coefficient"</span><span class="fu">:</span> <span class="fl">0.995</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span> <span class="fu">},</span></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"metacheck:accuracy"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"coefficient"</span><span class="fu">:</span> <span class="fl">0.732</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span> <span class="fu">},</span></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"metacheck:conditionDifference"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"incongruent minus congruent"</span><span class="fu">,</span></span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:responseTime"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"mean"</span><span class="fu">:</span> <span class="fl">94.27</span><span class="fu">,</span> <span class="dt">"sd"</span><span class="fu">:</span> <span class="fl">46.06</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span> <span class="fu">},</span></span>
+<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"coefficient"</span><span class="fu">:</span> <span class="fl">0.979</span><span class="fu">,</span> <span class="dt">"n"</span><span class="fu">:</span> <span class="dv">20</span> <span class="fu">}</span></span>
+<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb14-41"><a href="#cb14-41" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:trialsWithoutResponse"</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb14-42"><a href="#cb14-42" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:responsesFasterThan200ms"</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb14-43"><a href="#cb14-43" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"metacheck:summaryColumns"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb14-44"><a href="#cb14-44" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">"metacheck:sourceFile"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"@id"</span><span class="fu">:</span> <span class="st">"stroop_means.csv"</span> <span class="fu">},</span></span>
+<span id="cb14-45"><a href="#cb14-45" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"name"</span><span class="fu">:</span> <span class="st">"rt_congruent"</span><span class="fu">,</span></span>
+<span id="cb14-46"><a href="#cb14-46" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:participantVariable"</span><span class="fu">:</span> <span class="st">"participant"</span><span class="fu">,</span></span>
+<span id="cb14-47"><a href="#cb14-47" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:measure"</span><span class="fu">:</span> <span class="st">"response time"</span><span class="fu">,</span> <span class="dt">"metacheck:statistic"</span><span class="fu">:</span> <span class="st">"mean"</span><span class="fu">,</span></span>
+<span id="cb14-48"><a href="#cb14-48" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:trials"</span><span class="fu">:</span> <span class="st">"all"</span><span class="fu">,</span></span>
+<span id="cb14-49"><a href="#cb14-49" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:condition"</span><span class="fu">:</span> <span class="st">"congruency == 'congruent'"</span><span class="fu">,</span></span>
+<span id="cb14-50"><a href="#cb14-50" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:form"</span><span class="fu">:</span> <span class="st">"as computed"</span><span class="fu">,</span> <span class="dt">"metacheck:trialExclusion"</span><span class="fu">:</span> <span class="st">"none"</span><span class="fu">,</span></span>
+<span id="cb14-51"><a href="#cb14-51" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:agreement"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">"metacheck:numberOfParticipants"</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span></span>
+<span id="cb14-52"><a href="#cb14-52" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"metacheck:correlation"</span><span class="fu">:</span> <span class="dv">1</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb14-53"><a href="#cb14-53" aria-hidden="true" tabindex="-1"></a>    <span class="st">"..."</span></span>
+<span id="cb14-54"><a href="#cb14-54" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb14-55"><a href="#cb14-55" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>What the entry says:</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th>Fields</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>name</code>, <code>metacheck:nameSource</code>
+</td>
+<td>the name the files give the task, and where it was read (here the names of the files)</td>
+</tr>
+<tr class="even">
+<td>
+<code>metacheck:standardName</code>, <code>sameAs</code>, <code>metacheck:nameConfidence</code>
+</td>
+<td>the name of the task in Metacheck’s list of tasks (<code>tasks</code>: the tasks of the <a href="https://www.cognitiveatlas.org/">Cognitive Atlas</a>, with tasks it does not list added by hand), the task’s page in the Atlas, and “high” when the paper has the full name, else “medium”</td>
+</tr>
+<tr class="odd">
+<td><code>metacheck:software</code></td>
+<td>the program that wrote the files; a task links to the PsychoPy program that ran it (<code>metacheck:program</code>) when the folder holds it</td>
+</tr>
+<tr class="even">
+<td>
+<code>metacheck:numberOfParticipants</code>, <code>metacheck:trialsPerParticipant</code>, <code>metacheck:practiceTrialsPerParticipant</code>
+</td>
+<td>the participants, and the trials of each; instruction screens are no trials, and practice trials are counted apart</td>
+</tr>
+<tr class="odd">
+<td>
+<code>metacheck:responseTimeVariable</code>, <code>metacheck:accuracyVariable</code>, <code>metacheck:conditionVariable</code>
+</td>
+<td>the columns that hold the response time, whether the answer was right, and the condition</td>
+</tr>
+<tr class="even">
+<td>
+<code>metacheck:responseTime</code>, <code>metacheck:accuracy</code>
+</td>
+<td>the mean and standard deviation, over participants, of each participant’s average response time and share of right answers, for the whole task and per condition</td>
+</tr>
+<tr class="odd">
+<td><code>metacheck:reliability</code></td>
+<td>the split-half reliability (odd and even trials, Spearman-Brown corrected) of the response time, the accuracy, and the difference between two conditions</td>
+</tr>
+<tr class="even">
+<td><code>metacheck:summaryColumns</code></td>
+<td>the columns of the folder’s other tables that hold the participants’ averages of this task</td>
+</tr>
+</tbody>
+</table>
+<p>A task whose own name is no task of the list, but whose columns fit certain tasks (a condition “congruent” fits a Stroop, a Simon and a flanker task), gets the fitting name that the paper uses in at least two sentences. So give <code>paper =</code> when you have the paper.</p>
+<section id="task-summary-columns" class="level3" data-number="9.7.1"><h3 data-number="9.7.1" class="anchored" data-anchor-id="task-summary-columns">
+<span class="header-section-number">9.7.1</span> Columns of averages</h3>
+<p>Authors often share the averages they analysed (a mean response time per condition, a percentage of errors) next to the trials. For each numeric column of the folder’s other tables, Metacheck computes the same averages from the trials, under a series of rules for leaving out trials (lower and upper bounds, a number of standard deviations, and the rules the authors’ scripts state), and as a mean, a median, a proportion, a count or a difference between conditions. A column is listed when at least 70% of the participants agree with one of these and the correlation over participants is at least .9. The entry names the rule that agrees best (<code>metacheck:trialExclusion</code>), the share of participants that agree (<code>metacheck:agreement</code>) and the form of the values (<code>metacheck:form</code>: as computed, in seconds, as a percentage, as the share of errors).</p>
+<p>In the example, <code>rt_congruent</code> and <code>rt_incongruent</code> of <code>stroop_means.csv</code> are recognised as the mean response time of the congruent and of the incongruent trials, with no trials left out, for all twenty participants. A reader of the crate can thus see which columns of a table of averages can be computed again from the trials, and how.</p>
+</section><section id="adding-the-tasks-to-a-description-that-exists" class="level3" data-number="9.7.2"><h3 data-number="9.7.2" class="anchored" data-anchor-id="adding-the-tasks-to-a-description-that-exists">
+<span class="header-section-number">9.7.2</span> Adding the tasks to a description that exists</h3>
+<p>The tasks can be added without running the other checks again. With <code>checks = FALSE</code> and <code>tasks = TRUE</code>, only the tasks are searched for in the files of <code>repo_dir</code>, and the rest of the description is kept as the parts hold it (see <a href="#writing-the-description-again-from-its-parts">below</a>). The tasks are named from <code>paper</code> when it is given, and else from the paper the parts hold:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="va">repo</span>, <span class="va">out</span>, parts <span class="op">=</span> <span class="st">"crate-parts.rds"</span>, checks <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                   tasks <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>codebook_check</code> counts the files that hold the columns of a task, and <code>scale_check</code> gives advice on storing trials so that a task is found; see <a href="../chapters/mod-codebook-check.html#experimental-tasks">Codebook Check</a>.</p>
+</section></section><section id="writing-the-description-after-a-report-run" class="level2" data-number="9.8"><h2 data-number="9.8" class="anchored" data-anchor-id="writing-the-description-after-a-report-run">
+<span class="header-section-number">9.8</span> Writing the description after a report run</h2>
 <p>When <code>repo_check</code>, <code>data_check</code> and <code>codebook_check</code> have already run on a paper, the data files do not have to be read a second time. Give their results as <code>results =</code>: what <code><a href="https://www.scienceverse.org/metacheck/reference/report_module_run.html">report_module_run()</a></code> or <code><a href="https://www.scienceverse.org/metacheck/reference/report.html">report()</a></code> return. <code>repo_dir</code> is then the folder the checks downloaded the files to.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/report_module_run.html">report_module_run</a></span><span class="op">(</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/report_module_run.html">report_module_run</a></span><span class="op">(</span></span>
 <span>  <span class="va">paper</span>,</span>
 <span>  modules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"repo_check"</span>, <span class="st">"data_check"</span>, <span class="st">"code_check"</span>,</span>
 <span>              <span class="st">"codebook_check"</span>, <span class="st">"scale_check"</span><span class="op">)</span>,</span>
@@ -953,38 +1092,38 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>the checks that stopped with an error or ran out of time, so that what they would have described is not taken to be absent</td>
 </tr>
 </tbody>
-</table></section><section id="writing-the-description-again-from-its-parts" class="level2" data-number="9.8"><h2 data-number="9.8" class="anchored" data-anchor-id="writing-the-description-again-from-its-parts">
-<span class="header-section-number">9.8</span> Writing the description again from its parts</h2>
+</table></section><section id="writing-the-description-again-from-its-parts" class="level2" data-number="9.9"><h2 data-number="9.9" class="anchored" data-anchor-id="writing-the-description-again-from-its-parts">
+<span class="header-section-number">9.9</span> Writing the description again from its parts</h2>
 <p>Reading every data file takes most of the time. With <code>parts =</code>, the path of an <code>.rds</code> file, what was found is kept: what each of the three checks found, the list of files with their hashes, and what is known from elsewhere (the address, the table of files, the licences, the paper). Each part is kept with the version of Metacheck that made it and the time.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="va">repo</span>, <span class="va">out</span>, paper <span class="op">=</span> <span class="va">paper</span>, parts <span class="op">=</span> <span class="st">"crate-parts.rds"</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span><span class="va">repo</span>, <span class="va">out</span>, paper <span class="op">=</span> <span class="va">paper</span>, parts <span class="op">=</span> <span class="st">"crate-parts.rds"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># later, without the repository's files:</span></span>
 <span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata</a></span><span class="op">(</span>output_dir <span class="op">=</span> <span class="va">out</span>, paper <span class="op">=</span> <span class="va">newer_paper</span>,</span>
 <span>                   parts <span class="op">=</span> <span class="st">"crate-parts.rds"</span>, checks <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>With <code>checks = FALSE</code>, no check runs and no file of the repository is read, so <code>repo_dir</code> is not needed. <code>url</code>, <code>listing</code>, <code>licence</code> and <code>paper</code> replace what the file holds when they are given. A change to the paper’s references, the licences or the addresses of the files then takes a fraction of a second (0.04 seconds for the survey example above).</p>
-<p>The scales are found from the data itself, so a change to how they are found still needs the checks, and the files.</p>
-</section><section id="during-a-normal-run" class="level2" data-number="9.9"><h2 data-number="9.9" class="anchored" data-anchor-id="during-a-normal-run">
-<span class="header-section-number">9.9</span> During a normal run</h2>
+<p>The scales are found from the data itself, so a change to how they are found still needs the checks, and the files. The tasks can be added on their own: <code>checks = FALSE</code> with <code>tasks = TRUE</code> reads only the trial-level files of <code>repo_dir</code> (see <a href="#tasks">Tasks</a>).</p>
+</section><section id="during-a-normal-run" class="level2" data-number="9.10"><h2 data-number="9.10" class="anchored" data-anchor-id="during-a-normal-run">
+<span class="header-section-number">9.10</span> During a normal run</h2>
 <p>You do not have to call anything to get a description for the repositories the modules read from the web. When <code>repo_check</code>, <code>data_check</code> or <code>codebook_check</code> run with <code>cache = TRUE</code>, each repository gets a folder in <code>.metacheck_metadata/</code>, next to the other caches, holding <code>ro-crate-metadata.json</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ops</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"data_check"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ops</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/module_run.html">module_run</a></span><span class="op">(</span><span class="va">paper</span>, <span class="st">"data_check"</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/metadata_cache_dir.html">metadata_cache_dir</a></span><span class="op">(</span><span class="op">)</span>     <span class="co"># where the descriptions are</span></span>
 <span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/metacheck_cache_info.html">metacheck_cache_info</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># lists this cache with the others</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Each module adds its part: <code>repo_check</code> the list of files and the licence, <code>data_check</code> the variables, <code>codebook_check</code> their labels. The description is written from what the modules have just found, so it costs no second reading of the data. A file that is in the cache of downloaded files gets its hash and is marked as stored; a file that was listed but not downloaded is described from the server’s list and marked as not stored.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># never write the descriptions</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># never write the descriptions</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>    <span class="co"># write them also without cache = TRUE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>metacheck.metadata.dir <span class="op">=</span> <span class="st">"D:/metacheck_metadata"</span><span class="op">)</span>   <span class="co"># another place</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Two things to know: <code>codebook_check</code> adds its labels only in the same R session as the <code>repo_check</code> or <code>data_check</code> run for that repository, and a folder checked from your own computer (<code>local_path</code>) gets no description here; use <code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code> for that.</p>
-</section><section id="with-a-compact-archive" class="level2" data-number="9.10"><h2 data-number="9.10" class="anchored" data-anchor-id="with-a-compact-archive">
-<span class="header-section-number">9.10</span> With a compact archive</h2>
+</section><section id="with-a-compact-archive" class="level2" data-number="9.11"><h2 data-number="9.11" class="anchored" data-anchor-id="with-a-compact-archive">
+<span class="header-section-number">9.11</span> With a compact archive</h2>
 <p><code>repo_archive_pack(..., metadata = TRUE)</code> and <code>repo_cache_archive(..., metadata = TRUE)</code> write the description into the folder of a compact archive (see <a href="../chapters/compact-archive.html">Compact Archives</a>). Each file is then marked as stored in the archive or not (<code>metacheck:stored</code>), with the reason, and a file that was inside a downloaded archive is described too. To do the same by hand, give <code><a href="https://www.scienceverse.org/metacheck/reference/repo_file_metadata.html">repo_file_metadata()</a></code> the list of contents that <code><a href="https://www.scienceverse.org/metacheck/reference/repo_archive_pack.html">repo_archive_pack()</a></code> returns, as <code>contents =</code>.</p>
-</section><section id="fair_repo-writes-the-same-file" class="level2" data-number="9.11"><h2 data-number="9.11" class="anchored" data-anchor-id="fair_repo-writes-the-same-file">
-<span class="header-section-number">9.11</span> <code>FAIR_repo()</code> writes the same file</h2>
+</section><section id="fair_repo-writes-the-same-file" class="level2" data-number="9.12"><h2 data-number="9.12" class="anchored" data-anchor-id="fair_repo-writes-the-same-file">
+<span class="header-section-number">9.12</span> <code>FAIR_repo()</code> writes the same file</h2>
 <p><code><a href="https://www.scienceverse.org/metacheck/reference/FAIR_repo.html">FAIR_repo()</a></code> writes a reorganised copy of your own folder (see <a href="../chapters/local-files.html">Checking Local Files</a>). Its <code>ro-crate-metadata.json</code> is built by the same code, so it describes files, variables, the paper and the cited works in the same way. The two differ in what else they know:</p>
 <table class="caption-top table">
 <colgroup>
@@ -1017,8 +1156,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>With <code>psychds = TRUE</code>, the variables are also written to a <a href="https://psych-ds.github.io/">Psych-DS</a> <code>dataset_description.json</code>, with the names Psych-DS uses. The two files cannot be one: a Psych-DS file may only use the names of schema.org, and the RO-Crate uses those of DDI. A <code>dataset_description.json</code> that the folder already has is completed, not replaced: everything its authors wrote stays as they wrote it, and the fields and variables they left out are added.</p>
-</section><section id="arguments" class="level2" data-number="9.12"><h2 data-number="9.12" class="anchored" data-anchor-id="arguments">
-<span class="header-section-number">9.12</span> Arguments</h2>
+</section><section id="arguments" class="level2" data-number="9.13"><h2 data-number="9.13" class="anchored" data-anchor-id="arguments">
+<span class="header-section-number">9.13</span> Arguments</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1099,16 +1238,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>the name of the repository in the description</td>
 </tr>
 <tr class="even">
+<td><code>tasks</code></td>
+<td><code>FALSE</code></td>
+<td>find and describe the experimental tasks in the trial-level files</td>
+</tr>
+<tr class="odd">
 <td><code>quiet</code></td>
 <td><code>FALSE</code></td>
 <td>with <code>FALSE</code>, each step is reported with its time</td>
 </tr>
 </tbody>
-</table></section><section id="limits" class="level2" data-number="9.13"><h2 data-number="9.13" class="anchored" data-anchor-id="limits">
-<span class="header-section-number">9.13</span> Limits</h2>
+</table></section><section id="limits" class="level2" data-number="9.14"><h2 data-number="9.14" class="anchored" data-anchor-id="limits">
+<span class="header-section-number">9.14</span> Limits</h2>
 <ul>
 <li>The summary statistics of a variable are one block under the DDI term, with Metacheck’s own names for the statistics.</li>
 <li>The scales are found by a search that has not been validated; see <a href="../chapters/mod-scale-check.html#validation">Scale Check</a>.</li>
+<li>The search for tasks has not been validated either. Two faults are known in Metacheck 0.6.1.2: the files of participants who made no error are described as a second task, without accuracy; and a column of averages over the correct trials is labelled as an average over all trials (<code>metacheck:trials</code>). They are reported as issues <a href="https://github.com/scienceverse/metacheck/issues/914">#914</a> and <a href="https://github.com/scienceverse/metacheck/issues/915">#915</a>.</li>
 <li>A description written before Metacheck 0.6.0 that holds scales is not read by this version: write it again.</li>
 <li>A file whose path has a space, or another character an identifier cannot hold, is named by its percent-encoded path.</li>
 </ul>

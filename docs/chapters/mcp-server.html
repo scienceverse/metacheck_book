@@ -545,7 +545,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The MCP server is in the development version of Metacheck (<code>metacheck_mcp_server()</code> and <code>metacheck_mcp_tools()</code>). The output in this chapter was pasted from real runs, and the code is not run when this book is built.</p>
+<p>The MCP server is in the development version of Metacheck (<code><a href="https://www.scienceverse.org/metacheck/reference/metacheck_mcp.html">metacheck_mcp_server()</a></code> and <code><a href="https://www.scienceverse.org/metacheck/reference/metacheck_mcp.html">metacheck_mcp_tools()</a></code>). The output in this chapter was pasted from real runs, and the code is not run when this book is built.</p>
 </div>
 </div>
 <section id="what-the-server-offers" class="level2" data-number="E.1"><h2 data-number="E.1" class="anchored" data-anchor-id="what-the-server-offers">
@@ -679,11 +679,11 @@ Results for to_err_is_human.docx:
 <p>The path is that of the Word version of the demo paper, which you find with <code>demofile("docx")</code>. You do not have to name modules: “Check this manuscript for problems with its statistics” works as well, as the assistant then lists the modules, reads their descriptions, and chooses.</p>
 </section><section id="using-the-tools-in-r" class="level2" data-number="E.5"><h2 data-number="E.5" class="anchored" data-anchor-id="using-the-tools-in-r">
 <span class="header-section-number">E.5</span> Using the tools in R</h2>
-<p>The same four tools can be given to a chat with a language model inside R, through the <a href="https://ellmer.tidyverse.org/">ellmer</a> package. <code>metacheck_mcp_tools()</code> returns them as ellmer tools:</p>
+<p>The same four tools can be given to a chat with a language model inside R, through the <a href="https://ellmer.tidyverse.org/">ellmer</a> package. <code><a href="https://www.scienceverse.org/metacheck/reference/metacheck_mcp.html">metacheck_mcp_tools()</a></code> returns them as ellmer tools:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/scienceverse/metacheck">metacheck</a></span><span class="op">)</span></span>
 <span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_anthropic.html">chat_anthropic</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">chat</span><span class="op">$</span><span class="fu">register_tools</span><span class="op">(</span><span class="fu">metacheck_mcp_tools</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">chat</span><span class="op">$</span><span class="fu">register_tools</span><span class="op">(</span><span class="fu"><a href="https://www.scienceverse.org/metacheck/reference/metacheck_mcp.html">metacheck_mcp_tools</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">chat</span><span class="op">$</span><span class="fu">chat</span><span class="op">(</span><span class="st">"Does this sentence describe a marginally significant effect? 'The effect was marginally significant, p = .07.'"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The model can then call Metacheck’s modules while it answers. This needs an API key for the model’s provider, and every request is paid for at that provider.</p>

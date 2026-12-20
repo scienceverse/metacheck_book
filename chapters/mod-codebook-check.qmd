@@ -293,6 +293,46 @@ Each scale is also returned as a record in the [OpenScales](https://github.com/s
 
 Data files with embedded scale metadata are handled too: a **JASP** (`.jasp`) or **jamovi** (`.omv`) file carries haven-style value labels just like a `.sav`, so `codebook_check` harvests those labels directly, and their bundled analyses are recovered separately (see the JASP/jamovi handling in [Data Check](mod-data-check.qmd)).
 
+## Experimental tasks {#experimental-tasks}
+
+Not every instrument is a questionnaire. An experimental task (a Stroop task, an Implicit Association Test, an n-back task) gives response times and right or wrong answers, one row per trial or one column per condition, and no set of rating columns. So with `extract_scales = TRUE`, `codebook_check` looks for tasks separately from scales, in three places:
+
+- **the data**: a column of response times or of accuracy, or a set of columns of items scored right or wrong;
+- **the column names**: the name or abbreviation of a task at their start (`iat_...`, `stroop_...`);
+- **the paper**: the full name of a task from Metacheck's list of tasks (`tasks`: the tasks of the [Cognitive Atlas](https://www.cognitiveatlas.org/), with tasks it does not list added by hand). An abbreviation alone is not enough.
+
+A task is named only when the data show that a task is there and the name is confirmed by the column names or the paper. When they do not agree, the columns are reported as those of a task without a name: a task that is not recognised costs one line in the report, while a wrong name would say that the paper used a task it did not use.
+
+For a folder with the jsPsych files of twenty participants of a Stroop task and a table of their averages (the example of [Describing a Repository](ro-crate.qmd#tasks)), checked without a paper:
+
+```{r}
+#| eval: false
+mo_task <- module_run(NULL, "codebook_check", local_path = "stroop_study",
+                      extract_scales = TRUE)
+mo_task$summary_table[, c("task_files_n", "task_named_n", "task_paper_only_n")]
+```
+
+```
+#>   task_files_n task_named_n task_paper_only_n
+#> 1           21            0                 0
+```
+
+The report then has a section "Tasks":
+
+> 21 data files contain columns that look like a behavioural task (reaction times, accuracy, or a block of correct/incorrect items). None could be named to a known task.
+
+| Column of `$summary_table` | Meaning |
+|---|---|
+| `task_files_n` | data files with the columns of a task |
+| `task_named_n` | tasks that were named |
+| `task_paper_only_n` | tasks the paper names for which no data were found |
+
+A task that the paper names but for which no data were found is listed in the report, with the advice to share the data of the single trials (one row per trial, with the condition, the response time and the accuracy).
+
+`codebook_check` only counts and names. The description of each task (its participants and trials, the columns of the response time, the accuracy and the condition, the averages per condition and the split-half reliability) is written by `repo_file_metadata(tasks = TRUE)`, which also reads the name of a task from the names of the files; there the same twenty files are named a Stroop task. See [Describing a Repository](ro-crate.qmd#tasks).
+
+From version 0.6.1.2, the count of task files is also used by [`scale_check`](mod-scale-check.qmd): when the data files hold columns, but no scale was found and no file has the columns of a task, it gives general advice on how to store scales and trials so that they are found.
+
 ## What you get back
 
 | Element | What it contains |

@@ -578,7 +578,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <section id="sec-llm-argument" class="level3" data-number="6.2.1"><h3 data-number="6.2.1" class="anchored" data-anchor-id="sec-llm-argument">
 <span class="header-section-number">6.2.1</span> One module at a time: the <code>llm</code> argument</h3>
-<p>From version 0.6.0.27, every module has the argument <code>llm</code>, which says whether that module may use the language model. Its default is <code>llm_use()</code>: a module copies the global switch unless you tell it otherwise. Code written before the argument existed therefore gives the same results, and <code>llm_use(TRUE)</code> still turns the model on in every module.</p>
+<p>From version 0.6.0.29, every module has the argument <code>llm</code>, which says whether that module may use the language model. Its default is <code>llm_use()</code>: a module copies the global switch unless you tell it otherwise. Code written before the argument existed therefore gives the same results, and <code>llm_use(TRUE)</code> still turns the model on in every module.</p>
 <p>Give <code>llm = TRUE</code> or <code>llm = FALSE</code> to set it for one module only:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">llm_use</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span>
@@ -636,7 +636,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>From version 0.6.0.27, a few steps that used to call the model are switched off, whatever <code>llm_use()</code> or <code>llm</code> says, because they added too little for the many requests they made. In <code>repo_check</code> and <code>data_check</code> these are assigning files to study groups, naming the type of files the rules could not name, and filling in what a column measures; these two modules now make no model requests at all. In <code>codebook_check</code> it is the steps that find scales. Naming the scales the rules found, reading a codebook written as plain text, and matching columns to codebook entries still use the model.</p>
+<p>From version 0.6.0.29, a few steps that used to call the model are switched off, whatever <code>llm_use()</code> or <code>llm</code> says, because they added too little for the many requests they made. In <code>repo_check</code> and <code>data_check</code> these are assigning files to study groups, naming the type of files the rules could not name, and filling in what a column measures; these two modules now make no model requests at all. In <code>codebook_check</code> it is the steps that find scales. Naming the scales the rules found, reading a codebook written as plain text, and matching columns to codebook entries still use the model.</p>
 </div>
 </div>
 </section></section><section id="choosing-a-model" class="level2" data-number="6.3"><h2 data-number="6.3" class="anchored" data-anchor-id="choosing-a-model">

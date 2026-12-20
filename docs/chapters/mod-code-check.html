@@ -548,7 +548,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt; 
 #&gt; -  We found 32 R, 0 Python, 0 SAS, 0 SPSS, 0 Stata, 0 Mplus, 0 MATLAB, and 0 JASP code files.
-#&gt; -  We could not list every file of 2 repositories, so the checks did not see all their files: https://osf.io/5tbm9 (could not be listed: private); 10.5281/zenodo.2669586 (could not be listed: unfound).
+#&gt; -  We could not list every file of 1 repository, so the checks did not see all its files: https://osf.io/5tbm9 (could not be listed: private).
 #&gt; -  1 code file (analysis.R) had no comments.
 #&gt; -  Libraries/imports were loaded in multiple places in bad.R, bad.Rmd, analysis.R.
 #&gt; -  No pinned R/package environment (renv.lock, sessionInfo(), or groundhog/checkpoint) was found. Consider adding a solution to improve computational reproducibility.</code></pre>
@@ -979,7 +979,7 @@ Note
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt; 
 #&gt; -  We found 32 R, 0 Python, 0 SAS, 0 SPSS, 0 Stata, 0 Mplus, 0 MATLAB, and 0 JASP code files.
-#&gt; -  We could not list every file of 2 repositories, so the checks did not see all their files: https://osf.io/5tbm9 (could not be listed: private); 10.5281/zenodo.2669586 (could not be listed: unfound).
+#&gt; -  We could not list every file of 1 repository, so the checks did not see all its files: https://osf.io/5tbm9 (could not be listed: private).
 #&gt; -  1 code file (analysis.R) had no comments.
 #&gt; -  Libraries/imports were loaded in multiple places in bad.R, bad.Rmd, analysis.R.
 #&gt; -  No pinned R/package environment (renv.lock, sessionInfo(), or groundhog/checkpoint) was found. Consider adding a solution to improve computational reproducibility.</code></pre>
@@ -1807,7 +1807,7 @@ Note
 </section><section id="downloading-and-options" class="level2" data-number="28.9"><h2 data-number="28.9" class="anchored" data-anchor-id="downloading-and-options">
 <span class="header-section-number">28.9</span> Downloading and options</h2>
 <p><code>code_check</code> downloads the code files it will check (<code>download = TRUE</code>, the default) so their contents are read locally rather than streamed from the repository URL each time. They are reused on later runs only if you also pass <code>cache = TRUE</code>; otherwise they are discarded when the session ends. It shares <code>data_check</code>’s size caps (<code>max_file_size</code>, which skips each file larger than it, and <code>max_download_size</code>, a budget per repository that is filled with the smallest files first) and the persistent-cache switch (<code>cache</code>, default <code>FALSE</code>).</p>
-<p>The budget is one budget per repository for the whole run. The files of a repository are chosen once, from its full listing: the kinds of files the checks download, smallest first, none over <code>max_file_size</code>, up to <code>max_download_size</code>, with the files already in the cache counted first. <code>data_check</code>, <code>code_check</code> and <code>reproducibility_check</code> therefore make the same choice, in any order and however often they run, and together they stay within one budget (before, each call had a budget of its own, and <code>code_check</code> made up to eight calls per paper). The code files inside a zip file are fetched in the same way, within the repository’s budget; a zip inside a zip is opened up to three levels deep. An archive that is downloaded whole to take files out of it is held to <code>max_file_size</code> as well; a larger archive has its files fetched one by one. A code file the download left out for its size, for the budget or for the number of files is not read from the web instead: it is listed among the files not checked, with the reason.</p>
+<p>From version 0.6.0.30 the requests for one repository are also limited in time (<code>metacheck.max_download_time</code>, 15 minutes), and of many similar files in one folder only a sample is opened; see <a href="../chapters/mod-data-check.html#large-deposits">Time limits, and deposits with thousands of files</a>. The budget is one budget per repository for the whole run. The files of a repository are chosen once, from its full listing: the kinds of files the checks download, smallest first, none over <code>max_file_size</code>, up to <code>max_download_size</code>, with the files already in the cache counted first. <code>data_check</code>, <code>code_check</code> and <code>reproducibility_check</code> therefore make the same choice, in any order and however often they run, and together they stay within one budget (before, each call had a budget of its own, and <code>code_check</code> made up to eight calls per paper). The code files inside a zip file are fetched in the same way, within the repository’s budget; a zip inside a zip is opened up to three levels deep. An archive that is downloaded whole to take files out of it is held to <code>max_file_size</code> as well; a larger archive has its files fetched one by one. A code file the download left out for its size, for the budget or for the number of files is not read from the web instead: it is listed among the files not checked, with the reason.</p>
 <p>Three more limits:</p>
 <ul>
 <li>

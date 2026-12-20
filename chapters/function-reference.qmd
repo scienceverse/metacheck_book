@@ -10,7 +10,7 @@ regenerated from the package's documentation, so it matches the package's
 exports as of the last time it was regenerated, from metacheck's
 development version.
 
-As of this build, that is **326 functions** across **22 groups**.
+As of this build, that is **343 functions** across **24 groups**.
 
 ## Getting a paper to work with
 
@@ -963,9 +963,9 @@ commit, when it was `installed`, its `modules`, and the local `path`
 report(
 paper,
 modules = c("prereg_check", "funding_check", "coi_check", "power", "repo_check",
-"code_check", "stat_check", "stat_p_exact", "stat_p_nonsig", "stat_effect_size",
-"marginal", "ref_replication", "ref_retraction", "ref_pubpeer", "ref_summary",
-"peer_review"),
+"code_check", "data_check", "codebook_check", "scale_check", "stat_check",
+"stat_p_exact", "stat_p_nonsig", "stat_effect_size", "marginal", "ref_replication",
+"ref_retraction", "ref_pubpeer", "ref_summary", "peer_review"),
 output_file = file.path(tempdir(), paste0(paper$paper_id, "_report.", output_format)),
 output_format = c("html", "qmd"),
 report_type = c("full", "brief", "simple", "simple_brief", "checklist"),
@@ -1206,6 +1206,12 @@ Format a reference for display in a report.
 doi_clean(doi)
 ```
 
+Removes a surrounding doi.org or journal URL, a "doi:" label, a section
+marker, whitespace, trailing punctuation, and an unmatched closing angle
+bracket, parenthesis or square bracket. Decodes valid UTF-8 percent-encoded
+characters (such as "%2F", "%E2%80%90", "%5B", "%5D") and normalises Unicode
+dashes to ASCII hyphens. Balanced brackets within the DOI are kept.
+
 **Returns:** a character vector of cleaned DOIs (no https://doi.org or DOI:)
 
 ### `doi_valid_format`
@@ -1377,7 +1383,7 @@ Takes a DOI, and retrieves information from pubpeer related to post-publication 
 FLoRA()
 ```
 
-FLoRA database containing DOIs of original studies and replications. Use `FLoRA_date()` to find the date of the FLoRA release it comes from, and `FLoRA_update()` to download the latest release. `FLoRA()` uses that download instead of the built-in data when it was published on the same day or later and has all the built-in columns. The release's version and DOI are in `attr(FLoRA(), "version")` and `attr(FLoRA(), "doi")`.
+FLoRA database containing DOIs of original studies and replications. metacheck comes with a copy, and `FLoRA()` looks for a newer one at most once a day (option `metacheck.flora.check`, in days; `FALSE` never looks): first metacheck's own daily summary of FLoRA in its online snapshots (<https://github.com/scienceverse/snapshots>, at the European Open Science Cloud (EOSC) and then on GitHub), then the `flora.csv` that FORRT prepares every night in <https://github.com/forrtproject/flora-validation>, summarised on this computer, then the latest FLoRA version on Zenodo. A newer copy is kept in `tools::R_user_dir("metacheck", "data")` and used from then on. Without an internet connection, or when no source answers, `FLoRA()` uses the copy it kept last, or else the built-in one, without an error. `FLoRA_date()` gives the date of the copy in use, `attr(FLoRA(), "version")` its version (the date FORRT prepared the file, or the Zenodo version) and `attr(FLoRA(), "source")` where it comes from.
 
 **Returns:** a data frame
 
@@ -1389,19 +1395,19 @@ FLoRA database containing DOIs of original studies and replications. Use `FLoRA_
 FLoRA_update()
 ```
 
-metacheck comes with a built-in data frame called `FLoRA`. We update it regularly, but you can use this function to download the newest version. It downloads `flora.csv` from the latest FLoRA release on Zenodo ([doi:10.5281/zenodo.24461022](https://doi.org/10.5281/zenodo.24461022)), which is >5MB, summarises the information into a smaller version and deletes the original file.
+metacheck comes with a built-in copy of FLoRA, and `FLoRA()` looks for a newer one once a day. `FLoRA_update()` looks now, in the same order as `FLoRA()` (metacheck's online snapshots, FORRT's repository, Zenodo; see `FLoRA()`), and keeps the copy it gets in `tools::R_user_dir("metacheck", "data")`, also when it is not newer than the one in use.
 
 **Returns:** the path to the data frame (invisibly)
 
 ### `FLoRA_date`
 
-*Get date of the FLoRA release*
+*Get date of the FLoRA copy in use*
 
 ```r
 FLoRA_date()
 ```
 
-**Returns:** the publication date of the FLoRA release on Zenodo that `FLoRA()` uses
+**Returns:** the date of the FLoRA copy that `FLoRA()` uses: the day FORRT prepared it, or the publication date of its Zenodo version
 
 ### `retractionwatch`
 
@@ -1413,7 +1419,7 @@ retractionwatch()
 rw()
 ```
 
-DOIs and nature of statements from the RetractionWatch database. Use `rw_date()` to find the date it was downloaded, and `rw_update()` to update it.
+DOIs and nature of statements from the Retraction Watch database, which Crossref keeps and updates every day. metacheck comes with a copy, and `retractionwatch()` (and the module `ref_retraction`) looks for a newer one at most once a day (option `metacheck.rw.check`, in days; `FALSE` never looks): first metacheck's own daily summary in its online snapshots (<https://github.com/scienceverse/snapshots>, at the European Open Science Cloud (EOSC) and then on GitHub), then Crossref's file on GitLab (<https://gitlab.com/crossref/retraction-watch-data>), summarised on this computer, and, when the copy in use is more than a week old, the Crossref Labs API. A newer copy is kept in `tools::R_user_dir("metacheck", "data")` and used from then on. Without an internet connection, or when no source answers, the copy kept last is used, or else the built-in one, without an error. `rw_date()` gives the date of the copy in use (the day Crossref last changed the file), and `attr(retractionwatch(), "source")` where it comes from.
 
 **Returns:** a data frame
 
@@ -1427,7 +1433,7 @@ retractionwatch()
 rw()
 ```
 
-DOIs and nature of statements from the RetractionWatch database. Use `rw_date()` to find the date it was downloaded, and `rw_update()` to update it.
+DOIs and nature of statements from the Retraction Watch database, which Crossref keeps and updates every day. metacheck comes with a copy, and `retractionwatch()` (and the module `ref_retraction`) looks for a newer one at most once a day (option `metacheck.rw.check`, in days; `FALSE` never looks): first metacheck's own daily summary in its online snapshots (<https://github.com/scienceverse/snapshots>, at the European Open Science Cloud (EOSC) and then on GitHub), then Crossref's file on GitLab (<https://gitlab.com/crossref/retraction-watch-data>), summarised on this computer, and, when the copy in use is more than a week old, the Crossref Labs API. A newer copy is kept in `tools::R_user_dir("metacheck", "data")` and used from then on. Without an internet connection, or when no source answers, the copy kept last is used, or else the built-in one, without an error. `rw_date()` gives the date of the copy in use (the day Crossref last changed the file), and `attr(retractionwatch(), "source")` where it comes from.
 
 **Returns:** a data frame
 
@@ -1439,7 +1445,7 @@ DOIs and nature of statements from the RetractionWatch database. Use `rw_date()`
 rw_update()
 ```
 
-metacheck comes with a built-in data frame called `retractionwatch`. We update it regularly, but you can use this function to download the newest version. The download is >50MB, but this function will summarise the information into a smaller version (~0.5 MB) and delete the original file.
+metacheck comes with a built-in copy of the Retraction Watch database, and `retractionwatch()` looks for a newer one once a day. `rw_update()` looks now, in the same order (metacheck's online snapshots, Crossref's file on GitLab, the Crossref Labs API; see `retractionwatch()`), and keeps the copy it gets in `tools::R_user_dir("metacheck", "data")`, also when it is not newer than the one in use. Crossref's file is more than 60 MB; it is summarised into a smaller table (about 0.5 MB) and not kept.
 
 **Returns:** the path to the data frame (invisibly)
 
@@ -1451,7 +1457,7 @@ metacheck comes with a built-in data frame called `retractionwatch`. We update i
 rw_date()
 ```
 
-**Returns:** the date
+**Returns:** the date of the copy that `retractionwatch()` uses: the day Crossref last changed the Retraction Watch file (for a copy from the Crossref Labs API, or one downloaded before metacheck 0.6.0.38, the day it was downloaded)
 
 ### `pps_tortured`
 
@@ -1461,7 +1467,7 @@ rw_date()
 pps_tortured()
 ```
 
-The fingerprints of tortured phrases that the Problematic Paper Screener (PPS) searches for in the scientific literature. A tortured phrase is an odd replacement of an established term, such as "preparation data" for "training data", typically produced by software that rewrites text to hide plagiarism. metacheck does not include the list: the first time it is needed, it is downloaded from the PPS into `tools::R_user_dir("metacheck", "data")`, or, when the PPS cannot be reached, from a weekly backup copy on GitHub. Use `pps_date()` to find the date it was downloaded, and `pps_update()` to download the latest list.
+The fingerprints of tortured phrases that the Problematic Paper Screener (PPS) searches for in the scientific literature. A tortured phrase is an odd replacement of an established term, such as "preparation data" for "training data", typically produced by software that rewrites text to hide plagiarism. metacheck does not include the list: the first time it is needed, it is downloaded into `tools::R_user_dir("metacheck", "data")` from metacheck's daily copy of the Screener's lists in its online snapshots (<https://github.com/scienceverse/snapshots>, at the European Open Science Cloud (EOSC) and then on GitHub), or, when that cannot be reached, from the PPS itself. After that, a newer list is looked for at most once a day (option `metacheck.pps.check`, in days; `FALSE` never looks); without a connection the list kept is used. Use `pps_date()` to find the date the list was got from the PPS, and `pps_update()` to get the latest list now.
 
 **Returns:** a data frame
 
@@ -1473,7 +1479,7 @@ The fingerprints of tortured phrases that the Problematic Paper Screener (PPS) s
 pps_update()
 ```
 
-Downloads the list of tortured phrases from the Problematic Paper Screener (see `pps_tortured()`). This happens by itself the first time the list is needed; the screener adds phrases often, and you can use this function to download the newest list. When the Screener cannot be reached or does not send the list, the list is downloaded from its backup copy on GitHub (<https://github.com/scienceverse/problematic-paper-screener-backup>), which is updated every week. Fingerprints that metacheck cannot read are left out with a warning.
+Gets the newest list of tortured phrases (see `pps_tortured()`) now: from metacheck's daily copy of the Problematic Paper Screener's lists in its online snapshots (<https://github.com/scienceverse/snapshots>, at the European Open Science Cloud (EOSC) and then on GitHub), or, when that cannot be reached or is more than a week old, from the Screener itself. This happens by itself the first time the list is needed, and a newer list is looked for once a day. Fingerprints that metacheck cannot read are left out with a warning.
 
 **Returns:** the path to the data frame (invisibly)
 
@@ -1485,7 +1491,7 @@ Downloads the list of tortured phrases from the Problematic Paper Screener (see 
 pps_date()
 ```
 
-**Returns:** the date the list of tortured phrases that `pps_tortured()` uses was downloaded from the Problematic Paper Screener
+**Returns:** the date the list of tortured phrases that `pps_tortured()` uses was got from the Problematic Paper Screener (for metacheck's daily copy, the last day it was found to be the Screener's current list)
 
 ## Preregistration comparison (regcheck)
 
@@ -1592,6 +1598,294 @@ regcheck_stop_local()
 Kills the background process started by `regcheck_start_local()`.
 
 **Returns:** invisibly NULL
+
+## Reading study registries
+
+### `registration_ids`
+
+*Find Registration Numbers of Study Registries in Papers*
+
+```r
+registration_ids(paper)
+```
+
+Finds the registration numbers of clinical trial registries and other study
+registries in the text and the links of a paper: ClinicalTrials.gov (NCT),
+ISRCTN, the EU registers (EudraCT, CTIS), the WHO's primary registries
+(ANZCTR, ChiCTR, DRKS, CTRI, jRCT and UMIN, PACTR, IRCT, the Netherlands
+Trial Register, ReBEC, CRiS, TCTR and others), PROSPERO and INPLASY for
+systematic reviews, the AEA RCT Registry, EGAP and RIDIE for the social
+sciences, and PreclinicalTrials.eu and the Animal Study Registry for animal
+research. The OSF and AsPredicted have finders of their own
+(`osf_links()`, `aspredicted_links()`).
+
+**Returns:** a table with one row per registration number per paper: the
+paper_id, the number in its usual form (`id`), the `registry` (a short
+key) and its name (`registry_name`), the address of the record (`url`, NA
+when it cannot be made from the number), `read_via` (how the record
+could be read; metacheck does not read these registries yet), the
+`field`, the `role` ("registration" when a sentence it is in speaks of
+registration or holds little besides the number, so that it is the
+paper's own registration; "mentioned" for a trial the paper only names,
+such as an earlier trial or the trials of a review), and where the number
+was first found (`source`, "text" or "link", with its `text_id` and the
+sentence as `text`)
+
+### `ctgov_info`
+
+*Retrieve registrations from ClinicalTrials.gov*
+
+```r
+ctgov_info(nct, id_col = "id", cache = FALSE)
+```
+
+Reads the registrations of studies on ClinicalTrials.gov with its API, up
+to 100 in one request, and gives each item in the field it has for every
+registry (see the details). A number asked for twice is read once, and a
+registration read before in the session is not asked for again.
+
+**Returns:** a data frame with one row per NCT number: `id`, `url`, the
+fields, `registered_prospectively`, `days_registered_after_start`, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its NCT numbers with these
+columns added.
+
+### `isrctn_info`
+
+*Retrieve registrations from ISRCTN*
+
+```r
+isrctn_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads trial registrations on ISRCTN with its API, up to 40 in one request.
+A registration asked for twice is read once, and one read before in the
+session is not asked for again.
+
+**Returns:** a data frame with one row per id: `id`, `url`, the fields, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its ISRCTN ids with these
+columns added.
+
+### `drks_info`
+
+*Retrieve registrations from DRKS*
+
+```r
+drks_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads trial registrations on DRKS, the German Clinical Trials Register,
+from the public page of each trial: one request every 10 seconds, as
+DRKS asks of robots. A registration asked for twice is read once, and one
+read before in the session is not asked for again.
+
+**Returns:** a data frame with one row per id: `id`, `url`, the fields, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its DRKS ids with these
+columns added.
+
+### `euctr_info`
+
+*Retrieve registrations from the EU Clinical Trials Register*
+
+```r
+euctr_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads trial registrations on the EU Clinical Trials Register (EudraCT
+numbers, trials submitted from 2004 to 2023 under the Clinical Trials
+Directive) from the register's full text download, several trials in one
+request. A registration asked for twice is read once, and one read before
+in the session is not asked for again.
+
+**Returns:** a data frame with one row per id: `id`, `url`, the fields, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its EudraCT numbers with these
+columns added.
+
+### `ctis_info`
+
+*Retrieve registrations from CTIS*
+
+```r
+ctis_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads trial registrations in CTIS, the EU's Clinical Trials Information
+System (EU CT numbers, such as "2023-507164-39-00", of trials under the
+Clinical Trials Regulation), with its public API, one request per trial. A
+registration asked for twice is read once, and one read before in the
+session is not asked for again.
+
+**Returns:** a data frame with one row per id: `id`, `url`, the fields, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its EU CT numbers with these
+columns added.
+
+### `aea_info`
+
+*Retrieve registrations from the AEA RCT Registry*
+
+```r
+aea_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads registrations on the AEA RCT Registry, the American Economic
+Association's registry of randomised trials in the social sciences, from
+the public page of each trial, one request per trial. A registration asked
+for twice is read once, and one read before in the session is not asked
+for again.
+
+**Returns:** a data frame with one row per id: `id`, `url`, the fields, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its AEA ids with these columns
+added.
+
+### `pcte_info`
+
+*Retrieve registrations from PreclinicalTrials.eu*
+
+```r
+pcte_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads the registrations of animal studies on PreclinicalTrials.eu. Its
+API gives all published protocols in one request, so they are asked for
+once per session, however many are read.
+
+**Returns:** a data frame with one row per id: `id`, `url`, the fields, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its PreclinicalTrials.eu ids
+with these columns added.
+
+### `asr_info`
+
+*Retrieve registrations from the Animal Study Registry*
+
+```r
+asr_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads the registrations of animal studies on the Animal Study Registry
+from the DataCite metadata of their DOIs (such as
+"10.17590/asr.0000274"), many in one request: `title`, `description`
+(the abstract), `conditions` (the keywords), `contact` (the creator),
+`date_registered` (the date the DOI was created) and `record_version`.
+The registration itself, with the hypotheses, outcomes and start date,
+is a PDF on the registry's site, which is not read, so
+`registered_prospectively` is `NA`.
+
+**Returns:** a data frame with one row per id: `id`, `url`, the fields, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its Animal Study Registry
+DOIs with these columns added.
+
+### `inplasy_info`
+
+*Retrieve registrations from INPLASY*
+
+```r
+inplasy_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads the registrations of systematic review protocols on INPLASY: the
+record's page links to the protocol as a PDF, whose sections are read
+with pdftools, two requests per protocol. A registration asked for twice
+is read once, and one read before in the session is not asked for again.
+
+**Returns:** a data frame with one row per id: `id`, `url`, the fields, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its INPLASY ids with these
+columns added.
+
+### `prospero_info`
+
+*Retrieve registrations from PROSPERO*
+
+```r
+prospero_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads the registrations of systematic reviews on PROSPERO, with the API
+that PROSPERO's public pages use: one
+request per registration, which gives every version of it. A registration
+asked for twice (also as "CRD42018089581" and "PROSPERO record 89581") is
+read once, and one read before in the session is not asked for again.
+
+**Returns:** a data frame with one row per id: `id`, `url`, the fields, and
+`error`, which is `NA` for a registration that was read and gives the
+reason otherwise. For a table, the rows of its PROSPERO ids with these
+columns added.
+
+### `ictrp_info`
+
+*Retrieve registrations from the WHO ICTRP*
+
+```r
+ictrp_info(id, id_col = "id", cache = FALSE)
+```
+
+Reads the registrations of the clinical trial registries in the WHO
+network that metacheck has no reader of its own for: ANZCTR, ChiCTR,
+CRiS, CTRI, jRCT and UMIN (JPRN), IRCT, PACTR, the Dutch register (NL,
+NTR and NL-OMON numbers), ReBEC, TCTR, SLCTR, LBCTR, ITMCTR, RPCEC, REPEC
+and others, from a snapshot of the WHO International Clinical Trials
+Registry Platform (ICTRP). The fields are the items of the WHO Trial
+Registration Data Set: `title`, `source_register`, `date_registered`,
+`date_start` (the date of first enrolment), `sample_size`,
+`primary_outcomes`, `secondary_ids` (the trial's numbers in other
+registries), `contact`, `ethics_approval` and others, with
+`prospective_who` (WHO's own judgement of whether the trial was
+registered before it started) and `date_processed` (when the snapshot
+was exported, which WHO's terms ask to show). A trial is found by its own
+number or by one of its secondary ids, so an old NTR number finds its
+NL-OMON record. ICTRP gives the current version of a registration only.
+
+**Returns:** a data frame with one row per number: `id`, `url` (the record on
+the registry's own site), the fields, and `error`, which is `NA` for a
+registration that was read and gives the reason otherwise. For a table,
+the rows of its numbers with these columns added.
+
+## Using metacheck from an AI assistant (MCP)
+
+### `metacheck_mcp_server`
+
+*Model Context Protocol (MCP) tools and server for metacheck*
+
+```r
+metacheck_mcp_tools()
+
+metacheck_mcp_server(use_mcptools = TRUE, input = NULL, output = NULL)
+```
+
+Expose metacheck checks as Model Context Protocol (MCP) tools so AI
+assistants, coding agents, and external editorial workflows can call
+metacheck directly (#571).
+
+**Returns:** a list of `ellmer` tool objects suitable for
+`mcptools::mcp_server(tools = metacheck_mcp_tools())` or `ellmer` chats.
+
+invisibly returns `0L`.
+
+### `metacheck_mcp_tools`
+
+*Model Context Protocol (MCP) tools and server for metacheck*
+
+```r
+metacheck_mcp_tools()
+
+metacheck_mcp_server(use_mcptools = TRUE, input = NULL, output = NULL)
+```
+
+Expose metacheck checks as Model Context Protocol (MCP) tools so AI
+assistants, coding agents, and external editorial workflows can call
+metacheck directly (#571).
+
+**Returns:** a list of `ellmer` tool objects suitable for
+`mcptools::mcp_server(tools = metacheck_mcp_tools())` or `ellmer` chats.
+
+invisibly returns `0L`.
 
 ## Finding and downloading files from repository archives
 
@@ -3250,7 +3544,8 @@ paperlist batch), `NA` otherwise — lets a caller attribute a failure back
 to the paper it belongs to without re-joining on `repo_url`). A fourth
 attribute, `"limit_refused"`, is a character vector with one element per
 row of `files`: why a file was left out by `max_file_size`,
-`max_download_size` or `max_files_per_repo`, and `NA` for every other
+`max_download_size`, `max_files_per_repo` or the time for downloading
+(`options(metacheck.max_download_time)`), and `NA` for every other
 row, so that a caller does not fetch such a file another way (#699).
 
 ### `repo_cache_clear`
@@ -3407,7 +3702,8 @@ scales = FALSE,
 parts = NULL,
 checks = TRUE,
 results = NULL,
-name = NULL
+name = NULL,
+tasks = FALSE
 )
 ```
 
@@ -4384,9 +4680,11 @@ must exclude BEFORE calling this function (see `data_check.R`). Only
 meaningful with an LLM for the residual cases the deterministic passes leave
 unresolved; callers get a fully deterministic grouping when `llm_use(FALSE)`.
 
-**Returns:** a data.frame with `group` and `referenced_by` columns (one row per
-input file, same order) and `"model"`/`"roster"`/`"roster_check"`/
-`"unresolved"` attributes, or `NULL` only when `files` is empty/NULL.
+**Returns:** a data.frame with `group`, `referenced_by` and `by_repo` columns
+(one row per input file, same order; `by_repo` is `TRUE` when the group
+rests on the repository split alone) and
+`"model"`/`"roster"`/`"roster_check"`/`"unresolved"` attributes, or
+`NULL` only when `files` is empty/NULL.
 Every placeable file resolves to a real study group -- there is no
 `"shared"` value and no partial-failure NULL return.
 
@@ -4603,6 +4901,63 @@ file/folder organisation -- it does not check Psych-DS compliance (that is
 `"excluded"` --, `convert`, `original_target`, `referenced_by`) and
 `group_no_evidence` (passed through unchanged). `table` is an empty
 data.frame when `structure_df` is NULL or has no rows.
+
+### `read_iqx`
+
+*Read an Inquisit (.iqx) experiment script*
+
+```r
+read_iqx(path)
+```
+
+Extracts the human-readable description and the item / stimulus wording from an
+Inquisit `.iqx` script (its instrument definition). A level-1 reader: it does
+not interpret the trial/block flow or expressions. Intended to give the LLM
+scale/task identifier real content to name an otherwise-opaque Inquisit task,
+and to fill in a paired Behaverse instrument's name/description.
+
+**Returns:** a list with `title` (from the script's `title:` header or leading
+comment, or `NA`), `description` (the leading comment block, condensed),
+`items` (a character vector of stimulus / item wording), `data_file` (the
+`.iqdat` filename declared in the `<data>` block, or `NA`), and `stem` (the
+`.iqx` basename without extension, the pairing key to the `.iqdat`).
+
+### `convert_behaverse`
+
+*Convert a data frame or file to Behaverse `trial` (TrialData) documents*
+
+```r
+convert_behaverse(path, study_name = "unknown")
+```
+
+Reads one trial-level data source (a native Behaverse table, Inquisit `.iqdat`,
+E-Prime text export, or jsPsych file), maps its columns onto the Behaverse
+Response vocabulary, and returns one validated `TrialData` document per
+instrument found. Paradata (response times, trial/stimulus channels) is carried
+faithfully; it is not discarded. This is the format-conversion core that
+`convert_psychds()` calls to emit `paradata/<instrument_id>.json` alongside the
+scale (OSD) files.
+
+**Returns:** a named list of `TrialData` documents, keyed by canonical
+instrument_id; empty list when `path` is not a recognised trial-level format.
+
+### `behaverse_validate`
+
+*Validate a Behaverse `trial` (TrialData) document*
+
+```r
+behaverse_validate(doc)
+```
+
+Checks a `TrialData` object (a named list mapping Behaverse table names to a
+list of row objects, e.g. `list(Instrument = list(...), Response = list(...))`)
+against the pinned Behaverse `trial` schema. Verifies, for each table present,
+that every row carries the schema's required fields and that field values match
+the declared scalar types (nullable fields may be `NULL`/`NA`). This is a
+native-R reimplementation of the checks; it does not execute the JSON Schema.
+
+**Returns:** a list with `valid` (TRUE when no error-severity issues), `issues`
+(a list of issues), and `summary` (counts). Printed as a compact report.
 
 ## Checking whether shared code reproduces the paper's results
 

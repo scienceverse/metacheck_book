@@ -164,6 +164,14 @@ families <- list(
     "regcheck_compare", "regcheck_tidy", "regcheck_base_url",
     "regcheck_setup_local", "regcheck_start_local", "regcheck_stop_local"
   ),
+  "Reading study registries" = c(
+    "registration_ids", "ctgov_info", "isrctn_info", "drks_info", "euctr_info",
+    "ctis_info", "aea_info", "pcte_info", "asr_info", "inplasy_info",
+    "prospero_info", "ictrp_info"
+  ),
+  "Using metacheck from an AI assistant (MCP)" = c(
+    "metacheck_mcp_server", "metacheck_mcp_tools"
+  ),
   "Finding and downloading files from repository archives" = c(
     "registry_links",
     "osf_links", "osf_info", "osf_file_download", "osf_type",
@@ -233,7 +241,8 @@ families <- list(
     "data_group_llm", "data_is_manifest", "data_promote_header_row",
     "data_read_head", "data_strip_qualtrics_header", "data_study_roster",
     "parse_codebook", "parse_qsf", "parse_lss", "manifest_merge", "match_column_labels",
-    "psychds_file_plan"
+    "psychds_file_plan",
+    "read_iqx", "convert_behaverse", "behaverse_validate"
   ),
   "Checking whether shared code reproduces the paper's results" = c(
     "repro_dependencies", "repro_defined_vars", "repro_docker_available",

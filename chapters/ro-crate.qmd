@@ -21,7 +21,7 @@ library(metacheck)
 ::: callout-warning
 ## Experimental
 
-The functions in this chapter are in the development version (`dev`) of Metacheck, not yet in a released version, and their names and arguments may still change. This chapter describes Metacheck 0.6.0. The code is shown with its output but is not run when this manual is built.
+The functions in this chapter are in the development version (`dev`) of Metacheck, not yet in a released version, and their names and arguments may still change. This chapter describes Metacheck 0.6.1. The code is shown with its output but is not run when this manual is built.
 :::
 
 When Metacheck checks the data and code of a paper, it learns a lot about them: which files there are, what kind each is, how many rows each data table has, what every column holds, which columns form a questionnaire, and which files could not be downloaded. `repo_file_metadata()` writes all of this to one file, `ro-crate-metadata.json`, so that it can be kept, searched and read by other programs, also when the files themselves are no longer there.
@@ -32,7 +32,7 @@ The file is an [RO-Crate](https://www.researchobject.org/ro-crate/) (version 1.3
 ## The short version
 
 - `repo_file_metadata(folder, output_dir)` describes every file and every variable of a folder.
-- Add `paper = ` for the authors, the funding and the works the paper cites; `listing = ` for the address of every file; `licence = ` for the licence of each repository; `scales = TRUE` for the questionnaires in the data.
+- Add `paper = ` for the authors, the funding and the works the paper cites; `listing = ` for the address of every file; `licence = ` for the licence of each repository; `scales = TRUE` for the questionnaires in the data; `tasks = TRUE` for the experimental tasks in files with one row per trial.
 - After a report run, `results = ` writes the description from what the checks already found, without reading the data again.
 - `parts = ` keeps what was found, so the description can be written again in a fraction of a second.
 - `FAIR_repo()` writes the same file for a reorganised copy of your own folder.
@@ -275,6 +275,117 @@ Three cases get special treatment:
 
 Each scale's definition is also written as a file in the [OpenScales](https://github.com/stmueller/OpenScales) format (OSD 1.1.0), `openscales/<code>/<code>.osd`: its items, answer options and scoring, with what Metacheck found under `_metacheck`. The file is part of the crate, and the scale points to it (`subjectOf`).
 
+## Tasks {#tasks}
+
+With `tasks = TRUE`, the experimental tasks in the data are described: a Stroop task, a go/no-go task, a lexical decision task. A task is the counterpart of a scale. A scale is a set of columns, one per item; a task is a set of files with one row per trial, often one file per participant. This is off by default, because every such file is read in full.
+
+The files are read as the experiment program wrote them: PsychoPy, jsPsych, Inquisit, E-Prime, OpenSesame, Gorilla and lab.js, and trials stored as JSON or in a MATLAB file (which needs the R.matlab package). The files PsychoPy saves of one session (a file with every trial, a workbook and a file per loop) count once.
+
+The example is a folder with the jsPsych files of twenty simulated participants (`stroop_001.csv` to `stroop_020.csv`: 4 practice trials and 40 test trials each), a table with each participant's average response time per condition (`stroop_means.csv`), and a table of ages:
+
+```{r}
+repo_file_metadata(repo, out, tasks = TRUE)
+```
+
+```
+#> checks on the folder: 1.4 s
+#> hashes: 0.0 s
+#> tasks in the trial-level files: 0.6 s
+#> Described 22 files and 185 variables in .../stroop_metadata/ro-crate-metadata.json
+```
+
+The twenty files are one entry of the type `metacheck:Task`:
+
+```json
+{
+  "@id": "#task-1",
+  "@type": "metacheck:Task",
+  "name": "stroop",
+  "metacheck:nameSource": "the names of the files",
+  "metacheck:standardName": "Stroop task",
+  "metacheck:nameConfidence": "medium",
+  "sameAs": "https://www.cognitiveatlas.org/task/id/tsk_4a57abb949e27/",
+  "metacheck:software": "jsPsych",
+  "metacheck:sourceFiles": [ { "@id": "stroop_001.csv" }, "..." ],
+  "metacheck:numberOfFiles": 20,
+  "metacheck:numberOfParticipants": 20,
+  "metacheck:trialsPerParticipant": { "median": 40, "min": 40, "max": 40 },
+  "metacheck:practiceTrialsPerParticipant": 4,
+  "metacheck:numberOfStimuli": 8,
+  "metacheck:numberOfResponseOptions": 2,
+  "metacheck:responseTimeVariable": "rt",
+  "metacheck:accuracyVariable": "correct",
+  "metacheck:conditionVariable": "congruency",
+  "metacheck:conditions": [
+    { "name": "congruent", "metacheck:trialsPerParticipant": 20,
+      "metacheck:responseTime": { "mean": 502.1, "sd": 66.8, "n": 20 },
+      "metacheck:accuracy": { "mean": 0.85, "sd": 0.0811, "n": 20 } },
+    { "name": "incongruent", "metacheck:trialsPerParticipant": 20,
+      "metacheck:responseTime": { "mean": 596.37, "sd": 62.54, "n": 20 },
+      "metacheck:accuracy": { "mean": 0.8375, "sd": 0.1037, "n": 20 } }
+  ],
+  "metacheck:responseTime": { "mean": 548.88, "sd": 59.69, "n": 20, "unit": "ms",
+    "metacheck:recordedUnit": "ms", "metacheck:trials": "answered correctly" },
+  "metacheck:accuracy": { "mean": 0.8438, "sd": 0.0786, "n": 20,
+    "metacheck:chance": 0.5, "metacheck:nearChance": false },
+  "metacheck:reliability": {
+    "metacheck:method": "split-half (odd and even trials), Spearman-Brown corrected",
+    "metacheck:responseTime": { "coefficient": 0.995, "n": 20 },
+    "metacheck:accuracy": { "coefficient": 0.732, "n": 20 },
+    "metacheck:conditionDifference": {
+      "name": "incongruent minus congruent",
+      "metacheck:responseTime": { "mean": 94.27, "sd": 46.06, "n": 20 },
+      "coefficient": 0.979, "n": 20 }
+  },
+  "metacheck:trialsWithoutResponse": 0,
+  "metacheck:responsesFasterThan200ms": 0,
+  "metacheck:summaryColumns": [
+    { "metacheck:sourceFile": { "@id": "stroop_means.csv" },
+      "name": "rt_congruent",
+      "metacheck:participantVariable": "participant",
+      "metacheck:measure": "response time", "metacheck:statistic": "mean",
+      "metacheck:trials": "all",
+      "metacheck:condition": "congruency == 'congruent'",
+      "metacheck:form": "as computed", "metacheck:trialExclusion": "none",
+      "metacheck:agreement": 1, "metacheck:numberOfParticipants": 20,
+      "metacheck:correlation": 1 },
+    "..."
+  ]
+}
+```
+
+What the entry says:
+
+| Fields | Meaning |
+|---|---|
+| `name`, `metacheck:nameSource` | the name the files give the task, and where it was read (here the names of the files) |
+| `metacheck:standardName`, `sameAs`, `metacheck:nameConfidence` | the name of the task in Metacheck's list of tasks (`tasks`: the tasks of the [Cognitive Atlas](https://www.cognitiveatlas.org/), with tasks it does not list added by hand), the task's page in the Atlas, and "high" when the paper has the full name, else "medium" |
+| `metacheck:software` | the program that wrote the files; a task links to the PsychoPy program that ran it (`metacheck:program`) when the folder holds it |
+| `metacheck:numberOfParticipants`, `metacheck:trialsPerParticipant`, `metacheck:practiceTrialsPerParticipant` | the participants, and the trials of each; instruction screens are no trials, and practice trials are counted apart |
+| `metacheck:responseTimeVariable`, `metacheck:accuracyVariable`, `metacheck:conditionVariable` | the columns that hold the response time, whether the answer was right, and the condition |
+| `metacheck:responseTime`, `metacheck:accuracy` | the mean and standard deviation, over participants, of each participant's average response time and share of right answers, for the whole task and per condition |
+| `metacheck:reliability` | the split-half reliability (odd and even trials, Spearman-Brown corrected) of the response time, the accuracy, and the difference between two conditions |
+| `metacheck:summaryColumns` | the columns of the folder's other tables that hold the participants' averages of this task |
+
+A task whose own name is no task of the list, but whose columns fit certain tasks (a condition "congruent" fits a Stroop, a Simon and a flanker task), gets the fitting name that the paper uses in at least two sentences. So give `paper = ` when you have the paper.
+
+### Columns of averages {#task-summary-columns}
+
+Authors often share the averages they analysed (a mean response time per condition, a percentage of errors) next to the trials. For each numeric column of the folder's other tables, Metacheck computes the same averages from the trials, under a series of rules for leaving out trials (lower and upper bounds, a number of standard deviations, and the rules the authors' scripts state), and as a mean, a median, a proportion, a count or a difference between conditions. A column is listed when at least 70% of the participants agree with one of these and the correlation over participants is at least .9. The entry names the rule that agrees best (`metacheck:trialExclusion`), the share of participants that agree (`metacheck:agreement`) and the form of the values (`metacheck:form`: as computed, in seconds, as a percentage, as the share of errors).
+
+In the example, `rt_congruent` and `rt_incongruent` of `stroop_means.csv` are recognised as the mean response time of the congruent and of the incongruent trials, with no trials left out, for all twenty participants. A reader of the crate can thus see which columns of a table of averages can be computed again from the trials, and how.
+
+### Adding the tasks to a description that exists
+
+The tasks can be added without running the other checks again. With `checks = FALSE` and `tasks = TRUE`, only the tasks are searched for in the files of `repo_dir`, and the rest of the description is kept as the parts hold it (see [below](#writing-the-description-again-from-its-parts)). The tasks are named from `paper` when it is given, and else from the paper the parts hold:
+
+```{r}
+repo_file_metadata(repo, out, parts = "crate-parts.rds", checks = FALSE,
+                   tasks = TRUE)
+```
+
+`codebook_check` counts the files that hold the columns of a task, and `scale_check` gives advice on storing trials so that a task is found; see [Codebook Check](mod-codebook-check.qmd#experimental-tasks).
+
 ## Writing the description after a report run
 
 When `repo_check`, `data_check` and `codebook_check` have already run on a paper, the data files do not have to be read a second time. Give their results as `results = `: what `report_module_run()` or `report()` return. `repo_dir` is then the folder the checks downloaded the files to.
@@ -317,7 +428,7 @@ repo_file_metadata(output_dir = out, paper = newer_paper,
 
 With `checks = FALSE`, no check runs and no file of the repository is read, so `repo_dir` is not needed. `url`, `listing`, `licence` and `paper` replace what the file holds when they are given. A change to the paper's references, the licences or the addresses of the files then takes a fraction of a second (0.04 seconds for the survey example above).
 
-The scales are found from the data itself, so a change to how they are found still needs the checks, and the files.
+The scales are found from the data itself, so a change to how they are found still needs the checks, and the files. The tasks can be added on their own: `checks = FALSE` with `tasks = TRUE` reads only the trial-level files of `repo_dir` (see [Tasks](#tasks)).
 
 ## During a normal run
 
@@ -372,11 +483,13 @@ With `psychds = TRUE`, the variables are also written to a [Psych-DS](https://ps
 | `checks` | `TRUE` | with `FALSE`, write the description from `parts` without reading a file |
 | `results` | `NULL` | the results of checks that already ran on the paper |
 | `name` | folder name | the name of the repository in the description |
+| `tasks` | `FALSE` | find and describe the experimental tasks in the trial-level files |
 | `quiet` | `FALSE` | with `FALSE`, each step is reported with its time |
 
 ## Limits
 
 - The summary statistics of a variable are one block under the DDI term, with Metacheck's own names for the statistics.
 - The scales are found by a search that has not been validated; see [Scale Check](mod-scale-check.qmd#validation).
+- The search for tasks has not been validated either. Two faults are known in Metacheck 0.6.1.2: the files of participants who made no error are described as a second task, without accuracy; and a column of averages over the correct trials is labelled as an average over all trials (`metacheck:trials`). They are reported as issues [#914](https://github.com/scienceverse/metacheck/issues/914) and [#915](https://github.com/scienceverse/metacheck/issues/915).
 - A description written before Metacheck 0.6.0 that holds scales is not read by this version: write it again.
 - A file whose path has a space, or another character an identifier cannot hold, is named by its percent-encoded path.

@@ -342,6 +342,8 @@ Reading a PDF often damages long links: a line break adds a space or a hyphen, o
 - It finds full GitHub and GitLab links written in the text that the PDF did not make clickable.
 - It replaces a link inside an e-mail security wrapper (Outlook, Proofpoint, Check Point) by the link it wraps, cuts a link where another one runs into it, leaves out a website's home page, and gives a link whose ending was written twice ("macroeco_phylophylo") its single form when the paper's own list of links has that form.
 
+From version 0.6.0.24, a 4TU.ResearchData DOI or link that a line break split at a hyphen or colon (`10.4121/<uuid>`, `data.4tu.nl/datasets/<uuid>`) is joined again, and a link cut off in the middle of such an identifier is not taken for another deposit.
+
 A full stop, comma, semicolon or colon at the end of a repository address is dropped, since it usually ends the sentence the address stands in: "https://doi.org/10.5063/f1mc8x92." is the same repository as "https://doi.org/10.5063/f1mc8x92", and its files are listed once.
 
 Several of these platforms need an access token before Metacheck can download their files — Dryad requires one even for a fully public dataset. See [Getting API Tokens for Other Repositories](repository-tokens.qmd), or [Downloading an OSF Account](archiving-osf.qmd) for OSF specifically.
@@ -377,6 +379,10 @@ When many people use it, the OSF sometimes refuses a request for one folder or c
 - in the report's section "Partly Listed Repositories".
 
 `code_check` and `data_check` name the projects listed in part, and the repositories that could not be listed at all (`$gated_repos`), in a section "Repositories not listed in full", and their light is then at least yellow.
+
+### Many similar files
+
+Of 10 or more similar files in one folder (the same extension, a similar size, the same recurring words in their names), `repo_check` opens only a sample, from version 0.6.0.16. This matters most for zips, since looking inside each zip costs a request of about 2 seconds. A zip that was not opened stays one row of `$table`, with the address of the zip opened in its place in `similar_to` and the type of that zip's files; the summary and the report say how many were not opened. `options(metacheck.sample_similar = FALSE)` opens every file. See [Time limits, and deposits with thousands of files](mod-data-check.qmd#large-deposits).
 
 ### One OSF project is one repository
 
@@ -497,6 +503,8 @@ In 600 papers read from publisher XML, supplementary files were listed for 94% o
 - `data_classify_files()` labels each file's `data_type` (data, code, documentation, materials, output, or unknown) from its name/path/extension;
 - `.data_doc_role()` further labels documentation-type files (`readme`, `license`, `codebook`, …);
 - `data_group_llm()` assigns each file to a study `group`, using deterministic path/repo-split rules first and falling back to an LLM (`llm_use(TRUE)`) only when those are ambiguous — see the [LLMs](llms.qmd) chapter. From version 0.6.0.29 the LLM is no longer asked: the rules place every file, and `repo_check` makes no requests to a language model. Root-level files that are collection-wide by nature (a top-level README, `ro-crate-metadata.json`, or LICENSE) are excluded from grouping, since they don't belong to any one study.
+
+From version 0.6.0.27, two things in this pass changed. Files that are grouped only by their repository are shown as "repo 1", "repo 2" in the file tree and in the classification table, not as "ex1", "ex2", which read as Experiment 1 and 2; a group keeps a study code only when the path of one of its files names a study, and repository groups are left out of the comparison with the paper's studies. And images, sound, video, 3D models and fonts stay materials when "code" or "script" is in their path (every image in `study code.zip/images/` used to be code); "data" in the path still makes them data.
 
 This pass is **preliminary**: `repo_check` never downloads file contents (except where a platform's own listing call requires it, like ResearchBox), so it classifies from names and paths only. [data_check](mod-data-check.qmd) reclassifies afterwards using file *contents* too, and its classification is authoritative for where a file is placed in a paper's structure. `repo_check`'s own pass exists to power its own report — the file-naming check, the classification dropdown, and the study/repository mismatch check below.
 
@@ -714,7 +722,7 @@ The sentences that cite a reference are found in papers read from a PDF and in p
 
 A deposit linked in the text that holds other people's work (`others_data`, `others_code`) or the authors' earlier work (`own_earlier_data`, `own_earlier_code`) is named in the summary and in the report section "Deposits we did not check", with the reason. Its files are moved from `$table` to `$table_not_checked`. They count toward nothing in `repo_check` (files that do not belong in a repository, naming, READMEs, studies, the traffic light), and `code_check`, `data_check` and `reproducibility_check`, which read `$table`, do not check or run them. In a hand check of 132 preprints, other people's deposits had been checked as the paper's own in 22 and the authors' deposits of earlier papers in 8, so their problems were counted against the paper. `reproducibility_check` still puts the files of these deposits that the paper's own code names in the folder where the code runs, because a re-analysis needs the data it re-analyses.
 
-When every linked deposit is set aside, the traffic light is "na", as when no repository is linked. When a deposit set aside is in fact this paper's, the report tells the authors what to do: name the paper (its title or DOI) in the deposit's description or README. The ownership step counts that as the paper's own before any other rule.
+When every linked deposit is set aside, the traffic light is "na", as when no repository is linked. To check a repository on its own, without a paper to belong to, switch this step off with `check_ownership = FALSE` (from version 0.6.0.24; see [Options](#options)): every linked deposit is then checked, and the report says what the check includes instead of speaking of the paper. When a deposit set aside is in fact this paper's, the report tells the authors what to do: name the paper (its title or DOI) in the deposit's description or README. The ownership step counts that as the paper's own before any other rule.
 
 Two articles from the [papers repository](papers-databases.qmd), read from the publisher's XML, show both. An article in *Open Mind* cites the OSF project with its data and materials only in its reference list:
 
@@ -856,13 +864,14 @@ The remaining arguments are less often needed:
 #| eval: false
 module_run(paper, "repo_check",
            peek_zips = FALSE,         # do not read the listing of each .zip (see above)
-           osf_license = TRUE,        # one extra request per OSF project, for its licence
+           check_ownership = FALSE,   # check every linked deposit, also those of other papers
            skip_on_api_limit = TRUE,  # skip a zip instead of waiting when a host's limit is reached
            max_file_size = 50,        # ResearchBox: no file over 50 MB (default 100)
            max_download_size = 200)   # ResearchBox: at most 200 MB per box (default 500)
 ```
 
-- `osf_license = TRUE` adds the OSF's licence of each project to `$repo_metadata`. It costs one extra request per OSF project, so it is off by default. A registration is looked up as the project it was made from; when that project is closed or has no licence, the registration's own licence is used. Every other platform gives its licence in a request that is made anyway.
+- `check_ownership = FALSE` (from version 0.6.0.24) keeps the deposits that the ownership step would set aside as other people's work, the authors' earlier work or a preregistration (see [Whose deposit is each link?](#whose-deposit-is-each-link)). It is meant for checking a repository without a manuscript, as the repository apps on [Metacheck's website](https://metacheckserve.metacheck.src.surf-hosted.nl/) do. Publications in a repository are still not treated as deposits.
+- The licence of every OSF project, registration and preprint is in `$repo_metadata` without an extra request (from version 0.6.0.8). The argument `osf_license`, which asked for it with one extra request per project, is removed. A registration takes the licence of the project it was made from, or its own when that project has none.
 - `skip_on_api_limit = TRUE` skips a zip whose listing cannot be read because the host's limit on requests is used up, instead of waiting until the limit resets (the default).
 - `max_file_size` and `max_download_size` (in MB) apply to ResearchBox boxes, which can only be listed by downloading them. With a ResearchBox API key, the list of a box's files is asked first, and only the smallest files up to `max_download_size` are downloaded, none larger than `max_file_size`. Without a key the sizes are not known, so the download stops once it passes `max_download_size`, and the box is reported as not downloaded. `data_check` and `code_check` pass their own limits of the same name on to `repo_check`.
 

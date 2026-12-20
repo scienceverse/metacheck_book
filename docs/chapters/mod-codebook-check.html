@@ -505,8 +505,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="#openscales-records" id="toc-openscales-records" class="nav-link" data-scroll-target="#openscales-records"><span class="header-section-number">31.11.1</span> OpenScales records</a></li>
   </ul>
 </li>
-  <li><a href="#what-you-get-back" id="toc-what-you-get-back" class="nav-link" data-scroll-target="#what-you-get-back"><span class="header-section-number">31.12</span> What you get back</a></li>
-  <li><a href="#related" id="toc-related" class="nav-link" data-scroll-target="#related"><span class="header-section-number">31.13</span> Related</a></li>
+  <li><a href="#experimental-tasks" id="toc-experimental-tasks" class="nav-link" data-scroll-target="#experimental-tasks"><span class="header-section-number">31.12</span> Experimental tasks</a></li>
+  <li><a href="#what-you-get-back" id="toc-what-you-get-back" class="nav-link" data-scroll-target="#what-you-get-back"><span class="header-section-number">31.13</span> What you get back</a></li>
+  <li><a href="#related" id="toc-related" class="nav-link" data-scroll-target="#related"><span class="header-section-number">31.14</span> Related</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/mod-codebook-check.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
@@ -1005,7 +1006,7 @@ Note
 <th style="text-align: right;">task_paper_only_n</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td style="text-align: left;">79baf4aec1d96e</td>
+<td style="text-align: left;">8112a85343e9cd</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">1</td>
@@ -1100,7 +1101,7 @@ Note
 <span>           local_path <span class="op">=</span> <span class="va">repo</span>, local_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The <code>codebook_max_calls</code> argument (default <code>40</code>) caps how many LLM calls a single tier will make — the number of text blocks parsed from one unstructured codebook file, and the number of distinct survey layouts sent for scale identification (only with <code>extract_scales = TRUE</code>, see below). If a tier would need more than this, it is skipped rather than truncated, and the report says how many were needed; raise <code>codebook_max_calls</code> to include them.</p>
-<p>From version 0.6.0.27 you can turn the model on for this module alone, with <code>module_run(paper, "codebook_check", llm = TRUE)</code> while <code>llm_use()</code> is off, or off for this module alone with <code>llm = FALSE</code> (see <a href="../chapters/llms.html#sec-llm-argument">One module at a time</a>). From that version the model is also no longer asked to <em>find</em> scales (which instruments the paper names, which columns belong to them, and scales made up from the columns): in a test on 80 deposits with 223 scales, the model found 73% of the scales with 77% of its sets correct, against 76% and 80% for the rules. The model still names the scales the rules found, reads codebooks written as plain text, and matches columns to codebook entries.</p>
+<p>From version 0.6.0.29 you can turn the model on for this module alone, with <code>module_run(paper, "codebook_check", llm = TRUE)</code> while <code>llm_use()</code> is off, or off for this module alone with <code>llm = FALSE</code> (see <a href="../chapters/llms.html#sec-llm-argument">One module at a time</a>). From that version the model is also no longer asked to <em>find</em> scales (which instruments the paper names, which columns belong to them, and scales made up from the columns): in a test on 80 deposits with 223 scales, the model found 73% of the scales with 77% of its sets correct, against 76% and 80% for the rules. The model still names the scales the rules found, reads codebooks written as plain text, and matches columns to codebook entries.</p>
 <p>See the <a href="../chapters/llms.html">LLMs</a> chapter for model configuration.</p>
 </section><section id="identifying-psychometric-scales" class="level2" data-number="31.11"><h2 data-number="31.11" class="anchored" data-anchor-id="identifying-psychometric-scales">
 <span class="header-section-number">31.11</span> Identifying psychometric scales</h2>
@@ -1159,8 +1160,60 @@ Note
 <span class="header-section-number">31.11.1</span> OpenScales records</h3>
 <p>Each scale is also returned as a record in the <a href="https://github.com/stmueller/OpenScales">OpenScales</a> format (OSD 1.1.0), in <code>$scales_osd</code> (see <a href="../chapters/mod-scale-check.html#openscales-records">Scale Check</a>). <code>repo_file_metadata(scales = TRUE)</code> writes each record as a file, <code>openscales/&lt;code&gt;/&lt;code&gt;.osd</code>, and describes the scales in the RO-Crate of the repository (see <a href="../chapters/ro-crate.html#scales">Describing a Repository</a>).</p>
 <p>Data files with embedded scale metadata are handled too: a <strong>JASP</strong> (<code>.jasp</code>) or <strong>jamovi</strong> (<code>.omv</code>) file carries haven-style value labels just like a <code>.sav</code>, so <code>codebook_check</code> harvests those labels directly, and their bundled analyses are recovered separately (see the JASP/jamovi handling in <a href="../chapters/mod-data-check.html">Data Check</a>).</p>
-</section></section><section id="what-you-get-back" class="level2" data-number="31.12"><h2 data-number="31.12" class="anchored" data-anchor-id="what-you-get-back">
-<span class="header-section-number">31.12</span> What you get back</h2>
+</section></section><section id="experimental-tasks" class="level2" data-number="31.12"><h2 data-number="31.12" class="anchored" data-anchor-id="experimental-tasks">
+<span class="header-section-number">31.12</span> Experimental tasks</h2>
+<p>Not every instrument is a questionnaire. An experimental task (a Stroop task, an Implicit Association Test, an n-back task) gives response times and right or wrong answers, one row per trial or one column per condition, and no set of rating columns. So with <code>extract_scales = TRUE</code>, <code>codebook_check</code> looks for tasks separately from scales, in three places:</p>
+<ul>
+<li>
+<strong>the data</strong>: a column of response times or of accuracy, or a set of columns of items scored right or wrong;</li>
+<li>
+<strong>the column names</strong>: the name or abbreviation of a task at their start (<code>iat_...</code>, <code>stroop_...</code>);</li>
+<li>
+<strong>the paper</strong>: the full name of a task from Metacheck’s list of tasks (<code>tasks</code>: the tasks of the <a href="https://www.cognitiveatlas.org/">Cognitive Atlas</a>, with tasks it does not list added by hand). An abbreviation alone is not enough.</li>
+</ul>
+<p>A task is named only when the data show that a task is there and the name is confirmed by the column names or the paper. When they do not agree, the columns are reported as those of a task without a name: a task that is not recognised costs one line in the report, while a wrong name would say that the paper used a task it did not use.</p>
+<p>For a folder with the jsPsych files of twenty participants of a Stroop task and a table of their averages (the example of <a href="../chapters/ro-crate.html#tasks">Describing a Repository</a>), checked without a paper:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo_task</span> <span class="op">&lt;-</span> <span class="fu">module_run</span><span class="op">(</span><span class="cn">NULL</span>, <span class="st">"codebook_check"</span>, local_path <span class="op">=</span> <span class="st">"stroop_study"</span>,</span>
+<span>                      extract_scales <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">mo_task</span><span class="op">$</span><span class="va">summary_table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"task_files_n"</span>, <span class="st">"task_named_n"</span>, <span class="st">"task_paper_only_n"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>#&gt;   task_files_n task_named_n task_paper_only_n
+#&gt; 1           21            0                 0</code></pre>
+<p>The report then has a section “Tasks”:</p>
+<blockquote class="blockquote">
+<p>21 data files contain columns that look like a behavioural task (reaction times, accuracy, or a block of correct/incorrect items). None could be named to a known task.</p>
+</blockquote>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Column of <code>$summary_table</code>
+</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>task_files_n</code></td>
+<td>data files with the columns of a task</td>
+</tr>
+<tr class="even">
+<td><code>task_named_n</code></td>
+<td>tasks that were named</td>
+</tr>
+<tr class="odd">
+<td><code>task_paper_only_n</code></td>
+<td>tasks the paper names for which no data were found</td>
+</tr>
+</tbody>
+</table>
+<p>A task that the paper names but for which no data were found is listed in the report, with the advice to share the data of the single trials (one row per trial, with the condition, the response time and the accuracy).</p>
+<p><code>codebook_check</code> only counts and names. The description of each task (its participants and trials, the columns of the response time, the accuracy and the condition, the averages per condition and the split-half reliability) is written by <code>repo_file_metadata(tasks = TRUE)</code>, which also reads the name of a task from the names of the files; there the same twenty files are named a Stroop task. See <a href="../chapters/ro-crate.html#tasks">Describing a Repository</a>.</p>
+<p>From version 0.6.1.2, the count of task files is also used by <a href="../chapters/mod-scale-check.html"><code>scale_check</code></a>: when the data files hold columns, but no scale was found and no file has the columns of a task, it gives general advice on how to store scales and trials so that they are found.</p>
+</section><section id="what-you-get-back" class="level2" data-number="31.13"><h2 data-number="31.13" class="anchored" data-anchor-id="what-you-get-back">
+<span class="header-section-number">31.13</span> What you get back</h2>
 <table class="caption-top table">
 <thead><tr class="header">
 <th>Element</th>
@@ -1208,8 +1261,8 @@ Note
 <td>formatted report of documented vs.&nbsp;undocumented columns, plus identified scales and improvement advice</td>
 </tr>
 </tbody>
-</table></section><section id="related" class="level2" data-number="31.13"><h2 data-number="31.13" class="anchored" data-anchor-id="related">
-<span class="header-section-number">31.13</span> Related</h2>
+</table></section><section id="related" class="level2" data-number="31.14"><h2 data-number="31.14" class="anchored" data-anchor-id="related">
+<span class="header-section-number">31.14</span> Related</h2>
 <ul>
 <li>
 <a href="../chapters/mod-data-check.html">Data Check</a> supplies the columns being documented.</li>

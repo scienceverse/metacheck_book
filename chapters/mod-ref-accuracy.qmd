@@ -15,13 +15,13 @@ psychsci <- papers_load("psychsci", cache = TRUE)
 
 ## The basics
 
-Every reference in a paper's bibliography can carry a **DOI** — a permanent identifying code that points to the official record of that work online. `ref_accuracy` looks up each reference's DOI and checks whether the title, authors, journal, and year the paper printed for that reference actually match the official record.
+`ref_accuracy` compares the details each reference cites (its title, authors, journal, year and DOI) with the record of the cited work, and flags references whose details differ. For a reference without a DOI, it searches for the work by its title, and suggests its DOI when the record agrees with the citation.
 
 ::: callout-note
-For now, `ref_accuracy` is not among `report()`'s default modules and is not offered on [Metacheck's website](https://metacheckserve.metacheck.src.surf-hosted.nl/). Its validation on nine PsyArXiv preprints found that most of the references it flagged were errors in reading the PDF, not errors in the paper. Run it yourself with `module_run(paper, "ref_accuracy")`, or add it to `report()`'s `modules`. The other reference modules still use the DOIs Crossref finds for references.
+This chapter describes the module as it is from Metacheck 0.6.0, in which it was rebuilt: it now also checks references without a DOI, shows each difference between the printed reference and the record, and flags far fewer correct references (see [How well it works](#how-well-it-works)). `ref_accuracy` is still not among `report()`'s default modules. Run it yourself with `module_run(paper, "ref_accuracy")`, or add it to `report()`'s `modules`.
 :::
 
-Because this check needs to look things up online, it uses the paper's `bib_match` table, which holds the result of that lookup. The demo paper already contains one; `add_bib_match()` looks the references up again, so the table is current. For a paper without that lookup (no `bib_match` table), the module reports "na": the references were not looked up at Crossref, so their accuracy was not checked.
+The module needs the internet, and it starts from the paper's `bib_match` table, which holds the Crossref record found for each reference. The demo paper already has one; `add_bib_match()` looks the references up again, so the table is current. For a paper without a `bib_match` table, the module reports "na": the references were not looked up, so their accuracy was not checked.
 
 ```{r}
 #| results: asis
@@ -29,60 +29,128 @@ paper <- add_bib_match(demopaper())
 module_run(paper, "ref_accuracy")
 ```
 
-Running a module always works the same way: `module_run(paper, "module_name")`. The printed result above is a short report: a coloured light and a one-line summary.
+The demo paper has five references, written to show what the module finds:
 
-If you want to work with the result instead of just reading it, save it to a variable and look inside it:
-
-```{r}
-mo <- module_run(paper, "ref_accuracy")
-mo$table |>
-  dplyr::select(bib_id, tier, incoherent,
-                title_mismatch, author_mismatch,
-                container_mismatch, year_mismatch) |>
-  knitr::kable()
-```
-
-`mo$table` has one row per reference, with an `incoherent` flag marking references where the printed details do not match the official record. A flagged reference is a candidate worth checking by hand, not a confirmed error — as the chapter explains further down, common innocent causes include merged references, renamed journals, and reprint DOIs. Only references that supply their own DOI are checked at all; a reference with no DOI is listed separately and is not flagged either way.
+- one cites a **DOI that is not registered**; the work was found by its title, so the report shows how the cited DOI differs from the DOI of that work;
+- one cites **no DOI**, and the work found by its title has two authors that the reference leaves out;
+- one cites a DOI that is not registered and a title that **no source knows**: it is listed as not found;
+- two agree with the record of their DOI.
 
 ## What it checks
 
-The `ref_accuracy` module looks for **incoherent references**. A reference is incoherent when the details the paper cites for it — the title, authors, journal, or year — do not match the record that the reference's own DOI points to. If you cite a paper as appearing in one journal but its DOI resolves to a different journal, something is wrong: a wrong DOI, a mis-named journal, or (increasingly) an AI-fabricated citation.
+A flagged reference is a **possible citation error**: its cited details differ from the record. The difference may come from a mistake in the citation, an error in reading the reference list from the PDF, an error in the record, a search that found another work, or a reference made up by a language model. The module does not say which. It shows the difference, so that you can check the original source.
 
-The module does not claim a flagged reference is fabricated. It surfaces the discrepancy so you can check the original source and decide what happened.
+The result has four classes:
 
-::: callout-important
-**Only references that supply their own DOI are checked.** A reference with no DOI is *not* checked, because the only record we could find for it comes from a CrossRef title search, which frequently returns the wrong paper — so a "mismatch" would be CrossRef's error, not the citation's. References without a DOI are listed separately, with a suggested DOI offered only when CrossRef found a confident match.
-:::
+| Class | Meaning | Traffic light |
+|---|---|---|
+| Possible citation errors | details that differ from the record | yellow |
+| References not found | no DOI, or one that is not registered, and no work with the cited title in any source | no effect |
+| Notes | differences that are usually harmless, such as a preprint that has a published version | no effect |
+| References not checked | entries that were not read reliably from the PDF, DOIs that could not be looked up, searches that failed | no effect |
 
-::: callout-note
-This module relies on the paper's `bib_match` table, which holds reference metadata retrieved from CrossRef. It is populated when you convert a paper with `crossref_lookup = TRUE`, or you can add or refresh it at any time with `add_bib_match()`. Building it makes **live network calls**, so you need an internet connection.
-:::
+Only possible citation errors make the traffic light yellow. The light is green when references were compared and nothing differs.
+
+### References with a DOI
+
+A reference with a DOI is compared field by field with the record of that DOI. The cited DOI is first cleaned (`doi_clean()`): a web address in front of it, spaces, punctuation at its end and the old double slash (`10.1037//`) are removed, and a DOI cut short or split by a hyphen at the end of a line in the PDF is repaired when the whole DOI can be recovered.
+
+A cited DOI that Crossref does not know is looked up at doi.org, which gives the record from the agency that registered it (DataCite, mEDRA, JaLC and others); the reference is then compared with that record. If the DOI is **not registered** at all, the reference is flagged and searched by its title. The work that is found is shown; a reference found in no source is listed as not found.
+
+### References without a DOI
+
+Before version 0.6.0, references without a DOI were not checked. Now they are searched by their title:
+
+1. Crossref's match (from `bib_match`) is compared when its title is almost the cited title, or is similar and has a Crossref score of at least `suggest_score`.
+2. The other titles are searched in Crossref, DataCite (which includes arXiv, Zenodo and the OSF) and then Semantic Scholar (which holds conference papers and many books without a DOI).
+
+A record whose title, authors, journal or year differ flags the reference. A record that agrees has its **DOI suggested**, when it is the only work with a DOI, that title and that year among the records found. A reference found in none of the sources is listed as **not found**, not flagged: most such references are books, reports and web pages that these sources do not hold. For a journal article or a preprint, check that the work exists.
+
+Three kinds of reference are treated differently:
+
+- **Books**, reports and other works that are not cited as articles are never flagged when they have no DOI, because the record found by a book's title is often a review of the book or another edition. They can still get a suggested DOI.
+- **Preprints**: a cited preprint is not compared on its year, journal or title with its published version, which is listed as a note. A reference cited as a journal article whose work is found only as a preprint is flagged (`preprint_only`), unless its venue is a conference.
+- References that the citation calls **unpublished**, in preparation, under review or a personal communication are not searched.
+
+### Which differences are tolerated
+
+Each field allows the differences that are usually harmless:
+
+| Field | Not flagged |
+|---|---|
+| DOI | a web address around it, spaces, punctuation, the old double slash; a cited DOI that the registry lists as another name for the record's DOI is a note |
+| Year | up to `year_tolerance` years, or the year of the record's online, print or issue date |
+| Authors | accents, spacing and capitals; shortened compound surnames and particles; a list ended with "et al." needs only the authors it cites; given and family name swapped on one side is a note |
+| Journal | ISO 4 abbreviations, acronyms ("ICML"), "&" for "and", British and American spellings, a missing subtitle, a conference's proceedings cited without "Proceedings of"; an earlier or later name of the journal that Wikidata gives |
+| Title | capitals, punctuation, a missing subtitle, a translation in square brackets, British, Canadian and Australian spellings |
+
+The record's first `max_authors` surnames must all be cited, with its first author first. Any other difference in a title, even of one word, is flagged. A difference that comes from the record and not from the citation is a note (`record_note`): a publisher, repository or university where the journal belongs, or the title and year of a record of software or data.
+
+Each limit errs towards not flagging, to keep false alarms few.
+
+### Sources and time
+
+Besides the Crossref records in `bib_match`, the module asks doi.org for cited DOIs that Crossref did not return, Crossref for the dates of records whose year differs, and Crossref, DataCite and Semantic Scholar for the titles of references without a DOI. Semantic Scholar has strict limits, so it is asked only when the other two did not find the work, at about one title a second. A free key in the environment variable `SEMANTIC_SCHOLAR_API_KEY` makes refused requests rarer. With `semantic_scholar = FALSE` it is not asked at all, which is faster; the references it would have been asked about are then counted as not checked, not as not found.
+
+From version 0.6.0.39, the lists of journal names the comparison uses (journals whose names look like conference names, and the earlier and later names of journals from Wikidata) are refreshed from Metacheck's online snapshots at most once a day, without a new version of Metacheck.
 
 ## Running the module
 
 ```{r}
-paper <- add_bib_match(demopaper())
 mo <- module_run(paper, "ref_accuracy")
 mo$traffic_light
 mo$summary_text
 ```
 
-The `summary_table` reports, per paper, how many references were checked (had their own DOI), how many were flagged as incoherent, and how many had no DOI and so could not be checked:
+The `summary_table` counts, per paper, the references with a DOI that were checked (`refs_checked`), the references flagged (`incoherent`), those without a DOI (`no_doi`), those with a suggested DOI (`doi_suggested`), those not found (`not_found`) and the entries that could not be read reliably (`unreadable`). A reference without a DOI is counted as flagged, as suggested or as not found, but in only one of them.
 
 ```{r}
 mo$summary_table |>
   knitr::kable()
 ```
 
-The full `table` has one row per reference, with a `tier` column (`"provided"` for references that supplied their own DOI and CrossRef returned its record; `"unresolved"` for references that supplied a DOI CrossRef could not find, which are always flagged; `"crossref"` for references without a DOI for which CrossRef found one by title search, which are not flagged; `"none"` for references without any DOI) and an `incoherent` flag, alongside the individual `*_mismatch` columns:
+The `table` has one row per reference, with the cited values (`.orig`), the values of the record (`.match`), and what was found:
 
 ```{r}
 mo$table |>
-  dplyr::select(bib_id, tier, incoherent,
-                title_mismatch, author_mismatch,
-                container_mismatch, year_mismatch) |>
+  dplyr::select(bib_id, tier, incoherent, no_doi, doi_suggested, not_found,
+                doi_mismatch, author_mismatch, author_note) |>
   knitr::kable()
 ```
+
+`tier` says how a reference was checked:
+
+| `tier` | Meaning |
+|---|---|
+| `provided` | compared with the record of its own DOI |
+| `unresolved` | its DOI has no record, and doi.org says it does not exist: flagged with the work its title search found, or listed as not found |
+| `registered`, `unconfirmed`, `not_checked` | its DOI exists but doi.org gave no record; doi.org could not be asked; the paper was not looked up. These are not checked |
+| `crossref` | no DOI, and `add_bib_match()` found a record |
+| `search` | no DOI, and a title search found a record that differs (flagged) |
+| `none` | no DOI and no record |
+| `unreadable`, `fragment` | not read reliably from the PDF (see `read_problem`); a DOI read as an entry of its own |
+
+The other columns:
+
+| Column | Meaning |
+|---|---|
+| `incoherent` | the reference is flagged as a possible citation error |
+| `doi_mismatch`, `title_mismatch`, `author_mismatch`, `year_mismatch`, `container_mismatch` | which fields differ, for flagged references only; `FALSE` does not mean that the field was compared |
+| `author_note` | how the cited authors differ from the record's |
+| `preprint_only` | cited in a journal, but only a preprint with its title was found (flagged) |
+| `year_note`, `name_note`, `record_note`, `published_doi`, `doi_alias` | notes: the cited year is that of another date in the record; given and family names swapped; a difference that comes from the record; the published version of a cited preprint; a DOI that is another name for the record's |
+| `no_doi`, `doi_suggested` | no DOI was cited; a DOI is suggested |
+| `not_found` | the title search found the work in none of the sources |
+| `search_failed` | the title search failed, or Semantic Scholar was not asked, so it is not known whether the work exists |
+| `record_source`, `doi_exists`, `doi_ra` | where the compared record comes from; doi.org's answer for a DOI without a Crossref record |
+
+## Reading the report
+
+The report shows each difference between the printed reference and the record: text that is only in the printed reference is struck through in red, text that is only in the record is underlined in green, and a misspelled word or name is compared letter by letter. In the demo paper's report above, the cited DOI of the first flagged reference is shown against the DOI of the work that was found, and the second names the two authors of the record that the reference leaves out.
+
+References without a DOI are listed in two groups: those with a suggested DOI, and the others, each with the reason no DOI is suggested (another year, a slightly different title, other authors, no DOI, or several works with that title and year) and the closest record, if there is one. Entries that were not read reliably from the PDF (two references read as one, a DOI read without its reference) are listed and not compared.
+
+When the flagged references come from a paper that was read from a PDF or a Word file, and not from the publisher's XML file, the report says so, because such flags are less often real errors (see [How well it works](#how-well-it-works)).
 
 ## Running on many papers
 
@@ -93,84 +161,13 @@ mo <- module_run(papers, "ref_accuracy")
 mo$summary_table
 ```
 
-## How a reference is flagged
-
-For each checked reference the module compares five fields against the DOI's record. Three of them are treated as *reliable* signals and flag a reference on their own; the other two are more often disturbed by imperfect PDF parsing and are treated as *weaker* signals.
-
-| Field | Signal | Notes |
-|---|---|---|
-| DOI | reliable | only when the reference printed a DOI that differs from the record |
-| Journal | reliable | abbreviation-tolerant (ISO-4, `&`/`and`, `the`) |
-| Year | reliable | allows a `year_tolerance` difference (online-first vs print) |
-| Title | weaker | character similarity, ignoring case/punctuation/footnotes |
-| Author | weaker | leading surnames only; diacritics ignored |
-
-A reference is flagged when any reliable field mismatches, **or** when at least `min_mismatches` of the weaker fields (title, author) mismatch. By default `min_mismatches = 1`, so a lone title or author difference is enough, even though it is often a parsing artefact; set `min_mismatches = 2` to require both to differ (see [Parameters](#parameters)).
-
-## Parameters
-
-`ref_accuracy` exposes the thresholds behind each check so you can tune the trade-off between catching more errors and raising fewer false alarms.
-
-### `min_mismatches` (default `1`)
-
-How many of the parsing-sensitive fields (title and author) must disagree before a reference is flagged. The default of `1` flags a single title or author mismatch, which catches roughly twice as many genuine errors. The extra false positives this adds are minor compared with the false positives that already come from imperfect reference parsing, so the more sensitive setting is the better trade-off. Set it to `2` to be more conservative and require two of these fields to disagree before flagging.
-
-```{r}
-#| eval: false
-# default: a single title or author mismatch is flagged
-module_run(paper, "ref_accuracy", min_mismatches = 1)
-
-# conservative: require two parsing-sensitive fields to disagree
-module_run(paper, "ref_accuracy", min_mismatches = 2)
-```
-
-### `year_tolerance` (default `1`)
-
-How many years the cited year may differ from the record before the year is flagged. The default allows a one-year difference, because the online-first and print publication years of an article routinely differ by a year. Set it to `0` to require an exact match, or higher to be more lenient.
-
-```{r}
-#| eval: false
-# require the cited year to match exactly
-module_run(paper, "ref_accuracy", year_tolerance = 0)
-```
-
-### `title_similarity` (default `0.7`)
-
-The minimum character-level similarity (0–1, after stripping case, punctuation, footnote markers and diacritics) for a cited title to count as matching the record's title. Lower values tolerate more formatting noise; a title below the threshold is flagged. Raise it to be stricter about title differences.
-
-```{r}
-#| eval: false
-# stricter: smaller title differences are flagged
-module_run(paper, "ref_accuracy", title_similarity = 0.85)
-```
-
-### `max_authors` (default `6`)
-
-How many of the leading author surnames to require in the cited author list. Author lists are routinely shortened with "et al." (APA abbreviates after seven authors), and PDF parsing often drops the tail of long lists, so only the first `max_authors` surnames are checked.
-
-```{r}
-#| eval: false
-# only require the first three surnames to match
-module_run(paper, "ref_accuracy", max_authors = 3)
-```
-
-### `suggest_score` (default `70`)
-
-For references **without** a DOI, the minimum CrossRef relevance score for a DOI found by title search to be offered as a suggestion in the "references without a DOI" list. Low-scoring matches are usually the wrong paper, so they are withheld. Raise it to suggest fewer (more conservative) DOIs, lower it to suggest more.
-
-```{r}
-#| eval: false
-# only suggest a DOI when CrossRef is very confident
-module_run(paper, "ref_accuracy", suggest_score = 90)
-```
-
 ## Worked examples: real errors in the wild
 
-The two examples below are genuine citation errors found in the `psychsci` corpus. Both papers also produce *false* positives (see the next section), which is the normal situation: a real error usually sits among a few parsing artefacts, and the value of the module is making the small set of candidates visible so you can check them.
+The two examples below are citation errors in papers of the `psychsci` corpus.
 
 ### A wrong DOI
 
-In one paper, Webster, Georgeson, and Webster (2002), "Neural adjustments of image blur", is cited as appearing in *Nature Neuroscience* — which is correct. But the DOI attached to the reference, `10.1167/1.3.441`, resolves to a *Journal of Vision* article. The cited journal is right; the DOI is wrong (the correct DOI is `10.1038/nn906`). The module catches the inconsistency through the journal mismatch:
+In one paper, Webster, Georgeson, and Webster (2002), "Neural adjustments of image blur", is cited as appearing in *Nature Neuroscience*, which is correct. But the DOI attached to the reference, `10.1167/1.3.441`, is that of a publication in the *Journal of Vision* with almost the same title ("Neural adjustments to image blur"). The cited journal is right and the DOI is wrong (the correct DOI is `10.1038/nn906`). The module flags the reference because the journal, and one word of the title, differ from the record of the cited DOI:
 
 ```{r}
 paper <- add_bib_match(psychsci[["0956797617705391"]])
@@ -181,11 +178,11 @@ mo$table |>
   knitr::kable()
 ```
 
-A reader who followed that DOI would land on the wrong paper — exactly the kind of error the check is for.
+A reader who followed that DOI would arrive at another publication.
 
 ### A wrong journal name
 
-In another paper, Võ, Boettcher, and Draschkow (2019) is cited as appearing in a journal called *"Attention & Perception"*. The DOI resolves to the correct paper, with the correct title and year, but the real journal is *Current Opinion in Psychology* — *"Attention & Perception"* is not a real journal. Here the cited details are wrong and the DOI is right:
+In another paper, Võ, Boettcher, and Draschkow (2019) is cited as appearing in a journal called *"Attention & Perception"*. The DOI leads to the right paper, with the cited title and year, but its journal is *Current Opinion in Psychology*; there is no journal called *"Attention & Perception"*. Here the DOI is right and the cited journal is wrong:
 
 ```{r}
 paper <- add_bib_match(psychsci[["09567976231190546"]])
@@ -198,24 +195,51 @@ mo$table |>
 
 ## Interpreting the result
 
-A flagged reference is a candidate to check, not a confirmed error. From reviewing many flags across fields, the discrepancies fall into a handful of recurring causes:
+A flagged reference is a candidate to check, not a confirmed error. Besides real citation errors, these causes recur:
 
-- **Merged references.** The PDF parser sometimes joins two references into one entry, keeping the first reference's authors and year but the second's DOI. Every field then "mismatches". This is the single most common cause of false positives. A tell-tale sign is a reference that contains two author–date blocks.
-- **Renamed journals.** A journal can change its name over time (for example, *American Journal of Optometry and Physiological Optics* became *Optometry and Vision Science* in 1991). The citation correctly uses the name at the time of publication, while CrossRef stores the current name, so the journal appears to mismatch.
-- **Reprint and edition DOIs.** A book or chapter cited in its original year may carry a DOI registered for a later digital edition, so the year mismatches even though the work is the same.
-- **Aliased DOIs.** A single work occasionally has more than one valid DOI (an older and a newer format). The citation uses one; CrossRef's canonical record lists the other.
-- **Real citation errors.** A genuinely wrong DOI, journal, year, title, or author list — the cases the module exists to surface.
+- **Errors in reading the PDF.** A journal name read from the wrong place, a title cut short, or two references read as one. Entries the module recognises as not read reliably are listed apart and not compared, but some remain.
+- **Differences in the record.** A registry's record can hold a later year, another form of an author's name, or the title of another version. Many of these are recognised and listed as notes, not flags.
+- **A search that found another work.** For a reference without a DOI, the work found by the title may be another work or version with the same title. Its DOI is shown but not suggested.
+- **Renamed journals.** A journal cited by the name it had when the article appeared is accepted when Wikidata gives that name for the journal, its predecessor or its successor; other names may be flagged.
+- **Reprints and editions.** A book or chapter cited in its original year may have a DOI registered for a later edition, so the year differs although the work is the same.
 
-Because most flags are data or parsing issues rather than authorial mistakes, treat each one as "look at the original source", not as a confirmed error. A journal mismatch on an older reference is often a renaming; a journal *and* year mismatch together more often points to a wrong DOI.
+A reference that is **not found** deserves a look when it is a journal article or a preprint: a work that no source knows may not exist, which is one sign of a reference made up by a language model. For a book, a report or a web page it means little.
 
-::: callout-note
-Many of the false positives above — merged references, journal names pulled from the wrong place, DOIs attached to the wrong entry — come from how references are currently extracted from the PDF, not from the citations themselves. We are working on a more accurate reference-import tool, which should remove most of these artefacts and make the flags that remain far more likely to be genuine errors.
-:::
+## How well it works {#how-well-it-works}
+
+`module_help("ref_accuracy")` and every report give the module's validation statement. In short:
+
+- **Thirty *Psychological Science* papers** (1,269 references), on which the module was developed: it flags 29 references, of which 24 are citation errors when checked by hand. The version before 0.6.0 flagged 35 references in the same papers, 3 of them citation errors. Nineteen of the 29 are references without a DOI, which the earlier version did not check. It suggests a DOI for 561 of the 706 references without one; of 64 suggestions checked by hand, 63 were correct.
+- **Made-up citations** (the CiteTracer benchmark): it flags, or lists as not found, 68% of citations with a made-up field, and flags 0.7% of real citations.
+- **A sample from other fields** that was not used in development (160 papers from 8 journals, 480 references, without Semantic Scholar): it flags 28 references (5.8%). Ten of the 28 (36%) were citation errors; a quarter came from reading the PDF, 18% from differences in the record or a revised preprint, and 21% from rules that were too strict or a search that found another work. All 30 suggested DOIs that were checked were correct.
+- **Twenty-four whole reference lists** (1,622 references): a median of 2 flags per paper (0 to 15); 25 of 50 flags checked were citation errors.
+
+So the share of flags that are real errors is highest for papers read from publisher XML and for cleanly typeset papers with full English journal names (about three in four), and lower for papers read from a PDF, in biomedical journals or with many preprints (about one in three to one in two). Check every flag against the original source.
 
 ## Options
 
-`ref_accuracy` takes the `paper` argument plus the five tuning parameters described above: `min_mismatches`, `year_tolerance`, `title_similarity`, `max_authors`, and `suggest_score`.
+| Argument | Default | Meaning |
+|---|---|---|
+| `year_tolerance` | `1` | how many years the cited year may differ from the record; the online and print years of an article often differ by one |
+| `title_similarity` | `0.7` | how similar (0 to 1) a record's title must be to the cited title for the record to be taken as the cited work; its title must then be the cited title, apart from the differences listed above |
+| `max_authors` | `6` | how many of the record's first authors must be cited; long lists are often shortened with "et al." |
+| `suggest_score` | `70` | for a reference without a DOI, the lowest Crossref score at which Crossref's match is compared with the reference; a match with a lower score is compared only when it has almost the cited title |
+| `semantic_scholar` | `TRUE` | with `FALSE`, Semantic Scholar is not searched, which is faster |
+| `min_mismatches` | `1` | **deprecated**, and will be removed |
+
+```{r}
+#| eval: false
+# the cited year must be the year of the record
+module_run(paper, "ref_accuracy", year_tolerance = 0)
+
+# faster: do not ask Semantic Scholar
+module_run(paper, "ref_accuracy", semantic_scholar = FALSE)
+```
+
+Raising `title_similarity` or `suggest_score` compares fewer records, so it gives fewer flags but also fewer suggested DOIs.
+
+`min_mismatches = 2` flagged a reference for its title or authors only when both differed. In the thirty papers this flagged 8 references instead of 29, and missed all seven author errors and all ten title errors. It still works, with a warning.
 
 ## Notes
 
-This is one of the reference-section checks. The [reference summary](mod-ref-summary.qmd) module collects the results of several of them — accuracy, [PubPeer](mod-ref-pubpeer.qmd), [retraction](mod-ref-retraction.qmd), and [replication](mod-ref-replication.qmd) — into a single per-reference table.
+This is one of the reference-section checks. The [reference summary](mod-ref-summary.qmd) module collects the results of several of them (accuracy, [PubPeer](mod-ref-pubpeer.qmd), [retraction](mod-ref-retraction.qmd) and [replication](mod-ref-replication.qmd)) into one table per reference.
