@@ -24,7 +24,8 @@ Many datasets in psychology hold the answers to questionnaires: the 21 items of 
 The `scale_check` module reports the scales in the shared data. It lists
 
 - the scales it recognised: sets of columns that are the items of one questionnaire, with the name of the instrument when it could find one;
-- the columns that could be a scale but that it could not recognise as one, with what the authors can do so that they are recognised.
+- the columns that could be a scale but that it could not recognise as one, with what the authors can do so that they are recognised;
+- from version 0.6.1.7, the experimental tasks in the trial-level data files, with feedback on the names of their files (see [Tasks in the report](#tasks-in-the-report)).
 
 When there are no data files, the module says nothing: the traffic light is "na". When the data files hold columns, but no scale was found and no file has the columns of an experimental task either, the module gives general advice on how to store scales and the trials of a task so that they are found (traffic light "info", from version 0.6.1.2; see [What authors can do](#what-authors-can-do)).
 
@@ -131,8 +132,8 @@ From version 0.6.1.2 you can leave these two arguments of `codebook_check` out: 
 |---|---|
 | **na** | no set of columns in the data could be a scale, and there are no data files, or a file has the columns of an experimental task |
 | **info** | the data files hold columns, but no scale was found and no file has the columns of an experimental task: the report gives general advice on making scales and tasks findable |
-| **green** | every scale found was matched with high confidence to a named instrument, and no file has rating columns left over |
-| **yellow** | something could be a scale but was not recognised as one: a set of columns without a name, or with a name of medium or low confidence; a score without its item columns; or a data file with five or more columns of rating answers that are in no scale |
+| **green** | every scale found was matched with high confidence to a named instrument, and no file has rating columns left over; from version 0.6.1.7 also when no scale was found but a task was found in the trial-level files, and the names of its files gave no reason for a yellow light |
+| **yellow** | something could be a scale but was not recognised as one: a set of columns without a name, or with a name of medium or low confidence; a score without its item columns; or a data file with five or more columns of rating answers that are in no scale. From version 0.6.1.7 also: the names of the files of a task do not say which task they hold, or keep files of one task apart (see [Tasks in the report](#tasks-in-the-report)) |
 
 A yellow light does not mean the data are wrong. It means that a reader of the data, like Metacheck, cannot tell from the files and the paper which questionnaire a set of columns belongs to.
 
@@ -193,6 +194,50 @@ A scale whose items hold only 0 and 1, and whose names or labels say correct or 
 
 A set whose columns mostly look like totals or means (values that are not whole numbers, or a range wider than 10), such as three subscale totals of one questionnaire, is marked as a **score without its items** (from version 0.6.0.11): `scale_check` counts it as such, its OpenScales record has the kind "scale_total_only", and the RO-Crate says `metacheck:totalOnly`.
 
+## Tasks in the report {#tasks-in-the-report}
+
+From version 0.6.1.7, the module also reports the experimental tasks that [`codebook_check`](mod-codebook-check.qmd#experimental-tasks) found in the trial-level data files (one row per trial, with a response time or an accuracy column), under the scales. For each task it gives its name and where the name came from, its first file and the number of other files, the columns of the response time and the accuracy, and its phases. It gives no numbers of participants or trials, because a report does not always have every file on disk; the RO-Crate does (see [Describing a Repository](ro-crate.qmd#tasks)).
+
+It also gives feedback on the names of the files, of four kinds:
+
+- files whose names, and the names of their folders, do not say which task they hold;
+- files in one folder with the same columns that their names keep apart as separate tasks;
+- files that hold the same trials as the files of another task (a processed version, a table of all participants);
+- files in which only a column tells the tasks apart.
+
+The first two make the traffic light yellow. The other two are advice: the task is described once, from the file with the most trials.
+
+For a folder with the files of the twenty simulated participants of the Stroop example, named `raw/sub_01.csv` to `raw/sub_20.csv`, and the test trials of all participants once more in `all_trials_test.csv`, with metacheck 0.6.1.10:
+
+```{r}
+mo <- module_run(NULL, "scale_check", local_path = "exp1")
+mo$traffic_light
+mo$summary_text
+```
+
+```
+#> [1] "yellow"
+#> [1] "We found no columns in the shared data that could be the items of a scale. We found 1 experimental task in the trial-level data files, and the names of some of their files do not say which task they hold or keep the files of one task apart."
+```
+
+The report says:
+
+> We found 1 experimental task in the trial-level data files (one row per trial, with a response time or an accuracy column):
+>
+> - a task that its files do not name: `sub_01.csv` and 19 more files; response time `rt`, accuracy `correct`; phases: practice, test
+>
+> **The names of these files do not say which task they hold.**
+> We found trials of a task in them, but neither the file names nor the folder names tell which task it is. Put the name of the task, as the paper calls it, in the file name or in the name of the folder, for example `stroop_sub-01.csv` or `stroop/sub-01.csv`.
+>
+> - sub_01.csv; sub_02.csv; sub_03.csv; sub_04.csv; sub_05.csv and 15 more
+>
+> **These files hold the same trials as the files of a task above.**
+> We describe the task once, from the file with the most trials. Say in the file names which version each is, for example `stroop_raw.csv` and `stroop_after-exclusions.csv`, and keep the raw and the processed data in folders of their own (`data/raw`, `data/processed`).
+>
+> - all_trials_test.csv
+
+With the files named `stroop_001.csv` to `stroop_020.csv`, the same task is reported as a **Stroop task** (from the names of the files), and the light is green.
+
 ## What authors can do
 
 The report gives this advice whenever a scale has no name, or one of medium or low confidence. The rates were measured on 1,361 scales labelled by hand in 303 shared data files, without a language model. The weights of the selection rule were fitted on these same files, so the rates are somewhat optimistic.
@@ -225,7 +270,8 @@ How tasks are found and described is in [Codebook Check](mod-codebook-check.qmd#
 | Element | Content |
 |---|---|
 | `table` | one row per scale: `source_file`, `abbreviation`, `n_columns`, `scale`, `confidence`, `scale_source` and `recognised` |
-| `summary_table` | per paper: `scales_n`, `scales_recognised_n`, `scales_not_recognised_n` and `rating_files_no_scale_n` |
+| `summary_table` | per paper: `scales_n`, `scales_recognised_n`, `scales_not_recognised_n` and `rating_files_no_scale_n`; from version 0.6.1.7 also `tasks_n` (tasks in the trial-level files) and `task_naming_findings_n` (findings on the names of their files) |
+| `tasks`, `task_feedback` | the tasks in the trial-level data files, and the feedback on the names of their files (from version 0.6.1.7) |
 | `scale_unassigned` | per data file, the columns of rating answers that are in no scale |
 | `scale_groups_dropped` | the sets of columns that were proposed and rejected |
 | `scales_osd` | one record per scale in the OpenScales format |

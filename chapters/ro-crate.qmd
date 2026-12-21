@@ -281,6 +281,21 @@ With `tasks = TRUE`, the experimental tasks in the data are described: a Stroop 
 
 The files are read as the experiment program wrote them: PsychoPy, jsPsych, Inquisit, E-Prime, OpenSesame, Gorilla and lab.js, and trials stored as JSON or in a MATLAB file (which needs the R.matlab package). The files PsychoPy saves of one session (a file with every trial, a workbook and a file per loop) count once.
 
+From version 0.6.1.7, a task gets **one entry**, also when its trials are stored in several ways:
+
+- **Versions of the same trials** (raw and processed, with and without exclusions, a file per participant beside a table of all participants, a copy in another format) are one task. It is described from the version with the most trials, and the files of the other versions are listed in `metacheck:versionFiles`. A table counts as a version when at least 80% of its response times are found in the larger table, for the same participant.
+- **Phases of one task** (learning and test, encoding and retrieval, practice and main) no longer split it; they are listed in `metacheck:phases`. A column that names different tasks still does.
+- **Participants' files** in folders of their own (`sub-01/ses-1/beh/`), in the sheets of one workbook, or as data frames in one R file are one task, and BIDS file names (`task-<label>`) give the task's name. A task whose files do not name it takes as its own name the name of the nearest folder that is not a participant's folder or a general data folder (name source "the name of the folder").
+- **Files that hold no participants' data** by their path (simulated data, a model's predictions, posterior or bootstrap samples) are not read as tasks, and neither is a lone table of fewer than 250 rows that names no participant and was not written by an experiment program.
+
+On 268 studies whose tasks were labelled by hand, this gave 819 entries instead of 1,129. When a folder holds the twenty participants' files under `raw/` and the same test trials once more in `all_trials_test.csv`, the entry says:
+
+```json
+  "metacheck:numberOfFiles": 20,
+  "metacheck:versionFiles": [ { "@id": "all_trials_test.csv" } ],
+  "metacheck:phases": [ "practice", "test" ],
+```
+
 The example is a folder with the jsPsych files of twenty simulated participants (`stroop_001.csv` to `stroop_020.csv`: 4 practice trials and 40 test trials each), a table with each participant's average response time per condition (`stroop_means.csv`), and a table of ages:
 
 ```{r}
@@ -359,7 +374,9 @@ What the entry says:
 | Fields | Meaning |
 |---|---|
 | `name`, `metacheck:nameSource` | the name the files give the task, and where it was read (here the names of the files) |
-| `metacheck:standardName`, `sameAs`, `metacheck:nameConfidence` | the name of the task in Metacheck's list of tasks (`tasks`: the tasks of the [Cognitive Atlas](https://www.cognitiveatlas.org/), with tasks it does not list added by hand), the task's page in the Atlas, and "high" when the paper has the full name, else "medium" |
+| `metacheck:standardName`, `sameAs`, `metacheck:nameConfidence` | the name of the task in Metacheck's list of tasks (`tasks`: the tasks of the [Cognitive Atlas](https://www.cognitiveatlas.org/), with tasks it does not list added by hand), the task's page in the Atlas, and "high" when the paper has the full name, "medium" when the name comes from the files, or from a task of the paper that the files are named after, and "low" when it is the one task the paper names (see below) |
+| `metacheck:nameInPaper` | the name of the task as the paper writes it, when the task was named from the paper (from version 0.6.1.4) |
+| `metacheck:versionFiles`, `metacheck:phases` | the files that hold the same trials in another version, and the phases of the task (from version 0.6.1.7) |
 | `metacheck:software` | the program that wrote the files; a task links to the PsychoPy program that ran it (`metacheck:program`) when the folder holds it |
 | `metacheck:numberOfParticipants`, `metacheck:trialsPerParticipant`, `metacheck:practiceTrialsPerParticipant` | the participants, and the trials of each; instruction screens are no trials, and practice trials are counted apart |
 | `metacheck:responseTimeVariable`, `metacheck:accuracyVariable`, `metacheck:conditionVariable` | the columns that hold the response time, whether the answer was right, and the condition |
@@ -368,6 +385,13 @@ What the entry says:
 | `metacheck:summaryColumns` | the columns of the folder's other tables that hold the participants' averages of this task |
 
 A task whose own name is no task of the list, but whose columns fit certain tasks (a condition "congruent" fits a Stroop, a Simon and a flanker task), gets the fitting name that the paper uses in at least two sentences. So give `paper = ` when you have the paper.
+
+Few files carry the name of their task ("exp1", "sbj_03"). From version 0.6.1.4, the paper is therefore also used to give a standard name to tasks that have none. Metacheck finds the tasks the paper names: the names in its list of tasks, and the paper's own words before "task" or "paradigm" ("the heart rate discrimination task"), with an abbreviation counted for the name it is the initials of. Then:
+
+1. A task without a standard name whose files or folders are named after one of these tasks gets it, with confidence "medium": every word of the name, the words written together, or their initials (`corsi_task.csv`, `visualsearch_p1.csv` and `MBRT.csv` for "Corsi task", "visual search task" and "mental body rotation task"). This tells the tasks of a study with several apart.
+2. Else, a task still without a standard name gets the one task the paper names, with confidence "low": the name that stands in at least three sentences, and in twice as many as any other task. It is not given when another task of the study already has that name, and it is given to several unnamed tasks only when the study's own names for them do not differ ("memory_exp1" and "search_exp1" are two tasks, of which the paper's one task can be at most one).
+
+The task then gets `metacheck:nameInPaper`. The description of the study as a whole lists every task the paper names in `metacheck:tasksNamedInPaper` (the name, the number of sentences, and its page in the Cognitive Atlas when it has one), also when no file could be tied to it.
 
 ### Columns of averages {#task-summary-columns}
 
@@ -384,7 +408,7 @@ repo_file_metadata(repo, out, parts = "crate-parts.rds", checks = FALSE,
                    tasks = TRUE)
 ```
 
-`codebook_check` counts the files that hold the columns of a task, and `scale_check` gives advice on storing trials so that a task is found; see [Codebook Check](mod-codebook-check.qmd#experimental-tasks).
+From version 0.6.1.7, `codebook_check` finds the same tasks in the trial-level files, and `scale_check` reports them beside the scales, with feedback on the names of the files; see [Codebook Check](mod-codebook-check.qmd#experimental-tasks) and [Scale Check](mod-scale-check.qmd#tasks-in-the-report).
 
 ## Writing the description after a report run
 
@@ -450,6 +474,10 @@ options(metacheck.metadata.dir = "D:/metacheck_metadata")   # another place
 
 Two things to know: `codebook_check` adds its labels only in the same R session as the `repo_check` or `data_check` run for that repository, and a folder checked from your own computer (`local_path`) gets no description here; use `repo_file_metadata()` for that.
 
+## From Metacheck's website
+
+[Metacheck's website](https://metacheckserve.metacheck.src.surf-hosted.nl/) writes the description too, through its web interface (see [Get Started](get-started.qmd)). Send a paper to `POST /api/jobs` with `kind=check` (or `report`) and `rocrate=true`; when the job has finished, the description is at `GET /api/jobs/<id>/rocrate`, as a .zip with `ro-crate-metadata.json`, the scales in the OpenScales format (`openscales/`) and `parts.rds`. From December 2026, the code of the repositories does not have to be run for this (leave out `run_code=true`), and the description includes the experimental tasks. The [documentation of the web interface](https://metacheckserve.metacheck.src.surf-hosted.nl/api/__docs__/) lists all options.
+
 ## With a compact archive
 
 `repo_archive_pack(..., metadata = TRUE)` and `repo_cache_archive(..., metadata = TRUE)` write the description into the folder of a compact archive (see [Compact Archives](compact-archive.qmd)). Each file is then marked as stored in the archive or not (`metacheck:stored`), with the reason, and a file that was inside a downloaded archive is described too. To do the same by hand, give `repo_file_metadata()` the list of contents that `repo_archive_pack()` returns, as `contents = `.
@@ -491,5 +519,7 @@ With `psychds = TRUE`, the variables are also written to a [Psych-DS](https://ps
 - The summary statistics of a variable are one block under the DDI term, with Metacheck's own names for the statistics.
 - The scales are found by a search that has not been validated; see [Scale Check](mod-scale-check.qmd#validation).
 - The search for tasks has not been validated either.
+- Tasks that are kept apart only by the names of their programs or files (an n-back task in six files named `1-back L1` to `R3`) stay separate entries; `scale_check` tells the authors (see [Scale Check](mod-scale-check.qmd#tasks-in-the-report)).
+- A folder named only after a stage of the data (`raw`, `processed`, `clean`) can become the name of a task whose files do not name it ([issue #927](https://github.com/scienceverse/metacheck/issues/927), metacheck 0.6.1.10).
 - A description written before Metacheck 0.6.0 that holds scales is not read by this version: write it again.
 - A file whose path has a space, or another character an identifier cannot hold, is named by its percent-encoded path.

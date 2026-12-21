@@ -974,20 +974,22 @@ Note
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 8%">
-<col style="width: 4%">
-<col style="width: 5%">
 <col style="width: 6%">
 <col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 3%">
+<col style="width: 5%">
+<col style="width: 6%">
+<col style="width: 5%">
+<col style="width: 6%">
+<col style="width: 6%">
 <col style="width: 7%">
+<col style="width: 5%">
+<col style="width: 5%">
 <col style="width: 8%">
-<col style="width: 7%">
-<col style="width: 8%">
-<col style="width: 7%">
-<col style="width: 8%">
-<col style="width: 7%">
-<col style="width: 7%">
-<col style="width: 9%">
+<col style="width: 6%">
+<col style="width: 10%">
 </colgroup>
 <thead><tr class="header">
 <th style="text-align: left;">paper_id</th>
@@ -1004,15 +1006,19 @@ Note
 <th style="text-align: right;">task_files_n</th>
 <th style="text-align: right;">task_named_n</th>
 <th style="text-align: right;">task_paper_only_n</th>
+<th style="text-align: right;">trial_tasks_n</th>
+<th style="text-align: right;">trial_tasks_unnamed_n</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td style="text-align: left;">8112a85343e9cd</td>
+<td style="text-align: left;">c428aed6cb49a0</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0</td>
@@ -1119,11 +1125,6 @@ Note
 <p>For the item columns of a named scale, the <code>$table</code> gives the name of the scale (<code>scale</code>), the confidence in that name (<code>scale_confidence</code>: <code>high</code>, <code>medium</code> or <code>low</code>) and where the name came from (<code>scale_source</code>, see <a href="../chapters/mod-scale-check.html#interpreting-the-result">Scale Check</a>). With <code>extract_scales = FALSE</code> (the default), these columns are present but empty, and the report has no section on scales.</p>
 <p>Four arguments control the search:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead><tr class="header">
 <th>Argument</th>
 <th>Default</th>
@@ -1147,6 +1148,12 @@ Note
 <td>with <code>FALSE</code>, the sections on scales are left out of this module’s report, so that they are reported once when <code>scale_check</code> runs after it</td>
 </tr>
 <tr class="even">
+<td><code>extract_tasks</code></td>
+<td>the value of <code>extract_scales</code>
+</td>
+<td>look for experimental tasks in the trial-level data files (from version 0.6.1.7; see <a href="#experimental-tasks">Experimental tasks</a>)</td>
+</tr>
+<tr class="odd">
 <td><code>llm_scale_names</code></td>
 <td><code>FALSE</code></td>
 <td>let a language model name the scales that are still without a name, also when <code>llm_use()</code> is <code>FALSE</code>; the default can be set with <code>options(metacheck.llm.scale_names = TRUE)</code>
@@ -1172,18 +1179,27 @@ Note
 <strong>the paper</strong>: the full name of a task from Metacheck’s list of tasks (<code>tasks</code>: the tasks of the <a href="https://www.cognitiveatlas.org/">Cognitive Atlas</a>, with tasks it does not list added by hand). An abbreviation alone is not enough.</li>
 </ul>
 <p>A task is named only when the data show that a task is there and the name is confirmed by the column names or the paper. When they do not agree, the columns are reported as those of a task without a name: a task that is not recognised costs one line in the report, while a wrong name would say that the paper used a task it did not use.</p>
-<p>For a folder with the jsPsych files of twenty participants of a Stroop task and a table of their averages (the example of <a href="../chapters/ro-crate.html#tasks">Describing a Repository</a>), checked without a paper:</p>
+<p>From version 0.6.1.7, <code>codebook_check</code> also finds the tasks in the <strong>trial-level data files</strong> (one row per trial, with a response time or an accuracy column), with the same search that <code>repo_file_metadata(tasks = TRUE)</code> uses for the RO-Crate (see <a href="../chapters/ro-crate.html#tasks">Describing a Repository</a>). It reads the files as the experiment program wrote them, puts the files of one task together (a file per participant, versions of the same trials, phases), and names the task from the names of the files and folders, or from the paper. This is the parameter <code>extract_tasks</code>, which is on when <code>extract_scales</code> is. A file of trials is then left out of the search for scales, and of the search for tasks by column names, unless it has 3 or more columns of rating answers (a study that asks the same questions on many occasions).</p>
+<p>For a folder with the jsPsych files of twenty simulated participants of a Stroop task (<code>stroop_001.csv</code> to <code>stroop_020.csv</code>, each with 4 practice and 40 test trials), a table of their averages and a table of ages (the example of <a href="../chapters/ro-crate.html#tasks">Describing a Repository</a>), checked without a paper with metacheck 0.6.1.10:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo_task</span> <span class="op">&lt;-</span> <span class="fu">module_run</span><span class="op">(</span><span class="cn">NULL</span>, <span class="st">"codebook_check"</span>, local_path <span class="op">=</span> <span class="st">"stroop_study"</span>,</span>
 <span>                      extract_scales <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">mo_task</span><span class="op">$</span><span class="va">summary_table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"task_files_n"</span>, <span class="st">"task_named_n"</span>, <span class="st">"task_paper_only_n"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="va">mo_task</span><span class="op">$</span><span class="va">summary_table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"task_files_n"</span>, <span class="st">"task_named_n"</span>, <span class="st">"task_paper_only_n"</span>,</span>
+<span>                          <span class="st">"trial_tasks_n"</span>, <span class="st">"trial_tasks_unnamed_n"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre><code>#&gt;   task_files_n task_named_n task_paper_only_n
-#&gt; 1           21            0                 0</code></pre>
+<pre><code>#&gt;   task_files_n task_named_n task_paper_only_n trial_tasks_n
+#&gt; 1            4            0                 0             1
+#&gt;   trial_tasks_unnamed_n
+#&gt; 1                     0</code></pre>
 <p>The report then has a section “Tasks”:</p>
 <blockquote class="blockquote">
-<p>21 data files contain columns that look like a behavioural task (reaction times, accuracy, or a block of correct/incorrect items). None could be named to a known task.</p>
+<p>We found 1 experimental task in the trial-level data files (one row per trial, with a response time or an accuracy column):</p>
+<ul>
+<li>
+<strong>Stroop task</strong> (<code>stroop</code>, from the names of the files): <code>stroop_001.csv</code> and 19 more files; response time <code>rt</code>, accuracy <code>correct</code>; phases: practice, test</li>
+</ul>
 </blockquote>
+<p><code>task_files_n</code> counts 4 files and not 21, because <code>data_check</code> read only 3 of the twenty participants’ files in full (they have the same columns and a similar size; see <a href="../chapters/mod-data-check.html#large-deposits">Data Check</a>). The search in the trial-level files still reads all twenty.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -1197,20 +1213,29 @@ Note
 <tbody>
 <tr class="odd">
 <td><code>task_files_n</code></td>
-<td>data files with the columns of a task</td>
+<td>data files with the columns of a task (the search by columns)</td>
 </tr>
 <tr class="even">
 <td><code>task_named_n</code></td>
-<td>tasks that were named</td>
+<td>tasks that were named (the search by columns)</td>
 </tr>
 <tr class="odd">
 <td><code>task_paper_only_n</code></td>
 <td>tasks the paper names for which no data were found</td>
 </tr>
+<tr class="even">
+<td><code>trial_tasks_n</code></td>
+<td>tasks found in the trial-level files (from version 0.6.1.7)</td>
+</tr>
+<tr class="odd">
+<td><code>trial_tasks_unnamed_n</code></td>
+<td>of these, the tasks without a name</td>
+</tr>
 </tbody>
 </table>
+<p>The module also returns the tasks as a table (<code>tasks</code>), the feedback on the names of the files (<code>task_feedback</code>), and the text of the section (<code>task_report</code>). The report gives no numbers of participants or trials, because a report does not always have every file on disk.</p>
 <p>A task that the paper names but for which no data were found is listed in the report, with the advice to share the data of the single trials (one row per trial, with the condition, the response time and the accuracy).</p>
-<p><code>codebook_check</code> only counts and names. The description of each task (its participants and trials, the columns of the response time, the accuracy and the condition, the averages per condition and the split-half reliability) is written by <code>repo_file_metadata(tasks = TRUE)</code>, which also reads the name of a task from the names of the files; there the same twenty files are named a Stroop task. See <a href="../chapters/ro-crate.html#tasks">Describing a Repository</a>.</p>
+<p>The full description of each task (its participants and trials, the columns of the response time, the accuracy and the condition, the averages per condition and the split-half reliability) is written by <code>repo_file_metadata(tasks = TRUE)</code>. See <a href="../chapters/ro-crate.html#tasks">Describing a Repository</a>.</p>
 <p>From version 0.6.1.2, the count of task files is also used by <a href="../chapters/mod-scale-check.html"><code>scale_check</code></a>: when the data files hold columns, but no scale was found and no file has the columns of a task, it gives general advice on how to store scales and trials so that they are found.</p>
 </section><section id="what-you-get-back" class="level2" data-number="31.13"><h2 data-number="31.13" class="anchored" data-anchor-id="what-you-get-back">
 <span class="header-section-number">31.13</span> What you get back</h2>
@@ -1257,6 +1282,12 @@ Note
 <td>the sets of columns kept as scales, the sets proposed and rejected, and per data file the rating columns in no scale (only with <code>extract_scales = TRUE</code>)</td>
 </tr>
 <tr class="odd">
+<td>
+<code>$tasks</code>, <code>$task_feedback</code>, <code>$task_report</code>
+</td>
+<td>the tasks found in the trial-level data files, the feedback on the names of their files, and the text of the report’s section on tasks (only with <code>extract_tasks = TRUE</code>, from version 0.6.1.7)</td>
+</tr>
+<tr class="even">
 <td><code>$report</code></td>
 <td>formatted report of documented vs.&nbsp;undocumented columns, plus identified scales and improvement advice</td>
 </tr>

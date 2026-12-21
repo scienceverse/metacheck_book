@@ -504,20 +504,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#naming-a-scale" id="toc-naming-a-scale" class="nav-link" data-scroll-target="#naming-a-scale"><span class="header-section-number">32.4.2</span> Naming a scale</a></li>
   </ul>
 </li>
+  <li><a href="#tasks-in-the-report" id="toc-tasks-in-the-report" class="nav-link" data-scroll-target="#tasks-in-the-report"><span class="header-section-number">32.5</span> Tasks in the report</a></li>
   <li>
-<a href="#what-authors-can-do" id="toc-what-authors-can-do" class="nav-link" data-scroll-target="#what-authors-can-do"><span class="header-section-number">32.5</span> What authors can do</a>
+<a href="#what-authors-can-do" id="toc-what-authors-can-do" class="nav-link" data-scroll-target="#what-authors-can-do"><span class="header-section-number">32.6</span> What authors can do</a>
   <ul class="collapse">
-<li><a href="#when-no-scale-and-no-task-was-found" id="toc-when-no-scale-and-no-task-was-found" class="nav-link" data-scroll-target="#when-no-scale-and-no-task-was-found"><span class="header-section-number">32.5.1</span> When no scale and no task was found</a></li>
+<li><a href="#when-no-scale-and-no-task-was-found" id="toc-when-no-scale-and-no-task-was-found" class="nav-link" data-scroll-target="#when-no-scale-and-no-task-was-found"><span class="header-section-number">32.6.1</span> When no scale and no task was found</a></li>
   </ul>
 </li>
   <li>
-<a href="#what-the-module-returns" id="toc-what-the-module-returns" class="nav-link" data-scroll-target="#what-the-module-returns"><span class="header-section-number">32.6</span> What the module returns</a>
+<a href="#what-the-module-returns" id="toc-what-the-module-returns" class="nav-link" data-scroll-target="#what-the-module-returns"><span class="header-section-number">32.7</span> What the module returns</a>
   <ul class="collapse">
-<li><a href="#openscales-records" id="toc-openscales-records" class="nav-link" data-scroll-target="#openscales-records"><span class="header-section-number">32.6.1</span> OpenScales records</a></li>
+<li><a href="#openscales-records" id="toc-openscales-records" class="nav-link" data-scroll-target="#openscales-records"><span class="header-section-number">32.7.1</span> OpenScales records</a></li>
   </ul>
 </li>
-  <li><a href="#options" id="toc-options" class="nav-link" data-scroll-target="#options"><span class="header-section-number">32.7</span> Options</a></li>
-  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation"><span class="header-section-number">32.8</span> Validation</a></li>
+  <li><a href="#options" id="toc-options" class="nav-link" data-scroll-target="#options"><span class="header-section-number">32.8</span> Options</a></li>
+  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation"><span class="header-section-number">32.9</span> Validation</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/scienceverse/metacheck_book/edit/main/chapters/mod-scale-check.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/scienceverse/metacheck_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
@@ -557,7 +558,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The <code>scale_check</code> module reports the scales in the shared data. It lists</p>
 <ul>
 <li>the scales it recognised: sets of columns that are the items of one questionnaire, with the name of the instrument when it could find one;</li>
-<li>the columns that could be a scale but that it could not recognise as one, with what the authors can do so that they are recognised.</li>
+<li>the columns that could be a scale but that it could not recognise as one, with what the authors can do so that they are recognised;</li>
+<li>from version 0.6.1.7, the experimental tasks in the trial-level data files, with feedback on the names of their files (see <a href="#tasks-in-the-report">Tasks in the report</a>).</li>
 </ul>
 <p>When there are no data files, the module says nothing: the traffic light is “na”. When the data files hold columns, but no scale was found and no file has the columns of an experimental task either, the module gives general advice on how to store scales and the trials of a task so that they are found (traffic light “info”, from version 0.6.1.2; see <a href="#what-authors-can-do">What authors can do</a>).</p>
 <p>The scales are found by <a href="../chapters/mod-codebook-check.html"><code>codebook_check</code></a>, with its argument <code>extract_scales = TRUE</code>, from the columns and files that <a href="../chapters/mod-data-check.html"><code>data_check</code></a> describes. <code>scale_check</code> reports what was found. When <code>codebook_check</code> ran with <code>extract_scales = TRUE</code> before <code>scale_check</code> in the same run, its results are used and no file is read again; otherwise <code>scale_check</code> runs <code>codebook_check</code> itself.</p>
@@ -671,10 +673,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section></section><section id="interpreting-the-result" class="level2" data-number="32.3"><h2 data-number="32.3" class="anchored" data-anchor-id="interpreting-the-result">
 <span class="header-section-number">32.3</span> Interpreting the result</h2>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead><tr class="header">
 <th>Traffic light</th>
 <th>Meaning</th>
@@ -690,11 +688,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td><strong>green</strong></td>
-<td>every scale found was matched with high confidence to a named instrument, and no file has rating columns left over</td>
+<td>every scale found was matched with high confidence to a named instrument, and no file has rating columns left over; from version 0.6.1.7 also when no scale was found but a task was found in the trial-level files, and the names of its files gave no reason for a yellow light</td>
 </tr>
 <tr class="even">
 <td><strong>yellow</strong></td>
-<td>something could be a scale but was not recognised as one: a set of columns without a name, or with a name of medium or low confidence; a score without its item columns; or a data file with five or more columns of rating answers that are in no scale</td>
+<td>something could be a scale but was not recognised as one: a set of columns without a name, or with a name of medium or low confidence; a score without its item columns; or a data file with five or more columns of rating answers that are in no scale. From version 0.6.1.7 also: the names of the files of a task do not say which task they hold, or keep files of one task apart (see <a href="#tasks-in-the-report">Tasks in the report</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -781,8 +779,43 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ol>
 <p>A scale whose items hold only 0 and 1, and whose names or labels say correct or incorrect, is marked as a test instead of ratings (<code>item_scoring</code>).</p>
 <p>A set whose columns mostly look like totals or means (values that are not whole numbers, or a range wider than 10), such as three subscale totals of one questionnaire, is marked as a <strong>score without its items</strong> (from version 0.6.0.11): <code>scale_check</code> counts it as such, its OpenScales record has the kind “scale_total_only”, and the RO-Crate says <code>metacheck:totalOnly</code>.</p>
-</section></section><section id="what-authors-can-do" class="level2" data-number="32.5"><h2 data-number="32.5" class="anchored" data-anchor-id="what-authors-can-do">
-<span class="header-section-number">32.5</span> What authors can do</h2>
+</section></section><section id="tasks-in-the-report" class="level2" data-number="32.5"><h2 data-number="32.5" class="anchored" data-anchor-id="tasks-in-the-report">
+<span class="header-section-number">32.5</span> Tasks in the report</h2>
+<p>From version 0.6.1.7, the module also reports the experimental tasks that <a href="../chapters/mod-codebook-check.html#experimental-tasks"><code>codebook_check</code></a> found in the trial-level data files (one row per trial, with a response time or an accuracy column), under the scales. For each task it gives its name and where the name came from, its first file and the number of other files, the columns of the response time and the accuracy, and its phases. It gives no numbers of participants or trials, because a report does not always have every file on disk; the RO-Crate does (see <a href="../chapters/ro-crate.html#tasks">Describing a Repository</a>).</p>
+<p>It also gives feedback on the names of the files, of four kinds:</p>
+<ul>
+<li>files whose names, and the names of their folders, do not say which task they hold;</li>
+<li>files in one folder with the same columns that their names keep apart as separate tasks;</li>
+<li>files that hold the same trials as the files of another task (a processed version, a table of all participants);</li>
+<li>files in which only a column tells the tasks apart.</li>
+</ul>
+<p>The first two make the traffic light yellow. The other two are advice: the task is described once, from the file with the most trials.</p>
+<p>For a folder with the files of the twenty simulated participants of the Stroop example, named <code>raw/sub_01.csv</code> to <code>raw/sub_20.csv</code>, and the test trials of all participants once more in <code>all_trials_test.csv</code>, with metacheck 0.6.1.10:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mo</span> <span class="op">&lt;-</span> <span class="fu">module_run</span><span class="op">(</span><span class="cn">NULL</span>, <span class="st">"scale_check"</span>, local_path <span class="op">=</span> <span class="st">"exp1"</span><span class="op">)</span></span>
+<span><span class="va">mo</span><span class="op">$</span><span class="va">traffic_light</span></span>
+<span><span class="va">mo</span><span class="op">$</span><span class="va">summary_text</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>#&gt; [1] "yellow"
+#&gt; [1] "We found no columns in the shared data that could be the items of a scale. We found 1 experimental task in the trial-level data files, and the names of some of their files do not say which task they hold or keep the files of one task apart."</code></pre>
+<p>The report says:</p>
+<blockquote class="blockquote">
+<p>We found 1 experimental task in the trial-level data files (one row per trial, with a response time or an accuracy column):</p>
+<ul>
+<li>a task that its files do not name: <code>sub_01.csv</code> and 19 more files; response time <code>rt</code>, accuracy <code>correct</code>; phases: practice, test</li>
+</ul>
+<p><strong>The names of these files do not say which task they hold.</strong> We found trials of a task in them, but neither the file names nor the folder names tell which task it is. Put the name of the task, as the paper calls it, in the file name or in the name of the folder, for example <code>stroop_sub-01.csv</code> or <code>stroop/sub-01.csv</code>.</p>
+<ul>
+<li>sub_01.csv; sub_02.csv; sub_03.csv; sub_04.csv; sub_05.csv and 15 more</li>
+</ul>
+<p><strong>These files hold the same trials as the files of a task above.</strong> We describe the task once, from the file with the most trials. Say in the file names which version each is, for example <code>stroop_raw.csv</code> and <code>stroop_after-exclusions.csv</code>, and keep the raw and the processed data in folders of their own (<code>data/raw</code>, <code>data/processed</code>).</p>
+<ul>
+<li>all_trials_test.csv</li>
+</ul>
+</blockquote>
+<p>With the files named <code>stroop_001.csv</code> to <code>stroop_020.csv</code>, the same task is reported as a <strong>Stroop task</strong> (from the names of the files), and the light is green.</p>
+</section><section id="what-authors-can-do" class="level2" data-number="32.6"><h2 data-number="32.6" class="anchored" data-anchor-id="what-authors-can-do">
+<span class="header-section-number">32.6</span> What authors can do</h2>
 <p>The report gives this advice whenever a scale has no name, or one of medium or low confidence. The rates were measured on 1,361 scales labelled by hand in 303 shared data files, without a language model. The weights of the selection rule were fitted on these same files, so the rates are somewhat optimistic.</p>
 <ul>
 <li>
@@ -797,8 +830,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <strong>Mark measurement occasions in the column names</strong>, with T and a number, wave or session and a number, or pre, post and baseline.</li>
 </ul>
 <p>Without the paper’s abbreviation, a scale can still be named from the English words its column names begin with; 9% of all scales were found and named correctly in that way.</p>
-<section id="when-no-scale-and-no-task-was-found" class="level3" data-number="32.5.1"><h3 data-number="32.5.1" class="anchored" data-anchor-id="when-no-scale-and-no-task-was-found">
-<span class="header-section-number">32.5.1</span> When no scale and no task was found</h3>
+<section id="when-no-scale-and-no-task-was-found" class="level3" data-number="32.6.1"><h3 data-number="32.6.1" class="anchored" data-anchor-id="when-no-scale-and-no-task-was-found">
+<span class="header-section-number">32.6.1</span> When no scale and no task was found</h3>
 <p>When the data files hold columns but no scale and no experimental task was found, the report has a section “Making scales and tasks findable” (from version 0.6.1.2). It repeats the first advice above for scales, and adds advice for the data of experimental tasks:</p>
 <ul>
 <li>
@@ -819,8 +852,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <strong>Share the experiment program and the analysis script.</strong> The variables the program declares, and the columns the script groups by, show which columns are the conditions.</li>
 </ul>
 <p>How tasks are found and described is in <a href="../chapters/mod-codebook-check.html#experimental-tasks">Codebook Check</a> and <a href="../chapters/ro-crate.html#tasks">Describing a Repository</a>.</p>
-</section></section><section id="what-the-module-returns" class="level2" data-number="32.6"><h2 data-number="32.6" class="anchored" data-anchor-id="what-the-module-returns">
-<span class="header-section-number">32.6</span> What the module returns</h2>
+</section></section><section id="what-the-module-returns" class="level2" data-number="32.7"><h2 data-number="32.7" class="anchored" data-anchor-id="what-the-module-returns">
+<span class="header-section-number">32.7</span> What the module returns</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -838,28 +871,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td><code>summary_table</code></td>
-<td>per paper: <code>scales_n</code>, <code>scales_recognised_n</code>, <code>scales_not_recognised_n</code> and <code>rating_files_no_scale_n</code>
-</td>
+<td>per paper: <code>scales_n</code>, <code>scales_recognised_n</code>, <code>scales_not_recognised_n</code> and <code>rating_files_no_scale_n</code>; from version 0.6.1.7 also <code>tasks_n</code> (tasks in the trial-level files) and <code>task_naming_findings_n</code> (findings on the names of their files)</td>
 </tr>
 <tr class="odd">
+<td>
+<code>tasks</code>, <code>task_feedback</code>
+</td>
+<td>the tasks in the trial-level data files, and the feedback on the names of their files (from version 0.6.1.7)</td>
+</tr>
+<tr class="even">
 <td><code>scale_unassigned</code></td>
 <td>per data file, the columns of rating answers that are in no scale</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>scale_groups_dropped</code></td>
 <td>the sets of columns that were proposed and rejected</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>scales_osd</code></td>
 <td>one record per scale in the OpenScales format</td>
 </tr>
 </tbody>
 </table>
-<section id="openscales-records" class="level3" data-number="32.6.1"><h3 data-number="32.6.1" class="anchored" data-anchor-id="openscales-records">
-<span class="header-section-number">32.6.1</span> OpenScales records</h3>
+<section id="openscales-records" class="level3" data-number="32.7.1"><h3 data-number="32.7.1" class="anchored" data-anchor-id="openscales-records">
+<span class="header-section-number">32.7.1</span> OpenScales records</h3>
 <p>Each scale is also described as a record in the format of <a href="https://github.com/stmueller/OpenScales">OpenScales</a> (OSD 1.1.0): its name and code, its items with their wording (or their column names when no wording is known), its answer options, and how it is scored. What Metacheck found is kept under <code>_metacheck</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">osd</span> <span class="op">&lt;-</span> <span class="va">mo</span><span class="op">$</span><span class="va">scales_osd</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">osd</span> <span class="op">&lt;-</span> <span class="va">mo</span><span class="op">$</span><span class="va">scales_osd</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">osd</span><span class="op">[[</span><span class="st">"_metacheck"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre><code>#&gt;  [1] "scale_source"               "provenance"
@@ -870,8 +908,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 #&gt; [11] "item_text_from_column_name" "reliability"</code></pre>
 <p><code>rule_p</code> is the probability the selection rule gave the set, <code>rule_sources</code> the sources that proposed it, and <code>reliability</code> holds Cronbach’s alpha, omega, the mean correlation between the items and each item’s correlation with the rest, computed from the data. A scale answered on several occasions lists them under <code>occasions</code>, each with its own columns and reliability.</p>
 <p><code>repo_file_metadata(scales = TRUE)</code> writes each record as a file, <code>openscales/&lt;code&gt;/&lt;code&gt;.osd</code>, and describes the scales in the RO-Crate of the repository (see <a href="../chapters/ro-crate.html#scales">Describing a Repository</a>).</p>
-</section></section><section id="options" class="level2" data-number="32.7"><h2 data-number="32.7" class="anchored" data-anchor-id="options">
-<span class="header-section-number">32.7</span> Options</h2>
+</section></section><section id="options" class="level2" data-number="32.8"><h2 data-number="32.8" class="anchored" data-anchor-id="options">
+<span class="header-section-number">32.8</span> Options</h2>
 <p><code>scale_check</code> has these arguments:</p>
 <table class="caption-top table">
 <colgroup>
@@ -910,8 +948,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>The last three are only used when <code>scale_check</code> runs <code>codebook_check</code> itself. When <code>codebook_check</code> ran before it, set them there.</p>
 <p>To let a language model name the scales that are still without a name, run <code>codebook_check</code> yourself with <code>llm_scale_names = TRUE</code> (or set <code>options(metacheck.llm.scale_names = TRUE)</code>). The model is then used for this step alone, also when <code>llm_use()</code> is <code>FALSE</code> (see <a href="../chapters/llms.html">Using LLMs</a>).</p>
-</section><section id="validation" class="level2" data-number="32.8"><h2 data-number="32.8" class="anchored" data-anchor-id="validation">
-<span class="header-section-number">32.8</span> Validation</h2>
+</section><section id="validation" class="level2" data-number="32.9"><h2 data-number="32.9" class="anchored" data-anchor-id="validation">
+<span class="header-section-number">32.9</span> Validation</h2>
 <p>The module has not been validated as a whole. The search for scales was measured on data files in which the scales were labelled by hand:</p>
 <ul>
 <li>The weights of the selection rule were fitted on 10,307 sets of columns from 500 labelled data files. Fitted on 451 of them and tested on the other 49, the rule found 82% of the labelled scales, and 75% of the sets it reported were scales.</li>

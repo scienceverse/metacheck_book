@@ -13,7 +13,7 @@ knitr::opts_chunk$set(
 library(metacheck)
 ```
 
-The [Scienceverse Database](https://www.scienceverse.org/scienceverse-database/) holds what Metacheck found in the open data repositories of preprints and ResearchBox studies: the studies, their data and code files, the variables in each data file, the scales (sets of items that measure one thing), the text of the code files, and the works the papers cite. It can be searched in three ways, all through the same search API on Metacheck's SURF server:
+The [Scienceverse Database](https://www.scienceverse.org/scienceverse-database/) holds what Metacheck found in the open data repositories of preprints, of articles in several journals, and of ResearchBox studies: the studies, their data and code files, the variables in each data file, the scales (sets of items that measure one thing), the experimental tasks in the trial-level data files, the text of the code files, and the works the papers cite. It can be searched in three ways, all through the same search API on Metacheck's SURF server:
 
 * from R, with the Metacheck functions `scienceverse_search()`, `scienceverse_table()` and `scienceverse_sql()`;
 * from any other program, or a web browser, at <https://metacheckserve.metacheck.src.surf-hosted.nl/scienceverse-api/>;
@@ -29,6 +29,22 @@ The database is one SQLite file, rebuilt from the [scienceverse-database](https:
 scienceverse_sql("select key, value from meta")
 ```
 
+The studies come from these sources:
+
+```{r}
+scienceverse_sql("select source, count(*) as n from studies group by source order by n desc")
+```
+
+| `source` | What it is | How its studies are checked |
+|---|---|---|
+| `psyarxiv`, `medrxiv`, `socarxiv`, `edarxiv`, `metaarxiv`, `ecoevorxiv`, `sportrxiv` | preprints on PsyArXiv, medRxiv, SocArXiv, EdArXiv, MetaArXiv, EcoEvoRxiv and SportRxiv | the report site of each preprint server sends new preprints, one an hour, to Metacheck's SURF server, which checks the repositories the preprint links and writes the study's RO-Crate |
+| `joc`, `collabra`, `openmind` | articles in the Journal of Cognition, Collabra: Psychology and Open Mind | the whole journal is sent to the SURF server, paper by paper, with the option `database=true` (from December 2026) |
+| `psychsci` | articles in Psychological Science | checked with Metacheck on a local computer |
+| `glasgow_spn` | the Glasgow SPN corpus, a collection of psychology papers that has no public page | checked with Metacheck on a local computer |
+| `researchbox` | studies on [ResearchBox](https://researchbox.org/) | from the archived zip of each box |
+
+Only studies whose repositories hold files get an RO-Crate (see [Describing a Repository](ro-crate.qmd)), with their scales and, from December 2026, their experimental tasks. With `database=true`, the SURF server stores a job's RO-Crate, its downloaded files, the text of its code files and its report in the database's storage itself. The database is built every night from all RO-Crates. A Psychological Science or Journal of Cognition study links to its article; a Glasgow SPN study has no link.
+
 The main tables are:
 
 | Table | One row per | Joined to the study by |
@@ -39,6 +55,8 @@ The main tables are:
 | `variables` | column of a data file | `study_id`, `file_id` |
 | `scales` | scale found in a data file | `study_id`, `file_id` |
 | `scale_items` | item of a scale | `scale_id` |
+| `tasks` | experimental task found in the trial-level data files (from December 2026) | `study_id`, `file_id` |
+| `task_conditions` | condition of a task, with its trials, response time and accuracy | `task_id` |
 | `code_files` | code file | `study_id` |
 | `code_texts` | text of a code file (once for identical files) | `sha256` of `code_files` |
 | `study_references` | work a study's paper cites | `study_id`, `work_id` |
@@ -72,6 +90,8 @@ What each kind of result is searched by:
 lmer <- scienceverse_search("lmer glmer", "code")
 head(lmer[, c("path", "language", "study_id")])
 ```
+
+A search finds whole words. From December 2026, `_` separates words, as a space does: `stroop` finds `stroop_RT` and `naming_stroop`, and a name searched for as a whole (`stroop_RT`) is found as its words next to each other. A name without separators (`SilentStroopspeedIES`) stays one word.
 
 A search gives at most 1000 results; a warning says when there are more. Use more words to narrow the search, or one of the two functions below.
 
@@ -117,6 +137,15 @@ scienceverse_sql(
 ```
 
 A query gives at most 1000 rows, with a warning when there were more: use `limit` and `offset` to get the rest in parts.
+
+## On the website
+
+The [website](https://www.scienceverse.org/scienceverse-database/) shows the same data in tabs: Studies, Variables, Scales, Tasks, Code, References and (Pre)Registrations.
+
+- **Tasks** (from December 2026) lists the experimental tasks. A task with a name of Metacheck's list of tasks is one group per name, with every study that has it; a task without one is shown with its response time, accuracy and condition columns, and with what the study, or its paper, calls it. A task shows its phases, and the number of other files that hold the same trials. A study's page lists its tasks under its scales, and the tasks its paper names.
+- **(Pre)Registrations** searches the [registry snapshots](mod-prereg-check.qmd#sec-registry-snapshots): ClinicalTrials.gov, the registries of the WHO network, the OSF and AsPredicted. A search counts two groups: preregistrations (the OSF and AsPredicted, with their answers in Metacheck's preregistration schema) and registrations (ClinicalTrials.gov and the WHO network). A search can be limited to one group of preregistration questions, such as the hypotheses or the sample, and filtered by registry, kind of study, registration before or after the start, year and sample size. Each result links to the registry's page.
+
+The registrations are searched in a database of their own, which is not part of the search API described here.
 
 ## Searching from other programs
 

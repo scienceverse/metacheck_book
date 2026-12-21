@@ -338,6 +338,8 @@ A knitted `.html` report is not read for its R code when the deposit also holds 
 
 Code by others that the authors bundled in their deposit is treated as material rather than as the authors' code, in `code_check` and in [repo_check](mod-repo-check.qmd): a folder that holds other people's software by convention (`node_modules`, `vendor`, `third_party`, `external`, Stata's `extra_ados`, `toolboxes`), a folder named after a release of a program (`jspsych-6.3.1`) when the repository holds code outside it, and minified JavaScript (`.min.js`). In one deposit, 52 of 56 code files were a copy of jsPsych. A release folder that holds all the code of its repository is the authors' own code released from GitHub (`takotsubo_ami_ai_ecg-v0.4.0`), and is still checked.
 
+From version 0.6.1.9, `code_check` also does not download the READMEs, `.html` pages and code files in a folder of installed software (`node_modules`, `bower_components`, `jspm_packages`, `site-packages`, `dist-packages`, `__pycache__`, `renv/library`). A README there is a package's own and never holds the authors' `sessionInfo()`, and an `.html` page there is a package's help or coverage report, not an analysis report. A repository with a committed `node_modules` folder had 380 of its 381 READMEs and 16 of its 36 `.html` pages there; downloading them at one file a second took about half of `code_check`'s time.
+
 The example below has a JAGS model saved as `model.R`, a script that fits it, and a helper in a `vendor` folder:
 
 ```{r}
