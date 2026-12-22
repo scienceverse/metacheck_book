@@ -93,6 +93,8 @@ head(lmer[, c("path", "language", "study_id")])
 
 A search finds whole words. From December 2026, `_` separates words, as a space does: `stroop` finds `stroop_RT` and `naming_stroop`, and a name searched for as a whole (`stroop_RT`) is found as its words next to each other. A name without separators (`SilentStroopspeedIES`) stays one word.
 
+A word that ends in `*` finds every word that starts with it: `mindful*` finds both `mindful` and `mindfulness`. Words in double quotation marks are found only next to each other and in that order: `"esteem self"` finds nothing, where `esteem self` finds every variable with both words. A quotation mark without its closing mark takes the rest of `q` as the phrase. These rules hold in all five searches, from R, from other programs and from an AI assistant, and on the database's website.
+
 A search gives at most 1000 results; a warning says when there are more. Use more words to narrow the search, or one of the two functions below.
 
 ### Rows of a table
