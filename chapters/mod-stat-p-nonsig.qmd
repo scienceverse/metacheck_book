@@ -14,7 +14,16 @@ psychsci <- papers_load("psychsci", cache = TRUE)
 
 ## What it checks
 
-The `stat_p_nonsig` module finds every **non-significant p-value** so a reader can check whether the surrounding text interprets it correctly. A p-value counts as significant, and is excluded, when it is at most .05 *and* reported with a comparator of `<`, `=`, `≤`, `≈` or `~` (`<=`/`=<` are also recognised) — so `p = .05` itself is treated as significant, not non-significant, `p ≤ .01` is treated the same as `p < .01`, and a permutation test's `p ≈ 0` is significant. Everything else (any larger value, or a `>`/`≥` comparator) is flagged as non-significant. A common error is to treat a non-significant result as evidence that there is *no effect* ("there was no difference between groups, p = .27"), when a non-significant result is simply inconclusive.
+The `stat_p_nonsig` module finds every **non-significant p-value** and helps you to check whether the text interprets it correctly. A common error is to treat a non-significant result as evidence that there is *no effect* ("there was no difference between groups, p = .27"), when there can be a true effect that the study did not detect.
+
+The module works in two ways:
+
+- **Without a language model** (the default) it lists the sentences with a non-significant p-value, and you read them yourself. This is fully offline.
+- **With a language model** (from version 0.6.1.35) it also judges whether each sentence misinterprets the result, and gives advice on how to write it down. See [Checking the interpretation with a language model](#sec-nonsig-llm).
+
+## Which p-values are found
+
+A p-value counts as significant, and is excluded, when it is at most .05 *and* reported with a comparator of `<`, `=`, `≤`, `≈` or `~` (`<=`/`=<` are also recognised) — so `p = .05` itself is treated as significant, not non-significant, `p ≤ .01` is treated the same as `p < .01`, and a permutation test's `p ≈ 0` is significant. Everything else (any larger value, or a `>`/`≥` comparator) counts as non-significant.
 
 The p-values are found as described in the [Exact p-Values](mod-stat-p-exact.qmd) chapter. Since metacheck 0.4.4.3 this includes `p = 1` in a sentence that reports a test ("Fisher's exact test, P = 1"), p-values in scientific notation, which were sometimes read with a wrong value (`p = 2.4E-08` was read as 2.4 and listed as non-significant), and p-values with a correction or test name (`p adj = .36`). A raw and a corrected p-value of the same test are then both listed; the column `p_name` tells them apart.
 
@@ -22,15 +31,11 @@ A p-value in a table note ("† p < .10, \* p < .05") or a figure legend ("dashe
 
 Since metacheck 0.5.2, the p-values in the cells of tables are listed as well, and the column `place` says where each p-value stands (see [Exact p-Values](mod-stat-p-exact.qmd)).
 
-The module makes no judgement itself — it only surfaces the sentences so you can read how each result is described.
-
-This module is **fully offline**.
-
 ## Running the module
 
 ::: {.callout-note}
 ## Without R
-This module also runs on [Metacheck's website](https://metacheckserve.metacheck.src.surf-hosted.nl/): upload a paper under *Run Metacheck on a Paper*, where it is one of the default checks under *Checks*. The [Docker installation](get-started.qmd#docker-installation) offers the same website on your own computer. The website runs the module with its default settings; to change them, run it in R as below.
+This module also runs on [Metacheck's website](https://metacheckserve.metacheck.src.surf-hosted.nl/): upload a paper under *Run Metacheck on a Paper*, where it is one of the default checks under *Checks*. The [Docker installation](get-started.qmd#docker-installation) offers the same website on your own computer. The website runs the module without a language model, so it lists the sentences to check; to have them judged, run the module in R as below.
 :::
 
 ```{r}
@@ -59,7 +64,7 @@ head(mo$summary_table) |>
 
 ## A clean example and one with problems
 
-A result that is correctly described as inconclusive is fine; one that claims "no effect" from a non-significant test is the kind of thing to check. The module flags both, and you read the sentence:
+A result that is described as "not statistically significant" is fine; one that claims "no effect" from a non-significant test is the kind of thing to check. Without a language model the module lists both, and you read the sentence:
 
 ```{r}
 flagged <- test_paper("There was no difference between the groups, t(40) = 1.10, p = .28.")
@@ -86,12 +91,107 @@ clean <- test_paper("The effect was significant, t(28) = 2.40, p = .02.")
 module_run(clean, "stat_p_nonsig")$traffic_light
 ```
 
+## Checking the interpretation with a language model {#sec-nonsig-llm}
+
+From version 0.6.1.35, the module can ask a large language model (LLM) whether each sentence misinterprets the non-significant result. This happens only when you turn the model on, for all modules with `llm_use(TRUE)` or for this module alone with `llm = TRUE` (see [Using Large Language Models](llms.qmd)). The check was developed and validated with the open model `gpt-oss:120b` at low reasoning effort. Other models have not been validated. The example uses Ollama; the same model at a cloud provider, such as `groq/openai/gpt-oss-120b`, sends the sentences to an external service.
+
+```{r}
+#| eval: false
+llm_model("ollama/gpt-oss:120b")
+llm_reasoning("low")
+
+paper <- test_paper(c(
+  "The groups did not differ in accuracy, t(58) = 0.84, p = .41.",
+  "Reaction times did not differ significantly between the groups, t(58) = 1.12, p = .27.",
+  "Therefore, both groups were equally fast.",
+  "The interaction was not statistically significant, F(1, 58) = 0.35, p = .56.",
+  "Age was measured in years.",
+  "Levene's test indicated that the assumption of equal variances was met, F(1, 58) = 1.02, p = .32."
+))
+mo <- module_run(paper, "stat_p_nonsig", llm = TRUE)
+mo$traffic_light
+#> [1] "red"
+mo$summary_text
+#> [1] "We checked 4 sentences with a nonsignificant p value. We flagged 3 that might misinterpret it."
+```
+
+The model reads each sentence with a non-significant p-value **together with the next sentence**. It quotes the words that describe the result and any conclusion, and says what kind of claim they make; fixed rules in R turn these answers into a verdict. The second sentence above is correct, but it is flagged because the sentence after it concludes that both groups were equally fast.
+
+The columns that are added to `table` give the verdict for each p-value:
+
+```{r}
+#| eval: false
+mo$table[, c("text", "misinterpreted", "flag", "misinterpretation_type")]
+```
+
+| text | misinterpreted | flag | misinterpretation_type |
+|---|---|---|---|
+| p = .41 | TRUE | red | nonsig_absence |
+| p = .27 | TRUE | yellow | nonsig_absence |
+| p = .56 | FALSE | NA | NA |
+| p = .32 | TRUE | red | nonsig_absence |
+
+The other new columns are `claim_form` (the kind of claim), `quoted_claim` (the words that the verdict is based on, as quoted by the model, which are not always literally in the text) and `feedback` (the advice).
+
+### What counts as a misinterpretation
+
+| `misinterpretation_type` | The result is read as | Example |
+|---|---|---|
+| `nonsig_absence` | no effect or no difference, or the groups are the same. Claims that an assumption holds or that a model fits, and claims that there is no large difference, are included | "The groups did not differ, p = .41." |
+| `p_no_evidence` | no evidence or no support for a hypothesis; a p-value is not a measure of evidence [(Lakens, 2022)](https://doi.org/10.1016/j.tree.2021.12.006) | "There was no evidence for an effect, p = .41." |
+| `nonsig_not_found` | an effect that was not found, without the word "significant". This is a milder misinterpretation | "No effect was found, p = .41." |
+
+A sentence that says that a result was "not significant", or that groups "did not differ significantly", is not flagged, unless it or the next sentence adds a conclusion such as "so the groups were equal". Words such as "not reliably" and "no robust effect" are treated like "not significantly".
+
+### Red and yellow flags
+
+A flag is not always right, and the report says how often it is. It shows for each flagged sentence which percentage of sentences flagged like it we classified as misinterpretations in our validation:
+
+| Flag | When | Misinterpretations in our validation |
+|---|---|---|
+| red | the sentence has no word related to significance (such as "significant", "statistical" or "reliable") | 94% (339 of 359) |
+| yellow | the sentence has such a word, so the model had to decide which result the word belongs to, and it makes more mistakes there | 80% (74 of 93) |
+
+The traffic light is **red** when at least one sentence has a red flag; **yellow** when there are only yellow flags, or when the model gave no usable answer for a sentence; and **green** when no misinterpretation was detected. The `summary_table` has the numbers per paper, in `n_red_flags`, `n_yellow_flags` and `n_unchecked`.
+
+### The advice in the report
+
+The report lists the sentences, flagged ones first, with the verdict and advice on how to write down the result. For the first sentence above, the advice is:
+
+> Misinterpretations like these often contain statements, for example 'the groups did not differ' or 'the assumption was met', without clearly indicating that there can be a difference or a violation that the statistical test did not detect. Write, for example, 'there was no statistically significant difference' or 'there was no statistically significant violation of the assumption' instead.
+
+The advice gives general examples and does not rewrite your sentence. A flagged sentence that is not a misinterpretation might still benefit from a more formal statement of the test result. If you want to conclude that an effect is absent or too small to matter, specify the smallest effect size of interest and perform an [equivalence test](https://lakens.github.io/statistical_inferences/09-equivalencetest.html).
+
+### What is not checked
+
+- **Other places in the article.** Only the sentence that reports the test and the sentence immediately following it are checked, not whether the result is misinterpreted elsewhere, such as in the abstract or discussion. Check this manually.
+- **P-values in the cells of tables.** They are listed, but not judged.
+- **Some misinterpretations are missed**, especially a conclusion that follows correct wording ("did not differ significantly, so the groups were equal").
+- **Papers with many sentences.** The model is asked once per sentence. When a paper has more sentences than `llm_max_calls()` allows (30 by default), none are judged; the module lists them and says which limit to set.
+
 ## Options
 
-`stat_p_nonsig` takes only the `paper` argument.
+| Argument | Default | What it does |
+|---|---|---|
+| `llm` | `llm_use()` | whether this module may use the language model (see [One module at a time](llms.qmd#sec-llm-argument)) |
+| `seed` | `8675309` | the seed that is sent to the model |
 
 ## Validation
 
-The module was validated on three sets of papers in which every non-significant p-value was coded by hand: 249 Psychological Science, 250 Economics and 250 MDPI papers ([scienceverse/validation](https://github.com/scienceverse/validation), folder `stat_p_nonsig`). Of the 1,783 non-significant p-values in this ground truth, version 0.4.4.3 found 1,719 (it missed 3.6%), and 94.8% of its 1,814 detections were in the ground truth. On the same sets, version 0.4.4.2 found 1,713, and 92.8% of its detections were in the ground truth.
+### Finding the p-values
+
+Finding non-significant p-values was validated on three sets of papers in which every non-significant p-value was coded by hand: 249 Psychological Science, 250 Economics and 250 MDPI papers ([scienceverse/validation](https://github.com/scienceverse/validation), folder `stat_p_nonsig`). Of the 1,783 non-significant p-values in this ground truth, version 0.4.4.3 found 1,719 (it missed 3.6%), and 94.8% of its 1,814 detections were in the ground truth. On the same sets, version 0.4.4.2 found 1,713, and 92.8% of its detections were in the ground truth.
 
 These figures measure agreement with the hand-coding, not accuracy: the ground truth has known errors in both directions ([scienceverse/validation#48](https://github.com/scienceverse/validation/issues/48)). Nine of the detections counted as wrong are real non-significant p-values that the ground truth lacks ("p Bonf = .061"), and 38 of the misses are not results: partial eta squared written as "η 2 p = .05", "p = .05", which the ground truth codes as non-significant and the module as significant, and figure legends. Corrected for these rows only, the module finds 98.5% of the non-significant p-values, and 95.3% of its detections are correct.
+
+### Judging the interpretation
+
+The check with a language model was compared with 924 sentences that we coded, from papers in several disciplines, using `gpt-oss:120b`. We chose many of these sentences because they are difficult.
+
+| Sentences | Number | Judged correctly |
+|---|---|---|
+| All | 924 | 89.5% |
+| Clear | 627 | 98.2% |
+| Ambiguous | 297 | 71.0% |
+
+About 93% of ordinary sentences with a non-significant p-value are expected to be judged correctly. Two rules were added after this comparison, for mistakes that the model made repeatedly. They treat "not reliably" and "no robust effect" as words about significance, and flag a contrast such as "higher in A (p = .01), but not in B (p = .41)" when the sentence has no word about significance. With these rules, 89.9% of the 924 sentences are judged correctly. The percentages for red and yellow flags above include them. The prompts, the coded sentences and the complete report are in [Lakens/llm_p_ci_interpretation](https://github.com/Lakens/llm_p_ci_interpretation).

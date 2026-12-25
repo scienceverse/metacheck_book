@@ -10,7 +10,7 @@ regenerated from the package's documentation, so it matches the package's
 exports as of the last time it was regenerated, from metacheck's
 development version.
 
-As of this build, that is **343 functions** across **24 groups**.
+As of this build, that is **344 functions** across **24 groups**.
 
 ## Getting a paper to work with
 
@@ -133,7 +133,7 @@ ref_table(paper)
 
 Return a table with fixed DOIs and reference text from a paper object or concatenate tables across a list of paper objects.
 
-**Returns:** a merged table
+**Returns:** a table with the columns `paper_id`, `bib_id`, `doi` and `text`
 
 ### `paper_validate`
 
@@ -204,7 +204,8 @@ papers_load(
 name,
 repo = "scienceverse/papers",
 cache = FALSE,
-overwrite = FALSE
+overwrite = FALSE,
+version = c("xml", "grobid")
 )
 ```
 
@@ -259,7 +260,10 @@ in the original `dc:field` names are replaced with underscores, e.g.
 papers_remove(name)
 ```
 
-Deletes the locally cached RDS file for a corpus to free disk space.
+Deletes the locally cached RDS file for a corpus to free disk space. With
+the name of a corpus (`"joc"`), all its cached versions are deleted, also
+those read from XML (`joc_xml`); with the full name of an XML version, only
+that version.
 
 **Returns:** `TRUE` invisibly if deleted, `FALSE` if not cached
 
@@ -968,7 +972,7 @@ modules = c("prereg_check", "funding_check", "coi_check", "power", "repo_check",
 "ref_retraction", "ref_pubpeer", "ref_summary", "peer_review"),
 output_file = file.path(tempdir(), paste0(paper$paper_id, "_report.", output_format)),
 output_format = c("html", "qmd"),
-report_type = c("full", "brief", "simple", "simple_brief", "checklist"),
+report_type = c("checklist", "full", "brief", "simple", "simple_brief"),
 args = list()
 )
 ```
@@ -1033,7 +1037,7 @@ report_repository(
 path,
 output_file = NULL,
 output_format = c("html", "qmd"),
-report_type = c("full", "brief", "simple", "simple_brief", "checklist"),
+report_type = c("checklist", "full", "brief", "simple", "simple_brief"),
 modules = c("repo_check", "code_check", "data_check", "codebook_check"),
 args = list()
 )
@@ -3663,6 +3667,25 @@ repository), invisibly. Columns: `path`, `size`, `sha256`, `type` (from
 `data_classify_files()`), `keep`, `reason` (why a file is not stored),
 `form`, `block`, `offset`, `stored_size`, `gz_level`, `gz_header`,
 `content_sha256`, `tif_compression`.
+
+### `repo_files_to_store`
+
+*Choose the downloaded files to store*
+
+```r
+repo_files_to_store(dir)
+```
+
+Which files of a folder of downloads are needed to run metacheck's checks
+on them again without downloading anything: the files a check downloads,
+and the files the code reads. The folder is metacheck's session folder of
+downloads (`getOption("metacheck.repo_cache.session_dir")`) or the
+downloaded-repository cache (see `repo_cache_dir()`), with a folder per
+repository. Left out are:
+
+**Returns:** a data frame with one row per file: `path` (relative to `dir`),
+`size` (bytes), `store` (`TRUE` for a file to store) and `reason` (why a
+file is left out; `NA` for a file to store)
 
 ### `repo_archive_unpack`
 

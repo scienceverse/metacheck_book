@@ -210,7 +210,7 @@ families <- list(
     "local_files", "download_repo_files",
     "repo_cache_clear", "repo_cache_dir", "repo_cache_size",
     "repo_info_cache_clear",
-    "repo_cache_archive", "repo_archive_pack", "repo_archive_unpack",
+    "repo_cache_archive", "repo_archive_pack", "repo_files_to_store", "repo_archive_unpack",
     "repo_file_metadata", "metadata_cache_dir"
   ),
   "Asking a large language model" = c(
